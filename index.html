@@ -230,6 +230,7 @@ body::after{content:'';position:fixed;top:-200px;right:-150px;width:500px;height
     <h1>مطبعة الكوثر</h1>
     <p>نظام إدارة الموظفين</p>
   </div>
+  <button id="installBtn" onclick="handleInstallClick()" style="display:none;width:100%;margin-bottom:14px;padding:12px;border-radius:12px;border:1.5px solid rgba(232,184,75,.35);background:linear-gradient(135deg,rgba(232,184,75,.12),rgba(0,201,167,.08));color:var(--gold);font-family:'Cairo',sans-serif;font-size:.85rem;font-weight:800;cursor:pointer">📲 تنزيل البرنامج على الجهاز</button>
   <div class="lcard">
     <div class="role-row">
       <button class="role-btn active" id="rEmp" onclick="setRole('emp')"><span class="ri">👤</span>موظف</button>
@@ -1331,9 +1332,48 @@ function confirm2(title,msg,cb){
 }
 function closeModal(){document.getElementById('modal').classList.remove('show');}
 
+// ── تثبيت التطبيق (PWA Install) ──
+let DEFERRED_INSTALL_PROMPT=null;
+const IS_STANDALONE = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+window.addEventListener('beforeinstallprompt',(e)=>{
+  e.preventDefault();
+  DEFERRED_INSTALL_PROMPT=e;
+  showInstallBtn();
+});
+
+function showInstallBtn(){
+  if(IS_STANDALONE) return;
+  const btn=document.getElementById('installBtn');
+  if(btn) btn.style.display='block';
+}
+
+async function handleInstallClick(){
+  if(DEFERRED_INSTALL_PROMPT){
+    DEFERRED_INSTALL_PROMPT.prompt();
+    const choice=await DEFERRED_INSTALL_PROMPT.userChoice;
+    DEFERRED_INSTALL_PROMPT=null;
+    if(choice&&choice.outcome==='accepted'){
+      const btn=document.getElementById('installBtn'); if(btn) btn.style.display='none';
+    }
+    return;
+  }
+  if(IS_IOS){
+    confirm2('📲 تنزيل البرنامج على آيفون',
+      'الخطوات:\n1. اضغط زر المشاركة (المربع مع السهم للأعلى) بأسفل شاشة Safari\n2. مرر لين تلقى "إضافة إلى الشاشة الرئيسية"\n3. اضغط "إضافة"\n\nملاحظة: هذا يشتغل فقط من متصفح Safari، مو من واتساب أو أي متصفح ثاني.',
+      ()=>{});
+    return;
+  }
+  confirm2('📲 تنزيل البرنامج',
+    'افتح قائمة المتصفح (عادة ثلاث نقاط ⋮ بأعلى يمين الشاشة) ودور على خيار "تثبيت التطبيق" أو "Add to Home screen" واضغط عليه.',
+    ()=>{});
+}
+
 // BOOT
 window.addEventListener('load',()=>{
   initFirebase();
+  if(!IS_STANDALONE) showInstallBtn(); // يظهر الزر افتراضياً (خصوصاً لآيفون اللي ما يرسل beforeinstallprompt)
   setTimeout(()=>{
     const lsub=document.getElementById('loadSub');
     if(lsub)lsub.textContent=USE_FB?'✅ متصل بالسحابة ☁️':'📱 وضع محلي (بدون إنترنت)';
