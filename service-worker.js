@@ -1,9 +1,10 @@
-const CACHE_NAME = 'kawthar-press-v2';
+const CACHE_NAME = 'kawthar-press-v3';
 const ASSETS = [
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './logo-full.png'
 ];
 
 self.addEventListener('install', (event) => {
