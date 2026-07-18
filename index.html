@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>موظفين مطبعة الكوثر</title>
+<!-- PWA: Installable app support (Android + iPhone) -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0c10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="موظفين الكوثر">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c10;--card:#111318;--card2:#181c24;--plate:#1e2330;
+  --bdr:rgba(255,255,255,0.07);--gold:#e8b84b;--gold2:#b8881a;
+  --teal:#00c9a7;--teal2:#008f76;--red:#e8504a;--blue:#4a8fe8;
+  --green:#22c55e;--text:#d8dce8;--muted:#52596a;
+  --sh:0 8px 32px rgba(0,0,0,0.6);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body::after{content:'';position:fixed;top:-200px;right:-150px;width:500px;height:500px;
+  background:radial-gradient(circle,rgba(0,201,167,0.06) 0%,transparent 70%);pointer-events:none;z-index:0}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,201,167,0.4)}50%{box-shadow:0 0 0 10px rgba(0,201,167,0)}}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+
+/* LOADING */
+#loadScreen{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.spinner{width:40px;height:40px;border:3px solid var(--bdr);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite}
+.load-title{font-size:1.6rem;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.load-sub{font-size:.75rem;color:var(--muted)}
+
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;background:var(--bg);z-index:100;padding:16px;overflow-y:auto}
+.lw{width:100%;max-width:400px;animation:fadeUp .45s ease;position:relative;z-index:1;padding-top:20px;padding-bottom:30px}
+.brand{text-align:center;margin-bottom:22px}
+.brand-icon{width:80px;height:80px;margin:0 auto 12px;border-radius:22px;background:linear-gradient(135deg,#1a2218,#0f1a1c);border:1.5px solid rgba(232,184,75,.35);display:flex;align-items:center;justify-content:center;font-size:2.4rem;box-shadow:0 0 40px rgba(232,184,75,.12),var(--sh)}
+.brand h1{font-size:1.5rem;font-weight:900;background:linear-gradient(135deg,var(--gold) 30%,var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:3px}
+.brand p{font-size:.74rem;color:var(--muted)}
+.lcard{background:var(--card);border:1px solid var(--bdr);border-radius:20px;padding:22px 18px;box-shadow:var(--sh)}
+.role-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.role-btn{padding:12px 6px;border-radius:12px;border:1px solid var(--bdr);background:var(--card2);color:var(--muted);font-family:'Cairo',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.role-btn .ri{font-size:1.4rem}
+.role-btn.active{background:rgba(0,201,167,.1);border-color:var(--teal);color:var(--teal)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.71rem;font-weight:700;color:var(--muted);margin-bottom:5px}
+.field input,.field select{width:100%;background:var(--plate);border:1px solid var(--bdr);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'Cairo',sans-serif;font-size:.88rem;outline:none;transition:all .2s;appearance:none}
+.field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,201,167,.07)}
+.jlbl{font-size:.7rem;font-weight:700;color:var(--muted);margin-bottom:8px;display:block}
+.job-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.job-opt{padding:10px 4px;border-radius:10px;border:1px solid var(--bdr);background:var(--plate);color:var(--muted);font-family:'Cairo',sans-serif;font-size:.7rem;font-weight:700;cursor:pointer;transition:all .18s;display:flex;flex-direction:column;align-items:center;gap:3px}
+.job-opt .ji{font-size:1.2rem}
+.job-opt.sel{background:rgba(232,184,75,.1);border-color:var(--gold);color:var(--gold)}
+#selLbl{font-size:.7rem;color:var(--muted);text-align:center;min-height:14px;margin-bottom:10px}
+/* PIN */
+
+.btn-main{width:100%;padding:13px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--teal),var(--teal2));color:#000;font-family:'Cairo',sans-serif;font-size:.95rem;font-weight:900;cursor:pointer;transition:all .2s;box-shadow:0 4px 24px rgba(0,201,167,.28);margin-top:6px}
+.btn-main:active{transform:scale(.98)}
+.errmsg{text-align:center;color:var(--red);font-size:.74rem;font-weight:700;margin-top:8px;min-height:16px}
+
+/* TOPBAR */
+#app{display:none;min-height:100vh;position:relative;z-index:1}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:rgba(17,19,24,.96);border-bottom:1px solid var(--bdr);position:sticky;top:0;z-index:50;backdrop-filter:blur(14px)}
+.tb-l{display:flex;align-items:center;gap:9px}
+.tb-av{width:35px;height:35px;border-radius:10px;background:linear-gradient(135deg,rgba(232,184,75,.2),rgba(0,201,167,.1));border:1px solid rgba(232,184,75,.25);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.tb-name{font-size:.86rem;font-weight:900;color:var(--gold)}
+.tb-sub{font-size:.61rem;color:var(--muted)}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--teal);animation:pulse 1.5s infinite;display:inline-block;margin-left:3px}
+.btn-out{padding:6px 10px;border-radius:8px;border:1px solid rgba(232,80,74,.25);background:rgba(232,80,74,.08);color:var(--red);font-family:'Cairo',sans-serif;font-size:.7rem;font-weight:700;cursor:pointer}
+
+/* CONTENT */
+.content{padding:13px 12px;max-width:640px;margin:0 auto;padding-bottom:40px}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--bdr);padding:4px;border-radius:13px;margin-bottom:15px;overflow-x:auto}
+.tab{flex-shrink:0;padding:8px 10px;border-radius:9px;border:none;background:transparent;color:var(--muted);font-family:'Cairo',sans-serif;font-size:.7rem;cursor:pointer;transition:all .2s;font-weight:700;white-space:nowrap}
+.tab.on{background:var(--card2);color:var(--gold);border:1px solid rgba(232,184,75,.18)}
+.sec{display:none}.sec.on{display:block;animation:fadeUp .25s ease}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:15px}
+.sc{background:var(--card);border:1px solid var(--bdr);border-radius:13px;padding:12px 7px;text-align:center}
+.sv{font-size:.95rem;font-weight:900;color:var(--blue);margin-bottom:2px}
+.sl{font-size:.6rem;color:var(--muted);font-weight:600}
+
+/* YEARLY BANNER */
+.yr-banner{background:linear-gradient(135deg,rgba(232,184,75,.1),rgba(232,184,75,.04));border:1px solid rgba(232,184,75,.2);border-radius:14px;padding:14px;margin-bottom:14px}
+.yr-banner h4{font-size:.8rem;font-weight:900;color:var(--gold);margin-bottom:10px}
+.yr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yr-item{background:rgba(0,0,0,.2);border-radius:9px;padding:10px;text-align:center}
+.yr-v{font-size:1rem;font-weight:900;color:var(--gold)}
+.yr-l{font-size:.6rem;color:var(--muted);margin-top:2px}
+
+/* ENTRY */
+.ecard{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:17px;margin-bottom:15px}
+.ecard h3{font-size:.85rem;font-weight:900;color:var(--teal);margin-bottom:13px;padding-bottom:9px;border-bottom:1px solid var(--bdr)}
+.rate-note{font-size:.7rem;background:rgba(232,184,75,.07);border:1px solid rgba(232,184,75,.14);border-radius:8px;padding:8px 10px;margin-bottom:12px;color:var(--muted)}
+.big-num{width:100%;background:var(--plate);border:2px solid var(--bdr);border-radius:12px;padding:14px;color:var(--text);font-family:'Cairo',sans-serif;font-size:1.8rem;font-weight:900;text-align:center;outline:none;transition:all .2s;display:block}
+.big-num:focus{border-color:var(--teal);background:rgba(0,201,167,.04)}
+.preview{background:rgba(0,201,167,.06);border:1px solid rgba(0,201,167,.14);border-radius:10px;padding:11px 13px;margin:11px 0;display:flex;justify-content:space-between;align-items:center}
+.pl{font-size:.74rem;color:var(--muted)}.pv{font-size:1rem;font-weight:900;color:var(--teal)}
+.att-box{text-align:center;padding:16px 0 12px}
+.att-icon{font-size:3rem;margin-bottom:6px}
+.att-amt{font-size:1.5rem;font-weight:900;color:var(--gold);margin-bottom:2px}
+.att-sub{font-size:.72rem;color:var(--muted)}
+.btn-gold{width:100%;padding:13px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;font-family:'Cairo',sans-serif;font-size:.93rem;font-weight:900;cursor:pointer;box-shadow:0 4px 20px rgba(232,184,75,.28)}
+.btn-gold:active{transform:scale(.98)}
+
+/* WEEK */
+.wbanner{background:rgba(232,184,75,.06);border:1px solid rgba(232,184,75,.13);border-radius:10px;padding:8px 12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-size:.71rem}
+.wbanner .wl{color:var(--muted)}.wbanner .wr{color:var(--gold);font-weight:700}
+.wtable{background:var(--card);border:1px solid var(--bdr);border-radius:14px;overflow:hidden;margin-bottom:14px}
+.wt-hd{padding:12px 14px;background:rgba(232,184,75,.05);border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center}
+.wt-hd h4{font-size:.82rem;font-weight:900;color:var(--gold)}
+.wt-hd span{font-size:.63rem;color:var(--muted)}
+.wt-body{padding:7px 12px}
+.drow{display:grid;grid-template-columns:52px 1fr 55px 65px;align-items:center;gap:5px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.drow:last-child{border-bottom:none}
+.dn{font-size:.71rem;color:var(--muted);font-weight:600}
+.dbar{background:rgba(255,255,255,.04);border-radius:3px;height:4px;overflow:hidden}
+.dbar-f{height:100%;background:linear-gradient(90deg,var(--teal2),var(--teal));border-radius:3px;transition:width .5s ease}
+.dc{font-size:.68rem;color:var(--text);text-align:left}
+.dcu{font-size:.73rem;font-weight:900;color:var(--teal);text-align:left}
+.wtotal{display:flex;justify-content:space-between;align-items:center;background:rgba(0,201,167,.07);border-radius:9px;padding:10px 12px;margin-top:9px}
+.wt-l{font-size:.75rem;color:var(--muted)}.wt-v{font-weight:900;color:var(--gold);font-size:.9rem}
+
+/* REC CARD */
+.rcard{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:12px;margin-bottom:8px}
+.rhd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px}
+.rtit{font-size:.82rem;font-weight:700}.ramt{font-weight:900;color:var(--teal);font-size:.85rem}
+.rmeta{font-size:.65rem;color:var(--muted)}
+.bdel{background:rgba(232,80,74,.08);border:1px solid rgba(232,80,74,.2);border-radius:7px;padding:5px 9px;color:var(--red);font-family:'Cairo',sans-serif;font-size:.68rem;cursor:pointer;font-weight:700;margin-top:6px}
+
+/* CIRCLES */
+.circles-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:4px 0 16px}
+.circle-card{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;animation:pop .3s ease}
+.circle-av{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,var(--card2),var(--plate));border:2.5px solid var(--bdr);display:flex;align-items:center;justify-content:center;position:relative;transition:all .22s;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.circle-av:active{transform:scale(1.06)}
+.av-inner{text-align:center;line-height:1.2}
+.av-icon{font-size:1.3rem;display:block}
+.av-init{font-size:.68rem;font-weight:900;color:var(--text)}
+.c-badge{position:absolute;top:-3px;left:-3px;width:18px;height:18px;border-radius:50%;font-size:.5rem;font-weight:900;color:#000;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+.circle-name{font-size:.68rem;font-weight:700;color:var(--text);text-align:center;line-height:1.2}
+.circle-sub{font-size:.58rem;color:var(--muted);text-align:center}
+.circle-amt{font-size:.7rem;font-weight:900;color:var(--teal)}
+
+/* EMP DETAIL MODAL */
+#edModal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto}
+#edModal.show{display:flex}
+.ed-box{background:var(--card);border:1px solid var(--bdr);border-radius:20px;width:100%;max-width:440px;padding:18px 16px;animation:pop .25s ease;margin-top:8px;margin-bottom:20px}
+.ed-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.ed-name{font-size:.98rem;font-weight:900;color:var(--gold);margin-bottom:2px}
+.ed-meta{font-size:.68rem;color:var(--muted)}
+.btn-cls{background:rgba(232,80,74,.1);border:1px solid rgba(232,80,74,.2);border-radius:8px;padding:6px 10px;color:var(--red);font-family:'Cairo',sans-serif;font-size:.72rem;cursor:pointer;font-weight:700}
+.pin-box{background:rgba(232,184,75,.08);border:1px solid rgba(232,184,75,.2);border-radius:10px;padding:11px 13px;margin-bottom:13px;display:flex;justify-content:space-between;align-items:center}
+.pin-box .pb-l{font-size:.7rem;color:var(--muted)}.pin-box .pb-v{font-size:1.2rem;font-weight:900;color:var(--gold);letter-spacing:4px}
+.cumul-blk{background:var(--plate);border-radius:11px;padding:12px;margin-bottom:10px}
+.cumul-blk h4{font-size:.72rem;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px}
+.crow{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.crow:last-child{margin-bottom:0}
+.cl{font-size:.7rem;color:var(--muted)}.cv{font-size:.82rem;font-weight:900;color:var(--text)}
+.cv.teal{color:var(--teal)}.cv.gold{color:var(--gold)}
+.divider{height:1px;background:var(--bdr);margin:8px 0}
+.day-det{background:var(--card2);border:1px solid var(--bdr);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.ddt{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.ddt-day{font-size:.78rem;font-weight:700}.ddt-amt{font-size:.85rem;font-weight:900;color:var(--teal)}
+.ddt-meta{font-size:.65rem;color:var(--muted)}
+.btn-settle{width:100%;padding:13px;border-radius:11px;border:none;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000;font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:900;cursor:pointer;box-shadow:0 4px 18px rgba(232,184,75,.28);display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-settle:active{transform:scale(.98)}
+.settled-badge{background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:10px;padding:12px;text-align:center}
+.sb-icon{font-size:1.7rem;margin-bottom:3px}
+.sb-txt{font-size:.82rem;font-weight:700;color:var(--green)}
+.sb-sub{font-size:.67rem;color:var(--muted);margin-top:2px}
+
+/* CONFIRM MODAL */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:300;display:none;align-items:center;justify-content:center;padding:20px}
+#modal.show{display:flex}
+.modal-box{background:var(--card);border:1px solid var(--bdr);border-radius:18px;padding:22px 18px;max-width:320px;width:100%;animation:pop .25s ease}
+.modal-box h3{font-size:.93rem;font-weight:900;margin-bottom:7px}
+.modal-box p{font-size:.77rem;color:var(--muted);margin-bottom:16px;line-height:1.6;white-space:pre-line}
+.modal-btns{display:flex;gap:8px}
+.mbtn{flex:1;padding:11px;border-radius:9px;border:none;font-family:'Cairo',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer}
+.mbtn-ok{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000}
+.mbtn-cancel{background:var(--plate);color:var(--muted)}
+
+/* MISC */
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--card2);border:1px solid var(--bdr);border-radius:10px;padding:10px 18px;font-size:.78rem;font-weight:700;color:var(--text);box-shadow:var(--sh);z-index:9999;transition:transform .3s ease,opacity .3s ease;white-space:nowrap;opacity:0}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.slbl{font-size:.66rem;font-weight:700;color:var(--muted);letter-spacing:.7px;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.slbl::after{content:'';flex:1;height:1px;background:var(--bdr)}
+.prm{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}
+.pb{padding:6px 11px;border-radius:7px;border:1px solid var(--bdr);background:var(--card);color:var(--muted);font-family:'Cairo',sans-serif;font-size:.7rem;cursor:pointer;font-weight:700;transition:all .18s}
+.pb.on{background:rgba(0,201,167,.1);border-color:var(--teal);color:var(--teal)}
+.frow{display:flex;gap:7px;margin-bottom:11px}
+.frow select{flex:1;background:var(--plate);border:1px solid var(--bdr);border-radius:9px;padding:9px 12px;color:var(--text);font-family:'Cairo',sans-serif;font-size:.8rem;outline:none;appearance:none}
+.empty{text-align:center;padding:36px 20px;color:var(--muted)}
+.empty .ei{font-size:2.2rem;margin-bottom:7px}
+.top-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bdr);border-radius:11px;padding:10px 12px;margin-bottom:7px}
+.dash-hd{background:linear-gradient(135deg,rgba(232,184,75,.08),rgba(0,201,167,.05));border:1px solid rgba(232,184,75,.13);border-radius:15px;padding:15px;margin-bottom:15px;text-align:center}
+.dash-hd h2{font-size:.98rem;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:2px}
+.dash-hd p{font-size:.7rem;color:var(--muted)}
+.jbadge{display:inline-flex;align-items:center;gap:3px;background:rgba(232,184,75,.1);border:1px solid rgba(232,184,75,.2);border-radius:5px;padding:2px 7px;font-size:.63rem;color:var(--gold);font-weight:700}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loadScreen">
+  <div style="width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,#1a2218,#0f1a1c);border:1.5px solid rgba(232,184,75,.35);display:flex;align-items:center;justify-content:center;font-size:2.2rem;box-shadow:0 0 40px rgba(232,184,75,.12)">🖨️</div>
+  <div class="load-title">مطبعة الكوثر</div>
+  <div class="spinner"></div>
+  <div class="load-sub" id="loadSub">جاري الاتصال بالسحابة ☁️...</div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+ <div class="lw">
+  <div class="brand">
+    <div class="brand-icon">🖨️</div>
+    <h1>مطبعة الكوثر</h1>
+    <p>نظام إدارة الموظفين</p>
+  </div>
+  <div class="lcard">
+    <div class="role-row">
+      <button class="role-btn active" id="rEmp" onclick="setRole('emp')"><span class="ri">👤</span>موظف</button>
+      <button class="role-btn" id="rOwn" onclick="setRole('owner')"><span class="ri">👑</span>المالك</button>
+    </div>
+    <!-- EMP -->
+    <div id="empF">
+      <div class="field"><label>📱 رقم الهاتف</label><input type="tel" id="phoneIn" placeholder="07xxxxxxxxx" inputmode="numeric" onblur="checkPhoneExists()"></div>
+      <div id="returningNote" style="display:none;font-size:.7rem;color:var(--teal);text-align:center;margin:-4px 0 10px;font-weight:700"></div>
+      <div class="field" id="nameFieldWrap"><label>👤 الاسم الكامل</label><input type="text" id="nameIn" placeholder="أدخل اسمك"></div>
+      <div class="field">
+        <label>🔐 الرقم السري (6 أرقام)</label>
+        <input type="password" id="pinInput" placeholder="••••••" maxlength="6" inputmode="numeric"
+          oninput="this.value=this.value.replace(/[^0-9]/g,'');PIN=this.value"
+          style="font-size:1.4rem;letter-spacing:6px;text-align:center">
+      </div>
+      <div style="font-size:.68rem;color:var(--muted);text-align:center;margin-top:-4px;margin-bottom:4px">
+        أول مرة تسجل الاسم مرة واحدة ويبقى محفوظ. المرات الجاية بس رقم الهاتف والرقم السري.
+      </div>
+    </div>
+    <!-- OWNER -->
+    <div id="ownF" style="display:none">
+      <div class="field"><label>👤 اسم المستخدم</label><input type="text" id="emailIn" placeholder="123456" inputmode="numeric"></div>
+      <div class="field"><label>🔐 كلمة المرور</label><input type="password" id="passIn" placeholder="••••••" inputmode="numeric"></div>
+    </div>
+    <button class="btn-main" onclick="doLogin()">دخول ←</button>
+    <div class="errmsg" id="errMsg"></div>
+  </div>
+ </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="tb-l">
+      <div class="tb-av" id="tbAv">👤</div>
+      <div><div class="tb-name" id="tbName">مطبعة الكوثر</div><div class="tb-sub" id="tbSub"><span class="live-dot"></span> مباشر</div></div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="btn-out" style="border-color:rgba(0,201,167,.25);background:rgba(0,201,167,.08);color:var(--teal)" onclick="manualSync()">🔄 مزامنة</button>
+      <button class="btn-out" onclick="doLogout()">خروج ↩</button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- EMPLOYEE -->
+    <div id="eView" class="sec">
+      <div class="tabs">
+        <button class="tab on" onclick="eTab('entry',this)">✏️ إدخال</button>
+        <button class="tab"   onclick="eTab('week',this)">📊 أسبوعي</button>
+        <button class="tab"   onclick="eTab('yearly',this)">📅 سنوي</button>
+        <button class="tab"   onclick="eTab('hist',this)">📋 السجل</button>
+      </div>
+      <div id="eEntry"  class="sec on"><div id="eWkBanner" class="wbanner"></div><div class="stats" id="eStats"></div><div id="eForm"></div></div>
+      <div id="eWeek"   class="sec"><div id="eWeekContent"></div></div>
+      <div id="eYearly" class="sec"><div id="eYearlyContent"></div></div>
+      <div id="eHist"   class="sec"><div id="eHistList"></div></div>
+    </div>
+
+    <!-- OWNER -->
+    <div id="oView" class="sec">
+      <div class="tabs">
+        <button class="tab on" onclick="oTab('dash',this)">📊 الداش بورد</button>
+        <button class="tab"   onclick="oTab('emps',this)">👥 الموظفون</button>
+        <button class="tab"   onclick="oTab('hist',this)">📋 السجل</button>
+      </div>
+      <div id="oDash" class="sec on">
+        <div id="cloudBanner" style="display:none;background:rgba(232,184,75,.08);border:1px solid rgba(232,184,75,.2);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:.72rem;color:var(--gold);text-align:center">
+          ⚠️ وضع محلي — البيانات لا تُشارك عبر الشبكة<br>
+          <span style="color:var(--muted);font-size:.65rem">لتفعيل السحابة: اضغط هنا لإعداد Firebase</span>
+        </div>
+        <div class="dash-hd"><h2>🖨️ مطبعة الكوثر</h2><p id="oDate"></p><p id="oDiag" style="opacity:.5;font-size:.6rem;margin-top:3px"></p></div>
+        <button class="btn-out" style="width:100%;margin-bottom:12px;padding:10px;border-color:rgba(74,143,232,.3);background:rgba(74,143,232,.1);color:var(--blue)" onclick="directCheck()">🔍 فحص مباشر لقاعدة البيانات (تشخيص)</button>
+        <div class="stats" id="oStats"></div>
+        <div class="slbl">📈 التراكمي الأسبوعي</div>
+        <div id="oWeekChart"></div>
+        <div class="slbl" style="margin-top:12px">📅 التراكمي السنوي</div>
+        <div id="oYearlyBanner"></div>
+        <div class="slbl" style="margin-top:12px">🏆 أعلى الموظفين اليوم</div>
+        <div id="oTop"></div>
+      </div>
+      <div id="oEmps" class="sec">
+        <div class="slbl">اضغط على موظف للتفاصيل والتحاسب</div>
+        <div class="circles-wrap" id="circlesWrap"></div>
+      </div>
+      <div id="oHist" class="sec">
+        <div class="frow">
+          <select id="fEmp" onchange="renderHist()"><option value="all">كل الموظفين</option></select>
+          <select id="fJob" onchange="renderHist()"><option value="all">كل الوظائف</option></select>
+        </div>
+        <div id="oHistList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EMP DETAIL MODAL -->
+<div id="edModal">
+  <div class="ed-box" id="edBox"></div>
+</div>
+
+<!-- CONFIRM -->
+<div id="modal">
+  <div class="modal-box">
+    <h3 id="mTitle"></h3><p id="mMsg"></p>
+    <div class="modal-btns">
+      <button class="mbtn mbtn-cancel" onclick="closeModal()">إلغاء</button>
+      <button class="mbtn mbtn-ok" id="mOk">تأكيد</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const OWNER_EMAIL='123456', OWNER_PASS='123456';
+const JOBS={
+  'طباعة':{icon:'🖨️',rate:16,unit:'كتاب',social:false},
+  'كبس':{icon:'⚙️',rate:20,unit:'كتاب',social:false},
+  'تصميغ':{icon:'🎨',rate:20,unit:'كتاب',social:false},
+  'قص ورزم':{icon:'✂️',rate:20,unit:'كتاب',social:false},
+  'سبايرول':{icon:'🖇️',rate:250,unit:'كتاب',social:false},
+  'تسجيل طلبات':{icon:'📋',rate:100,unit:'طلب',social:false},
+  'تواصل اجتماعي':{icon:'📱',rate:20000,unit:'يوم',social:true},
+  'جوكر':{icon:'🃏',rate:25000,unit:'يوم',social:true},
+};
+const DAY_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const WEEK=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+const CLR=['#00c9a7','#4a8fe8','#e8b84b','#e8504a','#22c55e','#a78bfa','#f97316','#ec4899'];
+
+let CUR=null,ROLE='emp',SJOB='',SICON='',SRATE=20,PIN='';
+let TODAY_JOB=null; // نوع العمل الذي اختاره الموظف لهذا اليوم
+let FORCE_PICKER=false; // لإجبار عرض قائمة اختيار العمل حتى لو فيه إدخالات اليوم
+const JOB_ORDER=['طباعة','كبس','تصميغ','قص ورزم','سبايرول','تسجيل طلبات','تواصل اجتماعي','جوكر'];
+let ENTRIES=[],SETTLED=[];
+
+// ── LOCAL STORAGE (fallback) ──
+const LS={
+  g:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},
+  s:(k,v)=>localStorage.setItem(k,JSON.stringify(v)),
+};
+
+// ── CLOUD SYNC via Firebase Realtime DB ──
+// ✅ Firebase Config — مطبعة الكوثر (مشروع Alkwther الصحيح الذي يملك المستخدم صلاحية الوصول له)
+const FB_CFG={
+  apiKey:"AIzaSyD8t23JneBfM5LqqEze_4O0oeEXQJuCVzk",
+  authDomain:"alkwther-d2a50.firebaseapp.com",
+  databaseURL:"https://alkwther-d2a50-default-rtdb.firebaseio.com",
+  projectId:"alkwther-d2a50",
+  storageBucket:"alkwther-d2a50.firebasestorage.app",
+  messagingSenderId:"692310294651",
+  appId:"1:692310294651:web:d9f05cab1108fcde73e2de"
+};
+
+let FB_DB=null, USE_FB=false, FB_LISTENER_ATTACHED=false;
+let _listeners=[];
+
+// ── SYNC STATUS INDICATOR ──
+let syncOK=false;
+
+function initFirebase(){
+  try{
+    if(!firebase.apps||!firebase.apps.length) firebase.initializeApp(FB_CFG);
+    FB_DB=firebase.database();
+    if(FB_LISTENER_ATTACHED)return; // تجنب تكرار تسجيل نفس المستمع
+    FB_LISTENER_ATTACHED=true;
+    // Test connection
+    FB_DB.ref('.info/connected').on('value',snap=>{
+      const wasConnected=USE_FB;
+      USE_FB=snap.val()===true;
+      syncOK=USE_FB;
+      updateSyncStatus();
+      if(USE_FB){
+        pushLocalToCloud();
+        if(!wasConnected) subscribeFirebase(); // تأكد من ربط المستمعين فور نجاح أول اتصال حقيقي
+        // أهم إصلاح: أعد رسم الشاشة الحالية بمجرد تأكد الاتصال، لأن الرسم الأول
+        // بالتحميل يصير غالباً قبل ما يتأكد الاتصال بالسحابة فعلياً
+        if(CUR){ if(CUR.role==='owner'){renderOwner();} else {renderEmp();} }
+      }
+    });
+    console.log("✅ Firebase initialized");
+  }catch(e){
+    console.warn("⚠️ Firebase error:",e.message);
+    USE_FB=false;
+  }
+}
+
+// Push any local-only data to cloud when connection restores
+function pushLocalToCloud(){
+  if(!USE_FB||!FB_DB)return;
+  const le=getE(); const ls=getS(); const lu=getU();
+  if(le.length) FB_DB.ref('entries').once('value',snap=>{
+    const cloudE=obj2arr(snap.val());
+    // merge: add any local entries not in cloud
+    le.forEach(e=>{if(!cloudE.find(c=>c._k===e._k)) FB_DB.ref('entries/'+e._k).set(e);});
+  });
+  if(ls.length) FB_DB.ref('settled').once('value',snap=>{
+    const cloudS=obj2arr(snap.val());
+    ls.forEach(s=>{if(!cloudS.find(c=>c._k===s._k)) FB_DB.ref('settled/'+s._k).set(s);});
+  });
+  if(lu.length) FB_DB.ref('users').once('value',snap=>{
+    const cloudU=obj2arr(snap.val());
+    lu.forEach(u=>{if(!cloudU.find(c=>c.phone===u.phone)) FB_DB.ref('users/'+u.phone.replace(/\D/g,'')).set(u);});
+  });
+}
+
+// زر مزامنة يدوي — يعيد محاولة الاتصال ويرفع أي بيانات محلية غير مرفوعة
+function manualSync(){
+  toast('🔄 جاري المزامنة...');
+  try{
+    if(!firebase.apps||!firebase.apps.length) firebase.initializeApp(FB_CFG);
+    FB_DB=firebase.database();
+    FB_DB.ref('.info/connected').once('value').then(snap=>{
+      USE_FB=snap.val()===true;
+      syncOK=USE_FB;
+      updateSyncStatus();
+      if(USE_FB){
+        pushLocalToCloud();
+        subscribeFirebase();
+        if(CUR){ if(CUR.role==='owner'){renderOwner();} else {renderEmp();} }
+        setTimeout(()=>toast('✅ تمت المزامنة بنجاح — البيانات وصلت للسحابة'),900);
+      } else {
+        toast('⚠️ لا يوجد اتصال بالسحابة حالياً — جرّب شبكة ثانية (واي فاي / بيانات)');
+      }
+    }).catch(()=>{toast('⚠️ فشلت المزامنة — تأكد من الإنترنت');});
+  }catch(e){
+    toast('⚠️ فشلت المزامنة — تأكد من الإنترنت');
+  }
+}
+
+// فحص مباشر لقاعدة البيانات — يقرأ من Firebase مباشرة بدون الاعتماد على أي listener سابق
+function directCheck(){
+  toast('🔍 جاري الفحص...');
+  try{
+    if(!firebase.apps||!firebase.apps.length) firebase.initializeApp(FB_CFG);
+    const db=firebase.database();
+    db.ref('entries').once('value').then(snap=>{
+      const data=snap.val();
+      const arr=obj2arr(data);
+      if(!arr.length){
+        confirm2('🔍 نتيجة الفحص المباشر',
+          `قاعدة البيانات فارغة تماماً حالياً — لا يوجد أي سجل مخزن بالسحابة.\n\nمشروع Firebase: ${FB_CFG.projectId}\n\nهذا يعني الإدخالات تُحفظ محلياً على أجهزة الموظفين فقط ولم تصل للسحابة أبداً.`,
+          ()=>{});
+        return;
+      }
+      const sorted=[...arr].sort((a,b)=>(b.ts||0)-(a.ts||0));
+      const last=sorted[0];
+      const lastDate=last.ts?new Date(last.ts).toLocaleString('ar-IQ'):'—';
+      confirm2('🔍 نتيجة الفحص المباشر',
+        `✅ متصل بقاعدة البيانات بنجاح\nمشروع: ${FB_CFG.projectId}\n\nعدد السجلات الكلي بالسحابة: ${arr.length}\n\nآخر سجل مُستلم:\n👤 ${last.name||'—'}\n💼 ${last.job||'—'}\n💰 ${(last.amt||0).toLocaleString()} دينار\n🕐 ${lastDate}`,
+        ()=>{
+          // تحديث فوري بالبيانات الحقيقية من السحابة
+          ENTRIES=arr; LS.s('kw3e',arr);
+          if(CUR&&CUR.role==='owner'){renderOwner();}
+          toast('✅ تم تحديث الشاشة بأحدث بيانات من السحابة');
+        });
+    }).catch(e=>{
+      confirm2('⚠️ فشل الفحص',`تعذر الاتصال بقاعدة البيانات:\n${e.message}\n\nتأكد من اتصال الإنترنت.`,()=>{});
+    });
+  }catch(e){
+    confirm2('⚠️ خطأ',`تعذر تنفيذ الفحص: ${e.message}`,()=>{});
+  }
+}
+
+// إعادة محاولة المزامنة تلقائياً كلما رجع الاتصال بالإنترنت
+window.addEventListener('online',()=>{
+  if(FB_DB){FB_DB.ref('.info/connected').once('value').then(snap=>{
+    USE_FB=snap.val()===true;syncOK=USE_FB;updateSyncStatus();
+    if(USE_FB)pushLocalToCloud();
+  });}
+});
+
+// ── DATA GETTERS/SETTERS ──
+const getE=()=>LS.g('kw3e')||[];
+const getS=()=>LS.g('kw3s')||[];
+const getU=()=>LS.g('kw3u')||[];
+function setU(a){
+  LS.s('kw3u',a);
+}
+
+function setE(a){
+  ENTRIES=a; LS.s('kw3e',a);
+}
+function setS(a){
+  SETTLED=a; LS.s('kw3s',a);
+}
+// Write single entry to cloud — يرجع Promise يوضح هل وصلت فعلياً أو انحفظت محلياً بس
+function cloudWriteEntry(entry){
+  LS.s('kw3e',ENTRIES); // نسخة محلية دايماً كضمان
+  if(!FB_DB) return Promise.resolve(false);
+  const write=FB_DB.ref('entries/'+entry._k).set(entry).then(()=>true).catch(()=>false);
+  const timeout=new Promise(res=>setTimeout(()=>res(false),8000));
+  return Promise.race([write,timeout]);
+}
+function cloudWriteSettled(rec){
+  if(USE_FB&&FB_DB) FB_DB.ref('settled/'+rec._k).set(rec);
+  else LS.s('kw3s',SETTLED);
+}
+function cloudDeleteEntry(k){
+  if(USE_FB&&FB_DB) FB_DB.ref('entries/'+k).remove();
+}
+function cloudWriteUser(user){
+  if(USE_FB&&FB_DB) FB_DB.ref('users/'+user.phone.replace(/\D/g,'')).set(user);
+}
+
+function arr2obj(arr,key){
+  const o={};arr.forEach(i=>{if(i[key])o[i[key]]=i;});return o;
+}
+function obj2arr(obj){return obj?Object.values(obj):[];}
+
+function load(){
+  ENTRIES=getE();
+  SETTLED=getS();
+  // تنظيف: إزالة أي تكرار في users بنفس رقم الهاتف
+  const raw=LS.g('kw3u')||[];
+  const merged={};
+  raw.forEach(u=>{
+    if(!u.phone) return;
+    if(!merged[u.phone]) merged[u.phone]=u;
+    // الأحدث يفوز — احتفظ بآخر إدخال
+    else merged[u.phone]={...merged[u.phone],...u};
+  });
+  const clean=Object.values(merged);
+  if(clean.length!==raw.length) LS.s('kw3u',clean);
+}
+
+// ── FIREBASE REALTIME SUBSCRIBE ──
+function subscribeFirebase(){
+  if(!FB_DB)return;
+  _listeners.forEach(l=>{try{l.ref.off('value',l.fn)}catch(e){}});
+  _listeners=[];
+
+  const refE=FB_DB.ref('entries');
+  const fnE=snap=>{
+    if(!snap.val())return;
+    const data=obj2arr(snap.val());
+    // إزالة أي entries مكررة بنفس الـ _k
+    const eMap={};
+    data.forEach(e=>{ if(e._k) eMap[e._k]=e; });
+    const clean=Object.values(eMap);
+    ENTRIES=clean; LS.s('kw3e',clean);
+    if(CUR){ if(CUR.role==='owner'){renderODash();renderCircles();}else renderEmp(); }
+  };
+  refE.on('value',fnE);
+  _listeners.push({ref:refE,fn:fnE});
+
+  const refS=FB_DB.ref('settled');
+  const fnS=snap=>{
+    if(!snap.val())return;
+    const data=obj2arr(snap.val());
+    SETTLED=data; LS.s('kw3s',data);
+    if(CUR){ if(CUR.role==='owner'){renderODash();renderCircles();}else renderEmpWeek(); }
+  };
+  refS.on('value',fnS);
+  _listeners.push({ref:refS,fn:fnS});
+
+  const refU=FB_DB.ref('users');
+  const fnU=snap=>{
+    if(!snap.val())return;
+    const raw=obj2arr(snap.val());
+    // تنظيف التكرار برقم الهاتف
+    const um={};
+    raw.forEach(u=>{ if(u.phone) um[u.phone]={...um[u.phone],...u}; });
+    const clean=Object.values(um);
+    LS.s('kw3u',clean);
+    if(CUR&&CUR.role==='owner') renderCircles();
+  };
+  refU.on('value',fnU);
+  _listeners.push({ref:refU,fn:fnU});
+}
+
+// ── تنظيف التكرار في Firebase ──
+function cleanFirebaseUsers(){
+  if(!USE_FB||!FB_DB) return;
+  FB_DB.ref('users').once('value', snap=>{
+    if(!snap.val()) return;
+    const raw=obj2arr(snap.val());
+    const um={};
+    // دمج السجلات المكررة لنفس الهاتف
+    raw.forEach(u=>{ if(u.phone) um[u.phone]={...um[u.phone],...u}; });
+    const clean=Object.values(um);
+    if(clean.length < raw.length){
+      // كتابة النسخة النظيفة
+      FB_DB.ref('users').set(arr2obj(clean,'phone'));
+      LS.s('kw3u',clean);
+      console.log(`🧹 نُظِّف ${raw.length-clean.length} مستخدم مكرر`);
+      renderCircles();
+    }
+  });
+}
+
+function unsubscribeFirebase(){
+  _listeners.forEach(l=>{try{l.ref.off('value',l.fn)}catch(e){}});
+  _listeners=[];
+}
+
+// ── SYNC STATUS ──
+function updateSyncStatus(){
+  const el=document.getElementById('tbSub');
+  if(!el)return;
+  const isCloud=USE_FB&&syncOK;
+  const dot=isCloud?'<span class="live-dot"></span> سحابة ☁️ مباشر':'<span class="live-dot" style="background:var(--gold)"></span> محلي فقط';
+  const dbTag=`<span style="opacity:.55;font-size:.6rem"> [${FB_CFG.projectId}]</span>`;
+  el.innerHTML=(CUR?.role==='owner'?`${dot} — لوحة المالك`:`${dot} — 📱 ${CUR?.phone||''}`)+dbTag;
+  // show banner if not cloud
+  const banner=document.getElementById('cloudBanner');
+  if(banner) banner.style.display=(!isCloud&&CUR?.role==='owner')?'block':'none';
+}
+
+// Date
+function wkStart(ts){const d=new Date(ts||Date.now());const diff=d.getDay()===6?0:d.getDay()+1;d.setDate(d.getDate()-diff);d.setHours(0,0,0,0);return d.getTime();}
+function wkKey(ts){const d=new Date(wkStart(ts));return`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;}
+function yrKey(ts){return`${new Date(ts||Date.now()).getFullYear()}`;}
+function inP(ts,p){if(p==='week')return ts>=wkStart();if(p==='month'){const m=new Date();m.setDate(1);m.setHours(0,0,0,0);return ts>=m.getTime();}return true;}
+function isFri(){return new Date().getDay()===5;}
+function toStr(){return new Date().toISOString().split('T')[0];}
+function dN(ts){return DAY_AR[new Date(ts).getDay()];}
+function dS(ts){return new Date(ts).toLocaleDateString('ar-IQ');}
+
+// ROLE
+function setRole(r){
+  ROLE=r;
+  document.getElementById('rEmp').classList.toggle('active',r==='emp');
+  document.getElementById('rOwn').classList.toggle('active',r==='owner');
+  document.getElementById('empF').style.display=r==='emp'?'block':'none';
+  document.getElementById('ownF').style.display=r==='owner'?'block':'none';
+}
+
+let RETURNING_USER=null;
+
+function checkPhoneExists(){
+  const phone=document.getElementById('phoneIn').value.trim();
+  const wrap=document.getElementById('nameFieldWrap');
+  const note=document.getElementById('returningNote');
+  RETURNING_USER=null;
+  if(!phone){wrap.style.display='block';note.style.display='none';return;}
+  const local=getU().find(u=>u.phone===phone);
+  if(local){
+    RETURNING_USER=local;wrap.style.display='none';
+    note.textContent=`✓ مرحباً بعودتك ${local.name} — أدخل الرقم السري فقط`;
+    note.style.display='block';return;
+  }
+  if(USE_FB&&FB_DB){
+    FB_DB.ref('users/'+phone.replace(/\D/g,'')).once('value').then(snap=>{
+      const u=snap.val();
+      if(u){
+        RETURNING_USER=u;wrap.style.display='none';
+        note.textContent=`✓ مرحباً بعودتك ${u.name} — أدخل الرقم السري فقط`;
+        note.style.display='block';
+      } else {wrap.style.display='block';note.style.display='none';}
+    }).catch(()=>{wrap.style.display='block';note.style.display='none';});
+  } else {
+    wrap.style.display='block';note.style.display='none';
+  }
+}
+
+// LOGIN
+function doLogin(){
+  document.getElementById('errMsg').textContent='';
+  if(ROLE==='owner'){
+    const em=document.getElementById('emailIn').value.trim();
+    const pw=document.getElementById('passIn').value.trim();
+    if(em!==OWNER_EMAIL)return err('اسم المستخدم غير صحيح');
+    if(pw!==OWNER_PASS) return err('كلمة المرور غير صحيحة');
+    CUR={phone:'__owner__',name:'المالك',role:'owner',job:'',icon:'👑',rate:0,pin:''};
+    LS.s('kw3ses',CUR);startApp();return;
+  }
+  const phone=document.getElementById('phoneIn').value.trim();
+  if(!phone)return err('أدخل رقم الهاتف');
+  if(PIN.length<6)return err('أدخل الرقم السري 6 أرقام');
+  const users=getU();
+  const ex=RETURNING_USER||users.find(u=>u.phone===phone);
+
+  if(ex){
+    // ── موظف موجود: تحقق من الرقم السري فقط، الاسم يبقى محفوظ كما هو ──
+    if(ex.pin && ex.pin!==PIN)
+      return err('❌ الرقم السري غير صحيح');
+    if(!users.find(u=>u.phone===phone)){users.push(ex);setU(users);}
+    CUR={...ex, role:'emp'};
+  } else {
+    // ── موظف جديد: تسجيل مرة واحدة برقم الهاتف والاسم والرقم السري ──
+    const name=document.getElementById('nameIn').value.trim();
+    if(!name) return err('أدخل اسمك الكامل');
+    const newUser={phone,name,pin:PIN};
+    users.push(newUser);
+    setU(users);
+    cloudWriteUser(newUser);
+    CUR={...newUser, role:'emp'};
+  }LS.s('kw3ses',CUR);startApp();
+}
+function err(m){document.getElementById('errMsg').textContent=m;}
+
+function doLogout(){
+  unsubscribeFirebase();
+  CUR=null;LS.s('kw3ses',null);
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('eView').classList.remove('on');
+  document.getElementById('oView').classList.remove('on');
+  ['phoneIn','nameIn','emailIn','passIn'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
+  document.getElementById('errMsg').textContent='';
+  RETURNING_USER=null;
+  const nw=document.getElementById('nameFieldWrap');if(nw)nw.style.display='block';
+  const rn=document.getElementById('returningNote');if(rn)rn.style.display='none';
+  PIN='';const pi=document.getElementById('pinInput');if(pi)pi.value='';
+  SJOB='';SICON='';SRATE=20;TODAY_JOB=null;FORCE_PICKER=false;setRole('emp');
+}
+
+// START
+function startApp(){
+  initFirebase();
+  load();
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('tbAv').textContent=CUR.role==='owner'?'👑':'👤';
+  document.getElementById('tbName').textContent=CUR.role==='owner'?'مطبعة الكوثر':CUR.name;
+  document.getElementById('tbSub').innerHTML=`<span class="live-dot"></span> ${CUR.role==='owner'?'لوحة المالك':'📱 '+CUR.phone}`;
+  if(CUR.role==='owner'){
+    document.getElementById('oView').classList.add('on');
+    document.getElementById('oDate').textContent=new Date().toLocaleDateString('ar-IQ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    renderOwner();fillFilters();
+    // تنظيف التكرار في Firebase عند دخول المالك
+    cleanFirebaseUsers();
+  } else {
+    document.getElementById('eView').classList.add('on');renderEmp();
+  }
+  subscribeFirebase();
+  updateSyncStatus();
+}
+
+// ── EMPLOYEE ──
+function renderEmp(){renderEmpBanner();renderEmpStats();renderEmpForm();renderEmpWeek();renderEmpYearly();renderEmpHist();}
+function myE(){return ENTRIES.filter(e=>e.phone===CUR.phone);}
+
+function renderEmpBanner(){
+  const ws=wkStart();const we=new Date(ws+6*24*3600*1000);
+  document.getElementById('eWkBanner').innerHTML=`<span class="wl">الأسبوع الحالي</span><span class="wr">السبت ${dS(ws)} — الجمعة ${dS(we)}</span>`;
+}
+
+function renderEmpStats(){
+  const me=myE();const ws=wkStart();const td=new Date();td.setHours(0,0,0,0);
+  const wE=me.filter(e=>e.ts>=ws);const tE=me.filter(e=>e.ts>=td.getTime());
+  const wAmt=wE.reduce((s,e)=>s+e.amt,0);const wCnt=wE.reduce((s,e)=>s+e.count,0);const tCnt=tE.reduce((s,e)=>s+e.count,0);
+  document.getElementById('eStats').innerHTML=`
+    <div class="sc"><div class="sv">${tCnt.toLocaleString()}</div><div class="sl">إنجاز اليوم</div></div>
+    <div class="sc"><div class="sv">${wCnt.toLocaleString()}</div><div class="sl">عدد الأسبوع</div></div>
+    <div class="sc" style="border-color:rgba(0,201,167,.2)"><div class="sv" style="color:var(--teal)">${wAmt.toLocaleString()}</div><div class="sl">دينار الأسبوع</div></div>`;
+}
+
+function renderEmpForm(){
+  const today=toStr();
+  const todayEntries=ENTRIES.filter(e=>e.phone===CUR.phone&&e.dateS===today);
+
+  // ── تم اختيار نوع عمل نشط الآن: اعرض النموذج المناسب ──
+  if(TODAY_JOB){
+    const info=JOBS[TODAY_JOB];
+    const isSoc=info.social;
+    const rate=info.rate;
+    const unit=info.unit;
+    if(isSoc){
+      document.getElementById('eForm').innerHTML=`<div class="ecard">
+        <h3>${info.icon} ${TODAY_JOB} — تسجيل الحضور</h3>
+        <div class="rate-note">📅 مبلغ ثابت لهذا اليوم: <b style="color:var(--gold)">${rate.toLocaleString()} دينار</b></div>
+        <div class="att-box"><div class="att-icon">${info.icon}</div><div class="att-amt">${rate.toLocaleString()} دينار</div><div class="att-sub">مبلغ اليوم</div></div>
+        <div class="field"><label>📅 التاريخ</label><input type="date" id="entryDate" value="${today}" max="${today}"></div>
+        <div class="field"><label>📝 ملاحظة</label><input type="text" id="entryNote" placeholder="اختياري..."></div>
+        <button class="btn-gold" onclick="addEntry()">✅ تسجيل الحضور</button>
+        <button class="btn-out" style="width:100%;margin-top:8px;padding:9px" onclick="backToJobPicker()">↩ رجوع</button>
+      </div>`;
+    } else {
+      document.getElementById('eForm').innerHTML=`<div class="ecard">
+        <h3>${info.icon} ${TODAY_JOB} — إدخال الإنجاز</h3>
+        <div class="rate-note">💡 كل ${unit} = <b style="color:var(--gold)">${rate.toLocaleString()} دينار</b></div>
+        <input class="big-num" type="number" id="countIn" placeholder="0" inputmode="numeric" oninput="calcPrev()">
+        <div class="preview"><span class="pl">المبلغ المحسوب</span><span class="pv" id="prevAmt">0 دينار</span></div>
+        <div class="field"><label>📅 اليوم</label><input type="date" id="entryDate" value="${today}" max="${today}"></div>
+        <div class="field"><label>📝 ملاحظة</label><input type="text" id="entryNote" placeholder="اختياري..."></div>
+        <button class="btn-main" onclick="addEntry()">حفظ ✓</button>
+        <button class="btn-out" style="width:100%;margin-top:8px;padding:9px" onclick="backToJobPicker()">↩ رجوع</button>
+      </div>`;
+    }
+    return;
+  }
+
+  // ── لا يوجد عمل نشط الآن: إما نعرض ملخص اليوم أو قائمة الاختيار ──
+  if(todayEntries.length>0 && !FORCE_PICKER){
+    const total=todayEntries.reduce((s,e)=>s+e.amt,0);
+    const rows=todayEntries.map(e=>{
+      const u=JOBS[e.job]?.unit||'';
+      return `<div class="rcard" style="margin-bottom:6px">
+        <div class="rhd"><span class="rtit">${e.icon||''} ${e.job}</span><span class="ramt">${e.amt.toLocaleString()} د</span></div>
+        <div class="rmeta">${e.isAtt?'حضور مسجّل':e.count.toLocaleString()+' '+u+' × '+e.rate.toLocaleString()}</div>
+        <button class="bdel" onclick="delMyEntry('${e._k}')">🗑️ مسح</button>
+      </div>`;
+    }).join('');
+    document.getElementById('eForm').innerHTML=`<div class="ecard">
+      <h3>✅ أعمال اليوم</h3>
+      ${rows}
+      <div class="wtotal" style="margin-top:6px"><span class="wt-l">💰 المجموع</span><span class="wt-v">${total.toLocaleString()} دينار</span></div>
+      <button class="btn-main" style="margin-top:12px" onclick="addAnotherJob()">➕ إضافة عمل آخر اشتغلته اليوم</button>
+    </div>`;
+    return;
+  }
+
+  // ── قائمة اختيار نوع العمل ──
+  document.getElementById('eForm').innerHTML=`<div class="ecard">
+    <h3>💼 اختر نوع العمل اليوم</h3>
+    <div class="job-grid">
+      ${JOB_ORDER.map(j=>{
+        const info=JOBS[j];
+        const span=info.social?' style="grid-column:span 3;padding:12px"':'';
+        return `<button class="job-opt" onclick="selectTodayJob('${j}')"${span}><span class="ji">${info.icon}</span>${j}</button>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function selectTodayJob(job){TODAY_JOB=job;FORCE_PICKER=false;renderEmpForm();}
+function backToJobPicker(){TODAY_JOB=null;renderEmpForm();}
+function addAnotherJob(){TODAY_JOB=null;FORCE_PICKER=true;renderEmpForm();}
+
+function calcPrev(){
+  const v=parseInt(document.getElementById('countIn')?.value)||0;
+  const r=JOBS[TODAY_JOB]?.rate||20;
+  const el=document.getElementById('prevAmt');if(el)el.textContent=(v*r).toLocaleString()+' دينار';
+}
+
+async function addEntry(){
+  if(!TODAY_JOB)return toast('❌ اختر نوع العمل أولاً');
+  const info=JOBS[TODAY_JOB];
+  const isSoc=info.social;
+  const dateS=document.getElementById('entryDate')?.value;
+  const note=document.getElementById('entryNote')?.value.trim()||'';
+  if(!dateS)return toast('❌ اختر التاريخ');
+  const count=isSoc?1:(parseInt(document.getElementById('countIn')?.value)||0);
+  if(!isSoc&&count<=0)return toast('❌ أدخل عدداً صحيحاً');
+  const rate=info.rate;
+  const amt=isSoc?rate:count*rate;
+  const ts=new Date(dateS).getTime();
+  const entry={_k:Date.now().toString(36)+Math.random().toString(36).slice(2),phone:CUR.phone,name:CUR.name,job:TODAY_JOB,icon:info.icon,rate,count,amt,note,ts,dateS,dayName:dN(ts),weekKey:wkKey(ts),yr:yrKey(ts),isAtt:isSoc};
+  const newList=[...ENTRIES,entry]; setE(newList);
+  TODAY_JOB=null;FORCE_PICKER=false;
+  toast('⏳ جاري الإرسال للمالك...');
+  renderEmp();
+  const delivered=await cloudWriteEntry(entry);
+  if(delivered){
+    toast('✅ وصل المالك مباشرة');
+  } else {
+    toast('⚠️ محفوظ بجهازك — سيصل المالك تلقائياً عند توفر الإنترنت');
+  }
+  askAddAnother();
+}
+
+function askAddAnother(){
+  confirm2('➕ عمل آخر؟','هل تريد إدخال عمل آخر اشتغلته اليوم؟',()=>{
+    TODAY_JOB=null;FORCE_PICKER=true;renderEmpForm();
+  });
+}
+
+function delMyEntry(k){confirm2('حذف السجل؟','هل تريد حذف هذا السجل؟',()=>{const dk=k;const filtered=ENTRIES.filter(e=>e._k!==dk);setE(filtered);cloudDeleteEntry(dk);toast('🗑️ تم الحذف');renderEmp();});}
+
+function renderEmpWeek(){
+  const ws=wkStart();const wk=wkKey();
+  const me=myE().filter(e=>e.ts>=ws);
+  const isS=SETTLED.some(s=>s.phone===CUR.phone&&s.weekKey===wk);
+  const dt=dayT(me,'amt');
+  const wAmt=me.reduce((s,e)=>s+e.amt,0);
+  let cum=0;
+  const rows=WEEK.map(d=>{cum+=dt[d];const pct=wAmt>0?Math.round(cum/wAmt*100):0;
+    const dayJobs=me.filter(e=>DAY_AR[new Date(e.ts).getDay()]===d);
+    const lbl=dayJobs.length?dayJobs.map(e=>e.icon).join(' '):'—';
+    return `<div class="drow"><span class="dn">${d}</span><div class="dbar"><div class="dbar-f" style="width:${pct}%"></div></div><span class="dc">${lbl}</span><span class="dcu">${cum>0?cum.toLocaleString()+' ↗':'—'}</span></div>`;
+  }).join('');
+  // تفصيل حسب نوع العمل هذا الأسبوع
+  const jobsThisWeek=[...new Set(me.map(e=>e.job))];
+  const byJob=jobsThisWeek.map(j=>{
+    const je=me.filter(e=>e.job===j);const jAmt=je.reduce((s,e)=>s+e.amt,0);const jCnt=je.reduce((s,e)=>s+e.count,0);
+    return `<div class="crow"><span class="cl">${JOBS[j]?.icon||''} ${j}</span><span class="cv">${jCnt.toLocaleString()} ${JOBS[j]?.unit||''} = <b style="color:var(--teal)">${jAmt.toLocaleString()} د</b></span></div>`;
+  }).join('');
+  document.getElementById('eWeekContent').innerHTML=`
+    <div class="wtable">
+      <div class="wt-hd"><h4>📈 التراكمي الأسبوعي</h4><span>أيقونة اليوم / دينار ↗</span></div>
+      <div class="wt-body">${rows}
+        <div class="wtotal"><span class="wt-l">💰 إجمالي المبلغ</span><span class="wt-v">${wAmt.toLocaleString()} دينار</span></div>
+      </div>
+    </div>
+    ${byJob?`<div class="cumul-blk"><h4>تفصيل حسب نوع العمل</h4>${byJob}</div>`:''}
+    ${isS?`<div class="settled-badge"><div class="sb-icon">✅</div><div class="sb-txt">تم التحاسب لهذا الأسبوع</div><div class="sb-sub">تم نقل المبلغ إلى التراكمي السنوي</div></div>`:''}`;
+}
+
+function renderEmpYearly(){
+  const yr=yrKey();
+  const settY=SETTLED.filter(s=>s.phone===CUR.phone&&s.yr===yr);
+  const sAmt=settY.reduce((a,s)=>a+s.amt,0);
+  const allYE=myE().filter(e=>e.yr===yr);
+  const tAmt=allYE.reduce((a,e)=>a+e.amt,0);const tCnt=allYE.reduce((a,e)=>a+e.count,0);
+  document.getElementById('eYearlyContent').innerHTML=`
+    <div class="yr-banner">
+      <h4>📅 التراكمي السنوي — ${yr}</h4>
+      <div class="yr-grid">
+        <div class="yr-item"><div class="yr-v">${tCnt.toLocaleString()}</div><div class="yr-l">إجمالي الوحدات</div></div>
+        <div class="yr-item"><div class="yr-v">${tAmt.toLocaleString()}</div><div class="yr-l">إجمالي المبلغ (د)</div></div>
+        <div class="yr-item"><div class="yr-v" style="color:var(--teal)">${sAmt.toLocaleString()}</div><div class="yr-l">مبلغ تم التحاسب (د)</div></div>
+        <div class="yr-item"><div class="yr-v" style="color:var(--teal)">${(tAmt-sAmt).toLocaleString()}</div><div class="yr-l">لم يُحاسب بعد (د)</div></div>
+      </div>
+    </div>
+    <div class="slbl">سجل التحاسبات</div>
+    ${settY.length?[...settY].reverse().map(s=>`<div class="rcard"><div class="rhd"><span class="rtit">${s.icon||''} ${s.job||''} — أسبوع ${s.date}</span><span class="ramt">${s.amt.toLocaleString()} د</span></div><div class="rmeta">${s.count.toLocaleString()} وحدة</div></div>`).join(''):`<div class="empty"><div class="ei">📋</div><p>لا توجد تحاسبات بعد</p></div>`}`;
+}
+
+function renderEmpHist(){
+  const list=[...myE()].sort((a,b)=>b.ts-a.ts);
+  const c=document.getElementById('eHistList');
+  if(!list.length){c.innerHTML=emptyHtml();return;}
+  c.innerHTML=list.map(e=>{const unit=JOBS[e.job]?.unit||'وحدة';
+    return `<div class="rcard"><div class="rhd"><span class="rtit">${e.icon||''} ${e.job} — ${e.dayName} ${e.dateS}</span><span class="ramt">${e.amt.toLocaleString()} د</span></div><div class="rmeta">${e.isAtt?'حضور ثابت':e.count.toLocaleString()+' '+unit+' × '+e.rate.toLocaleString()} = ${e.amt.toLocaleString()} دينار</div>${e.note?`<div class="rmeta" style="margin-top:2px">📝 ${e.note}</div>`:''}<button class="bdel" onclick="delMyEntry('${e._k}')">🗑️ مسح</button></div>`;
+  }).join('');
+}
+
+// ── OWNER ──
+function renderOwner(){renderODash();renderCircles();renderHist();}
+
+function renderODash(){
+  const diagEl=document.getElementById('oDiag');
+  if(diagEl) diagEl.textContent=`📦 إجمالي السجلات المستلمة: ${ENTRIES.length} | 👥 المستخدمون: ${getU().length} | Firebase: ${FB_CFG.projectId} | ${USE_FB?'متصل ✅':'غير متصل ⚠️'}`;
+  const ws=wkStart();const td=new Date();td.setHours(0,0,0,0);
+  const wE=ENTRIES.filter(e=>e.ts>=ws);const tE=ENTRIES.filter(e=>e.ts>=td.getTime());
+  const tAmt=tE.reduce((s,e)=>s+e.amt,0);const wAmt=wE.reduce((s,e)=>s+e.amt,0);const allAmt=ENTRIES.reduce((s,e)=>s+e.amt,0);
+  document.getElementById('oStats').innerHTML=`
+    <div class="sc"><div class="sv">${tAmt.toLocaleString()}</div><div class="sl">اليوم (دينار)</div></div>
+    <div class="sc"><div class="sv">${wAmt.toLocaleString()}</div><div class="sl">الأسبوع</div></div>
+    <div class="sc" style="border-color:rgba(0,201,167,.2)"><div class="sv" style="color:var(--teal)">${allAmt.toLocaleString()}</div><div class="sl">الإجمالي الكلي</div></div>`;
+  const dt=dayT(wE,'amt');let cum=0;
+  const rows=WEEK.map(d=>{cum+=dt[d];const pct=wAmt>0?Math.round(cum/wAmt*100):0;
+    return `<div class="drow"><span class="dn">${d}</span><div class="dbar"><div class="dbar-f" style="width:${pct}%"></div></div><span class="dc">${dt[d]>0?dt[d].toLocaleString()+'د':'—'}</span><span class="dcu">${cum>0?cum.toLocaleString()+' ↗':'—'}</span></div>`;
+  }).join('');
+  document.getElementById('oWeekChart').innerHTML=`<div class="wtable"><div class="wt-hd"><h4>📊 تراكمي الأسبوع</h4><span>يومي / تراكمي ↗</span></div><div class="wt-body">${rows}</div></div>`;
+  const yr=yrKey();
+  const sAll=SETTLED.filter(s=>s.yr===yr);
+  const yAmt=sAll.reduce((a,s)=>a+s.amt,0);const yCnt=sAll.reduce((a,s)=>a+s.count,0);
+  const yAllE=ENTRIES.filter(e=>e.yr===yr);
+  const yTAmt=yAllE.reduce((a,e)=>a+e.amt,0);const yTCnt=yAllE.reduce((a,e)=>a+e.count,0);
+  document.getElementById('oYearlyBanner').innerHTML=`<div class="yr-banner"><h4>📅 التراكمي السنوي — ${yr}</h4><div class="yr-grid"><div class="yr-item"><div class="yr-v">${yTCnt.toLocaleString()}</div><div class="yr-l">إجمالي العدد السنوي</div></div><div class="yr-item"><div class="yr-v">${yTAmt.toLocaleString()}</div><div class="yr-l">إجمالي المبلغ السنوي (د)</div></div><div class="yr-item"><div class="yr-v" style="color:var(--teal)">${yCnt.toLocaleString()}</div><div class="yr-l">عدد بعد التحاسب</div></div><div class="yr-item"><div class="yr-v" style="color:var(--teal)">${yAmt.toLocaleString()}</div><div class="yr-l">مبلغ تم التحاسب (د)</div></div></div></div>`;
+  // أعلى الموظفين — مجمّع برقم الهاتف
+  const usersForTop=getU();
+  const em={};
+  tE.forEach(e=>{
+    if(!em[e.phone]){
+      const uu=usersForTop.find(x=>x.phone===e.phone)||{};
+      const allJobs=[...new Set(tE.filter(x=>x.phone===e.phone).map(x=>x.job))].filter(Boolean);
+      em[e.phone]={
+        name: uu.name||e.name||e.phone,
+        icon: uu.icon||e.icon||'👤',
+        job:  allJobs.length===1?allJobs[0]:`${allJobs.length} وظائف`,
+        cnt:0, amt:0
+      };
+    }
+    em[e.phone].cnt+=e.count;
+    em[e.phone].amt+=e.amt;
+  });
+  const top=Object.values(em).sort((a,b)=>b.amt-a.amt).slice(0,5);
+  const M=['🥇','🥈','🥉','4️⃣','5️⃣'];
+  document.getElementById('oTop').innerHTML=top.length?top.map((e,i)=>`<div class="top-row"><span style="font-size:1.2rem">${M[i]}</span><div style="flex:1"><div style="font-weight:800;font-size:.82rem">${e.icon} ${e.name}</div><div style="font-size:.65rem;color:var(--muted)">${e.job} — ${e.cnt.toLocaleString()} وحدة</div></div><div style="font-weight:900;color:var(--teal);font-size:.85rem">${e.amt.toLocaleString()} د</div></div>`).join(''):`<div class="empty" style="padding:14px"><div class="ei">📭</div><p>لا توجد بيانات اليوم</p></div>`;
+}
+
+function renderCircles(){
+  const ws=wkStart(); const yr=yrKey();
+  // قراءة users مع تنظيف التكرار
+  const rawUsers=getU();
+  const userMap={};
+  rawUsers.forEach(u=>{ if(u.phone) userMap[u.phone]={...userMap[u.phone],...u}; });
+  const users=Object.values(userMap);
+
+  // ① أرقام فريدة من السجلات + المستخدمين
+  const phoneSet=new Set([
+    ...ENTRIES.map(e=>e.phone),
+    ...users.map(u=>u.phone)
+  ]);
+  phoneSet.delete('__owner__');
+  phoneSet.delete('');
+  phoneSet.delete(undefined);
+  const allPhones=[...phoneSet];
+
+  const c=document.getElementById('circlesWrap');
+  if(!allPhones.length){
+    c.innerHTML=`<div class="empty" style="grid-column:span 3">
+      <div class="ei">📭</div><p>لا يوجد موظفون</p></div>`;
+    return;
+  }
+
+  c.innerHTML = allPhones.map((ph,i)=>{
+    // ② معلومات الموظف — من users أو من أحدث entry
+    const u = users.find(x=>x.phone===ph) || {};
+    const allEmp = ENTRIES.filter(e=>e.phone===ph);
+    const lastE  = allEmp[allEmp.length-1] || {};
+    const name   = u.name  || lastE.name  || ph;
+    const icon   = u.icon  || lastE.icon  || '👤';
+    const color  = CLR[i % CLR.length];
+    const init   = name.split(' ').slice(0,2).map(w=>w[0]||'').join('');
+
+    // ③ وظائف الموظف الفريدة
+    const jobs = [...new Set(allEmp.map(e=>e.job))].filter(Boolean);
+    const jobLabel = jobs.length===0 ? (u.job||'')
+                   : jobs.length===1 ? jobs[0]
+                   : jobs.join(' / ');
+
+    // ④ مجاميع هذا الأسبوع (كل الوظائف مجتمعة)
+    const wE   = allEmp.filter(e=>e.ts>=ws);
+    const wAmt = wE.reduce((s,e)=>s+e.amt,0);
+
+    // ⑤ مجاميع السنة
+    const yE   = allEmp.filter(e=>e.yr===yr);
+    const yAmt = yE.reduce((s,e)=>s+e.amt,0);
+    const yCnt = yE.reduce((s,e)=>s+e.count,0);
+
+    return `<div class="circle-card">
+      <div class="circle-av"
+        style="border-color:${color};box-shadow:0 0 16px ${color}30"
+        onclick="openEmpDet('${ph}')">
+        <div class="av-inner">
+          <span class="av-icon">${icon}</span>
+          <span class="av-init">${init}</span>
+        </div>
+        ${wAmt>0?`<div class="c-badge" style="background:${color}">✓</div>`:''}
+      </div>
+      <div class="circle-name" onclick="openEmpDet('${ph}')"
+        style="cursor:pointer">${name}</div>
+      <div class="circle-sub" style="font-size:.58rem;color:var(--muted);text-align:center;line-height:1.3">${jobLabel}</div>
+      <div class="circle-amt" style="color:var(--teal);font-size:.74rem;font-weight:900">
+        ${wAmt>0 ? wAmt.toLocaleString()+' د' : ''}
+      </div>
+      <div style="width:100%;background:rgba(232,184,75,.08);border:1px solid rgba(232,184,75,.15);
+        border-radius:8px;padding:6px 4px;text-align:center;margin-top:3px">
+        <div style="font-size:.58rem;color:var(--muted);margin-bottom:1px">📅 سنوي ${yr}</div>
+        <div style="font-size:.7rem;font-weight:900;color:var(--gold)">${yCnt.toLocaleString()} وحدة</div>
+        <div style="font-size:.7rem;font-weight:900;color:var(--gold2)">${yAmt.toLocaleString()} د</div>
+      </div>
+      <button onclick="deleteEmployee('${ph}','${name}')"
+        style="margin-top:5px;width:100%;padding:6px;border-radius:7px;
+        border:1px solid rgba(232,80,74,.25);background:rgba(232,80,74,.08);
+        color:var(--red);font-family:'Cairo',sans-serif;font-size:.65rem;font-weight:700;cursor:pointer">
+        🗑️ مسح الموظف
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function deleteEmployee(phone, name){
+  confirm2(
+    `مسح الموظف`,
+    `هل تريد مسح "${name}" وجميع سجلاته نهائياً؟
+لا يمكن التراجع عن هذا الإجراء.`,
+    ()=>{
+      // مسح كل سجلات الموظف
+      const newEntries=ENTRIES.filter(e=>e.phone!==phone);
+      setE(newEntries);
+      if(USE_FB&&FB_DB) FB_DB.ref('entries').set(arr2obj(newEntries,'_k'));
+      // مسح التحاسبات
+      const newSettled=SETTLED.filter(s=>s.phone!==phone);
+      setS(newSettled);
+      if(USE_FB&&FB_DB) FB_DB.ref('settled').set(arr2obj(newSettled,'_k'));
+      // مسح المستخدم
+      const users=getU();
+      const newUsers=users.filter(u=>u.phone!==phone);
+      setU(newUsers);
+      if(USE_FB&&FB_DB) FB_DB.ref('users').set(arr2obj(newUsers,'phone'));
+      toast(`🗑️ تم مسح الموظف ${name} بالكامل`);
+      renderOwner();
+    }
+  );
+}
+
+function openEmpDet(phone){
+  const users=getU();
+  const u=users.find(x=>x.phone===phone)||{};
+  const allEmp=ENTRIES.filter(e=>e.phone===phone);
+  const lastE=allEmp[allEmp.length-1]||{};
+  const name=u.name||lastE.name||phone;
+  const icon=u.icon||lastE.icon||'👤';
+
+  const ws=wkStart(); const wk=wkKey(); const yr=yrKey();
+  const we=new Date(ws+6*24*3600*1000);
+
+  // كل الوظائف الفريدة لهذا الموظف
+  const jobs=[...new Set(allEmp.map(e=>e.job))].filter(Boolean);
+
+  // سجلات هذا الأسبوع
+  const wEntries=allEmp.filter(e=>e.ts>=ws).sort((a,b)=>a.ts-b.ts);
+  const wAmt=wEntries.reduce((s,e)=>s+e.amt,0);
+  const wCnt=wEntries.reduce((s,e)=>s+e.count,0);
+
+  // ── تجميع أيام الأسبوع ──
+  // كل يوم يظهر مجموع كل الوظائف التي عمل بها في ذلك اليوم
+  const dayMap={};
+  wEntries.forEach(e=>{
+    if(!dayMap[e.dateS]) dayMap[e.dateS]={dayName:e.dayName,dateS:e.dateS,amt:0,jobs:[]};
+    dayMap[e.dateS].amt+=e.amt;
+    dayMap[e.dateS].jobs.push({
+      job:e.job, icon:JOBS[e.job]?.icon||'',
+      count:e.count, amt:e.amt, unit:JOBS[e.job]?.unit||'كتاب', rate:e.rate
+    });
+  });
+  const ordDays=WEEK.map(d=>{
+    const found=Object.values(dayMap).find(x=>x.dayName===d);
+    return found||{dayName:d,dateS:null,amt:0,jobs:[]};
+  });
+
+  // ── التراكمي الأسبوعي لكل وظيفة ──
+  const wByJob={};
+  jobs.forEach(j=>{
+    const je=wEntries.filter(e=>e.job===j);
+    wByJob[j]={amt:je.reduce((s,e)=>s+e.amt,0), cnt:je.reduce((s,e)=>s+e.count,0), unit:JOBS[j]?.unit||'كتاب', icon:JOBS[j]?.icon||''};
+  });
+
+  // ── التراكمي السنوي ──
+  const yEntries=allEmp.filter(e=>e.yr===yr);
+  const yTAmt=yEntries.reduce((s,e)=>s+e.amt,0);
+  const yByJob={};
+  jobs.forEach(j=>{
+    const je=yEntries.filter(e=>e.job===j);
+    yByJob[j]={amt:je.reduce((s,e)=>s+e.amt,0), cnt:je.reduce((s,e)=>s+e.count,0), unit:JOBS[j]?.unit||'كتاب', icon:JOBS[j]?.icon||''};
+  });
+
+  // ── تحاسب ──
+  const settledY=SETTLED.filter(s=>s.phone===phone&&s.yr===yr);
+  const ySAmt=settledY.reduce((a,s)=>a+s.amt,0);
+  const isSettled=SETTLED.some(s=>s.phone===phone&&s.weekKey===wk);
+  const isFr=isFri();
+
+  // ── HTML أيام الأسبوع ──
+  const daysHtml=ordDays.map(day=>`
+    <div class="day-det">
+      <div class="ddt">
+        <span class="ddt-day">${day.dayName}</span>
+        <span class="ddt-amt" style="color:${day.amt>0?'var(--teal)':'var(--muted)'}">
+          ${day.amt>0?day.amt.toLocaleString()+' د':'—'}
+        </span>
+      </div>
+      ${day.jobs.length>0
+        ? day.jobs.map(j=>`
+          <div style="display:flex;justify-content:space-between;padding:3px 0;font-size:.67rem">
+            <span style="color:var(--muted)">${j.icon} ${j.job} — ${j.count.toLocaleString()} ${j.unit}</span>
+            <span style="color:var(--gold);font-weight:700">${j.amt.toLocaleString()} د</span>
+          </div>`).join('')
+        : `<div class="ddt-meta" style="color:var(--muted)">لا توجد بيانات</div>`}
+    </div>`).join('');
+
+  // ── HTML التراكمي الأسبوعي ──
+  const wJobsHtml=jobs.map(j=>wByJob[j].amt>0?`
+    <div class="crow">
+      <span class="cl">${wByJob[j].icon} ${j}</span>
+      <span class="cv">${wByJob[j].cnt.toLocaleString()} ${wByJob[j].unit}
+        = <b style="color:var(--teal)">${wByJob[j].amt.toLocaleString()} د</b></span>
+    </div>`:''
+  ).join('');
+
+  // ── HTML التراكمي السنوي ──
+  const yJobsHtml=jobs.map(j=>yByJob[j].amt>0?`
+    <div class="crow">
+      <span class="cl">${yByJob[j].icon} ${j}</span>
+      <span class="cv">${yByJob[j].cnt.toLocaleString()} ${yByJob[j].unit}
+        = <b style="color:var(--gold)">${yByJob[j].amt.toLocaleString()} د</b></span>
+    </div>`:''
+  ).join('');
+
+  // ── زر التحاسب ──
+  const settleHtml=isSettled
+    ?`<div class="settled-badge">
+        <div class="sb-icon">✅</div>
+        <div class="sb-txt">تم التحاسب</div>
+        <div class="sb-sub">${wAmt.toLocaleString()} دينار</div>
+      </div>`
+    :isFr
+      ?`<button class="btn-settle"
+          onclick="doSettle('${phone}','${name}','${jobs.join('+')}','${icon}',${wAmt},${wCnt})">
+          ✅ تم التحاسب — ${wAmt.toLocaleString()} دينار
+        </button>`
+      :`<div class="wbanner">
+          <span class="wl">زر التحاسب يظهر يوم الجمعة</span>
+          <span class="wr">📅</span>
+        </div>`;
+
+  document.getElementById('edBox').innerHTML=`
+    <div class="ed-hd">
+      <div>
+        <div class="ed-name">${icon} ${name}</div>
+        <div class="ed-meta">📱 ${phone}</div>
+        <div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:4px">
+          ${jobs.map(j=>`<span class="jbadge">${JOBS[j]?.icon||''} ${j}</span>`).join('')}
+        </div>
+      </div>
+      <button class="btn-cls" onclick="closeEmpDet()">✕ إغلاق</button>
+    </div>
+
+    <div class="pin-box">
+      <span class="pb-l">🔐 الرقم السري</span>
+      <span class="pb-v">${u.pin||'—'}</span>
+    </div>
+
+    <div class="cumul-blk">
+      <h4>📊 أسبوعي — السبت ${dS(ws)} / الجمعة ${dS(we)}</h4>
+      ${wJobsHtml}
+      <div class="divider"></div>
+      <div class="crow">
+        <span class="cl" style="font-weight:700">💰 المجموع الكلي</span>
+        <span class="cv teal" style="font-size:1rem">${wAmt.toLocaleString()} دينار</span>
+      </div>
+    </div>
+
+    <div class="cumul-blk">
+      <h4>📅 سنوي — ${yr}</h4>
+      ${yJobsHtml}
+      <div class="divider"></div>
+      <div class="crow">
+        <span class="cl" style="font-weight:700">💰 الإجمالي السنوي</span>
+        <span class="cv gold" style="font-size:1rem">${yTAmt.toLocaleString()} دينار</span>
+      </div>
+      <div class="crow">
+        <span class="cl">تم التحاسب</span>
+        <span class="cv teal">${ySAmt.toLocaleString()} دينار</span>
+      </div>
+    </div>
+
+    <div class="slbl">تفاصيل أيام الأسبوع الحالي</div>
+    ${daysHtml}
+
+    <div style="margin-top:12px">
+      <div class="wtotal" style="margin-bottom:9px">
+        <span class="wt-l">💰 مجموع الأسبوع</span>
+        <span class="wt-v">${wAmt.toLocaleString()} دينار</span>
+      </div>
+      ${settleHtml}
+    </div>`;
+
+  document.getElementById('edModal').classList.add('show');
+}
+
+function closeEmpDet(){document.getElementById('edModal').classList.remove('show');}
+
+function doSettle(phone,name,job,icon,amt,count){
+  confirm2(`تأكيد التحاسب`,`الموظف: ${name}\nالوظيفة: ${job}\nالمبلغ: ${amt.toLocaleString()} دينار`,()=>{
+    const rec={_k:Date.now().toString(36),phone,name,job,icon,amt,count,weekKey:wkKey(),yr:yrKey(),ts:Date.now(),date:dS(Date.now())};
+    const newS=[...SETTLED,rec]; setS(newS); cloudWriteSettled(rec);toast(`✅ تم التحاسب مع ${name}`);
+    closeEmpDet();renderOwner();setTimeout(()=>openEmpDet(phone),350);
+  });
+}
+
+function renderHist(){
+  const ef=document.getElementById('fEmp')?.value||'all';
+  const jf=document.getElementById('fJob')?.value||'all';
+  let list=[...ENTRIES].sort((a,b)=>b.ts-a.ts);
+  if(ef!=='all')list=list.filter(e=>e.phone===ef);
+  if(jf!=='all')list=list.filter(e=>e.job===jf);
+  const c=document.getElementById('oHistList');if(!c)return;
+  if(!list.length){c.innerHTML=emptyHtml();return;}
+  c.innerHTML=list.map(e=>`<div class="rcard"><div class="rhd"><span class="rtit">${e.icon||'👤'} ${e.name} <span class="jbadge">${e.job}</span></span><span class="ramt">${e.amt.toLocaleString()} د</span></div><div class="rmeta">${e.dayName} ${e.dateS} — ${e.count.toLocaleString()} × ${e.rate.toLocaleString()} دينار</div>${e.note?`<div class="rmeta" style="margin-top:2px">📝 ${e.note}</div>`:''}<button class="bdel" onclick="ownerDel('${e._k}')">🗑️ مسح</button></div>`).join('');
+}
+
+function ownerDel(k){confirm2('حذف السجل؟','هل تريد حذف هذا السجل؟',()=>{const dk2=k;const filtered2=ENTRIES.filter(e=>e._k!==dk2);setE(filtered2);cloudDeleteEntry(dk2);toast('🗑️ تم الحذف');renderOwner();});}
+
+function fillFilters(){
+  setTimeout(()=>{
+    const phones=[...new Set(ENTRIES.map(e=>e.phone))];const jobs=[...new Set(ENTRIES.map(e=>e.job))];
+    const sE=document.getElementById('fEmp'),sJ=document.getElementById('fJob');
+    if(!sE||!sJ)return;
+    while(sE.options.length>1)sE.remove(1);while(sJ.options.length>1)sJ.remove(1);
+    const users=getU();
+    phones.forEach(p=>{const u=users.find(x=>x.phone===p);const o=document.createElement('option');o.value=p;o.textContent=(u?.icon||'')+' '+(u?.name||p);sE.appendChild(o);});
+    jobs.forEach(j=>{const o=document.createElement('option');o.value=j;o.textContent=j;sJ.appendChild(o);});
+  },300);
+}
+
+// TABS
+function eTab(t,btn){
+  document.querySelectorAll('#eView .tab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  ['eEntry','eWeek','eYearly','eHist'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById({entry:'eEntry',week:'eWeek',yearly:'eYearly',hist:'eHist'}[t]).classList.add('on');
+  if(t==='week')renderEmpWeek();if(t==='yearly')renderEmpYearly();if(t==='hist')renderEmpHist();
+}
+function oTab(t,btn){
+  document.querySelectorAll('#oView .tab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  ['oDash','oEmps','oHist'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById({dash:'oDash',emps:'oEmps',hist:'oHist'}[t]).classList.add('on');
+  if(t==='dash')renderODash();if(t==='emps')renderCircles();if(t==='hist'){fillFilters();renderHist();}
+}
+
+// HELPERS
+function dayT(entries,field){const dt={};WEEK.forEach(d=>dt[d]=0);entries.forEach(e=>{const dn=DAY_AR[new Date(e.ts).getDay()];dt[dn]+=(e[field]||0);});return dt;}
+function emptyHtml(){return`<div class="empty"><div class="ei">📭</div><p>لا توجد سجلات</p></div>`;}
+
+// TOAST
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+// CONFIRM
+function confirm2(title,msg,cb){
+  document.getElementById('mTitle').textContent=title;
+  document.getElementById('mMsg').textContent=msg;
+  document.getElementById('modal').classList.add('show');
+  document.getElementById('mOk').onclick=()=>{closeModal();cb();};
+}
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+
+// BOOT
+window.addEventListener('load',()=>{
+  initFirebase();
+  setTimeout(()=>{
+    const lsub=document.getElementById('loadSub');
+    if(lsub)lsub.textContent=USE_FB?'✅ متصل بالسحابة ☁️':'📱 وضع محلي (بدون إنترنت)';
+    setTimeout(()=>{
+    document.getElementById('loadScreen').style.display='none';
+    const saved=LS.g('kw3ses');
+    if(saved&&saved.phone){CUR=saved;startApp();}
+    else document.getElementById('loginScreen').style.display='flex';
+  },600);
+  },700);
+});
+
+// تسجيل Service Worker — يخلي البرنامج قابل للتنصيب كتطبيق (Android + iPhone)
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
