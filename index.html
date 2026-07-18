@@ -270,6 +270,7 @@ body::after{content:'';position:fixed;top:-200px;right:-150px;width:500px;height
       <div><div class="tb-name" id="tbName">مطبعة الكوثر</div><div class="tb-sub" id="tbSub"><span class="live-dot"></span> مباشر</div></div>
     </div>
     <div style="display:flex;gap:6px">
+      <button id="installBtnTop" onclick="handleInstallClick()" style="display:none;border-color:rgba(232,184,75,.35);background:rgba(232,184,75,.1);color:var(--gold);padding:6px 10px;border-radius:8px;border-width:1px;border-style:solid;font-family:'Cairo',sans-serif;font-size:.7rem;font-weight:700;cursor:pointer">📲 تنزيل</button>
       <button class="btn-out" style="border-color:rgba(0,201,167,.25);background:rgba(0,201,167,.08);color:var(--teal)" onclick="manualSync()">🔄 مزامنة</button>
       <button class="btn-out" onclick="doLogout()">خروج ↩</button>
     </div>
@@ -1347,6 +1348,8 @@ function showInstallBtn(){
   if(IS_STANDALONE) return;
   const btn=document.getElementById('installBtn');
   if(btn) btn.style.display='block';
+  const btnTop=document.getElementById('installBtnTop');
+  if(btnTop) btnTop.style.display='block';
 }
 
 async function handleInstallClick(){
@@ -1356,6 +1359,7 @@ async function handleInstallClick(){
     DEFERRED_INSTALL_PROMPT=null;
     if(choice&&choice.outcome==='accepted'){
       const btn=document.getElementById('installBtn'); if(btn) btn.style.display='none';
+      const btnTop=document.getElementById('installBtnTop'); if(btnTop) btnTop.style.display='none';
     }
     return;
   }
