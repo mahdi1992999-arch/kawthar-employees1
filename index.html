@@ -932,6 +932,7 @@ function renderEmpYearly(){
   const sAmt=settY.reduce((a,s)=>a+s.amt,0);
   const allYE=myE().filter(e=>e.yr===yr);
   const tAmt=allYE.reduce((a,e)=>a+e.amt,0);const tCnt=allYE.reduce((a,e)=>a+e.count,0);
+  const weeksArr=computeWeeklyBreakdown(CUR.phone,yr);
   document.getElementById('eYearlyContent').innerHTML=`
     <div class="yr-banner">
       <h4>📅 التراكمي السنوي — ${yr}</h4>
@@ -942,8 +943,8 @@ function renderEmpYearly(){
         <div class="yr-item"><div class="yr-v" style="color:var(--teal)">${(tAmt-sAmt).toLocaleString()}</div><div class="yr-l">لم يُحاسب بعد (د)</div></div>
       </div>
     </div>
-    <div class="slbl">سجل التحاسبات</div>
-    ${settY.length?[...settY].reverse().map(s=>`<div class="rcard"><div class="rhd"><span class="rtit">${s.icon||''} ${s.job||''} — أسبوع ${s.date}</span><span class="ramt">${s.amt.toLocaleString()} د</span></div><div class="rmeta">${s.count.toLocaleString()} وحدة</div></div>`).join(''):`<div class="empty"><div class="ei">📋</div><p>لا توجد تحاسبات بعد</p></div>`}`;
+    <div class="slbl">📆 كل أسابيع السنة — بالتفصيل</div>
+    ${renderWeeksListHtml(weeksArr)}`;
 }
 
 function renderEmpHist(){
@@ -1259,6 +1260,9 @@ function openEmpDet(phone){
       </div>
     </div>
 
+    <div class="slbl">📆 كل أسابيع السنة — بالتفصيل</div>
+    ${renderWeeksListHtml(computeWeeklyBreakdown(phone,yr))}
+
     <div class="slbl">تفاصيل أيام الأسبوع الحالي</div>
     ${daysHtml}
 
@@ -1324,6 +1328,46 @@ function oTab(t,btn){
 
 // HELPERS
 function dayT(entries,field){const dt={};WEEK.forEach(d=>dt[d]=0);entries.forEach(e=>{const dn=DAY_AR[new Date(e.ts).getDay()];dt[dn]+=(e[field]||0);});return dt;}
+
+// ── تجميع كل أسابيع السنة لموظف معيّن (الأسبوع 1، 2، 3...) مع التفاصيل والمبلغ لكل أسبوع ──
+function computeWeeklyBreakdown(phone,year){
+  const yr=String(year);
+  const empEntries=ENTRIES.filter(e=>e.phone===phone&&e.yr===yr);
+  const weeksMap={};
+  empEntries.forEach(e=>{
+    if(!weeksMap[e.weekKey]) weeksMap[e.weekKey]={weekKey:e.weekKey,ws:wkStart(e.ts),entries:[]};
+    weeksMap[e.weekKey].entries.push(e);
+  });
+  const weeksArr=Object.values(weeksMap).sort((a,b)=>a.ws-b.ws);
+  weeksArr.forEach((w,i)=>{
+    w.weekNum=i+1;
+    w.we=w.ws+6*24*3600*1000;
+    w.total=w.entries.reduce((s,e)=>s+e.amt,0);
+    w.byJob={};
+    w.entries.forEach(e=>{
+      if(!w.byJob[e.job]) w.byJob[e.job]={cnt:0,amt:0,icon:e.icon,unit:JOBS[e.job]?.unit||''};
+      w.byJob[e.job].cnt+=e.count;
+      w.byJob[e.job].amt+=e.amt;
+    });
+    w.isSettled=SETTLED.some(s=>s.phone===phone&&s.weekKey===w.weekKey);
+  });
+  return weeksArr;
+}
+
+function renderWeeksListHtml(weeksArr){
+  if(!weeksArr.length) return `<div class="empty"><div class="ei">📋</div><p>لا توجد بيانات بعد</p></div>`;
+  return [...weeksArr].reverse().map(w=>{
+    const jobsHtml=Object.entries(w.byJob).map(([job,info])=>
+      `<div class="crow"><span class="cl">${info.icon||''} ${job}</span><span class="cv">${info.cnt.toLocaleString()} ${info.unit} = <b style="color:var(--teal)">${info.amt.toLocaleString()} د</b></span></div>`
+    ).join('');
+    return `<div class="cumul-blk" style="margin-bottom:10px">
+      <h4>📅 الأسبوع ${w.weekNum} — السبت ${dS(w.ws)} / الجمعة ${dS(w.we)} ${w.isSettled?'<span style="color:var(--teal);font-weight:900">✅ تم التحاسب</span>':''}</h4>
+      ${jobsHtml}
+      <div class="divider"></div>
+      <div class="crow"><span class="cl" style="font-weight:700">💰 مجموع الأسبوع</span><span class="cv gold" style="font-size:.9rem">${w.total.toLocaleString()} دينار</span></div>
+    </div>`;
+  }).join('');
+}
 function emptyHtml(){return`<div class="empty"><div class="ei">📭</div><p>لا توجد سجلات</p></div>`;}
 
 // TOAST
