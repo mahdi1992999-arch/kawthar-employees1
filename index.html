@@ -319,6 +319,10 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .xdel{flex:none;width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-size:18px;line-height:1;color:var(--danger);background:var(--danger-soft);cursor:pointer;font-weight:700}
 .grp-e{display:flex;align-items:center;gap:8px}.grp .xdel{width:26px;height:26px}
 .undo-btn{margin-top:10px;min-height:40px;font-size:14px;color:var(--c-glue);border-color:var(--line)}
+/* zero (لا تُطبع) */
+.task.zero{background:var(--danger-soft)}.task.zero s,.task.zero .row-end b{color:var(--danger)}.zero-l{color:var(--danger);font-weight:700}
+.pks{display:grid;grid-template-columns:1fr 90px;align-items:center;gap:8px;margin-bottom:5px}.pks span{font-size:13.5px}.pks .in{min-height:38px;text-align:center}
+.pks.zero span{color:var(--danger);text-decoration:line-through;font-weight:700}.pks.zero .in,.zero-in{border-color:var(--danger)!important;color:var(--danger);background:var(--danger-soft)}
 /* subjects catalog */
 .subjs{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
 .subj{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px}
@@ -743,7 +747,7 @@ function station(k,wait,td){
   return `<div class="st" style="--c:var(--c-${k})"><span class="dot">${ST[k].num}</span><b class="big">${fmt(wait)}</b><span class="lbl">${ST[k].n}</span><span class="td ${td?'':'zero'}">${td?'+'+fmt(td)+' اليوم':'لا شيء اليوم'}</span></div>`;
 }
 function vDash(){
-  const act=activeOrders();const w={};SK.forEach(k=>w[k]=0);act.forEach(o=>SK.forEach(k=>w[k]+=Math.max(0,avail(o,k))));
+  const act=activeOrders();const w={};SK.forEach(k=>w[k]=0);act.forEach(o=>SK.forEach(k=>w[k]+=Math.max(0,avail(o,k))));w.print+=Object.values(S.bundles||{}).filter(b=>!b.closed).reduce((s,b)=>s+bGradeList(b).reduce((a,e)=>a+bSubs(b,e.g).filter(x=>!S.orders[bOid(b.id,e.g,x.k)]).reduce((q,x)=>q+(+x.qty),0),0),0);
   const r=range('day',new Date());const tl=LOGS.filter(l=>inR(l,r));const t=sumBy(tl);
   const today=new Date();
   const byW={};tl.forEach(l=>{(byW[l.workerId]=byW[l.workerId]||{qty:0,amt:0,name:l.workerName,st:new Set()});if(SK.includes(l.stage))byW[l.workerId].qty+=l.qty;byW[l.workerId].amt+=l.amount;byW[l.workerId].st.add(l.stage)});
@@ -1220,6 +1224,9 @@ function settingsSheet(){
   <div class="f"><label for="sUser">اسم المستخدم الجديد</label><input class="in" id="sUser" inputmode="numeric"></div>
   <div class="f"><label for="sPass">كلمة المرور الجديدة</label><input class="in" id="sPass" type="password"></div>
   <button class="btn block" onclick="saveAdmin()">تغيير بيانات الدخول</button>
+  <h2 style="font-size:15px;margin:20px 0 6px">مواد الصفوف</h2>
+  <p class="sub" style="margin-bottom:8px">اكتب مواد كل صف مرة واحدة، ويعتمد عليها البرنامج في كل طلب بكج</p>
+  <button class="btn block" onclick="closeSheet();UI.oFilter='subjects';go('orders')">إدارة مواد الصفوف</button>
   <h2 style="font-size:15px;margin:20px 0 6px">النسخة القديمة</h2>
   <p class="sub" style="margin-bottom:8px">ينسخ أسماء الموظفين وأرقامهم والرقم السري من البرنامج القديم. بعدها حدد مرحلة كل موظف من قسم الموظفين.</p>
   <button class="btn block" onclick="importOld()">استيراد الموظفين من النسخة القديمة</button>
@@ -1341,7 +1348,9 @@ function stageTabs(k,nWait,nDone){const t=UI.sTab==='done'?'done':'wait';return 
 /* ═════════ WORKER VIEWS ═════════ */
 function roleInfo(me,k){
   const today=range('day',new Date());const tl=logsOf(me.id).filter(l=>l.stage===k&&inR(l,today));
-  if(k==='print'){const n=Object.values(S.orders).reduce((s,o)=>s+unstarted(o),0),r=allJobs().filter(j=>j.workerId===me.id).length;return{big:fmt(n),txt:(n?'بانتظار الطباعة':'لا يوجد شيء بانتظارك')+(r?` · ${r} دفعة جارية`:''),hot:n>0||r>0}}
+  if(k==='print'){const bw=bundleWait(),n=Object.values(S.orders).filter(o=>!o.bundleId).reduce((s,o)=>s+unstarted(o),0)+bw.books,r=allJobs().filter(j=>j.workerId===me.id).length;
+    const parts=[n||bw.bundles?'بانتظار الطباعة':'لا يوجد شيء بانتظارك'];if(bw.bundles)parts.push(`${bw.bundles} طلب مدرسة/بكجات${bw.pk?` (${fmt(bw.pk)} بكج)`:''}`);if(bw.noSub)parts.push(`${bw.noSub} صف بلا مواد — أضفها`);if(r)parts.push(`${r} دفعة جارية`);
+    return{big:fmt(n),txt:parts.join(' · '),hot:n>0||r>0||bw.bundles>0}}
   if(SK.includes(k)){const n=Object.values(S.orders).reduce((s,o)=>s+Math.max(0,avail(o,k)),0);return{big:fmt(n),txt:n?'كتاب بانتظارك':'لا يوجد شيء بانتظارك',hot:n>0}}
   if(k==='entry'){const n=tl.reduce((s,l)=>s+l.qty,0);return{big:fmt(n),txt:'طلب مجهز اليوم',hot:false}}
   return tl.length?{big:'✓',txt:'سجلت حضورك اليوم',hot:false}:{big:'—',txt:'لم تسجل حضورك اليوم',hot:true};
@@ -1568,16 +1577,23 @@ const bOid=(bid,g,sk)=>`${bid}__${gKey(g)}__${sk}`;
 /* كل صف في الطلب: بكج (كل المواد بنفس العدد) أو متفرقة (مواد محددة بأعداد مختلفة) */
 function bGradeList(b){const m={};
   Object.entries(b.grades||{}).forEach(([g0,n])=>{if(+n>0)m[g0]={g:g0,type:'pkg',n:+n}});
-  Object.entries(b.items||{}).forEach(([g0,it])=>{const arr=Object.entries(it||{}).map(([k,x])=>({k,n:x.n,qty:+x.qty})).filter(x=>x.qty>0).sort((a,c)=>a.n.localeCompare(c.n,'ar'));if(arr.length)m[g0]={g:g0,type:'mix',items:arr,n:arr.reduce((s,x)=>s+x.qty,0)}});
+  Object.entries(b.items||{}).forEach(([g0,it])=>{const arr=Object.entries(it||{}).map(([k,x])=>({k,n:x.n,qty:+x.qty})).sort((a,c)=>a.n.localeCompare(c.n,'ar'));if(arr.some(x=>x.qty>0))m[g0]={g:g0,type:'mix',items:arr,n:arr.reduce((s,x)=>s+x.qty,0)}});
   return Object.values(m).sort((a,c)=>gIdx(a.g)-gIdx(c.g))}
-function bSubs(b,g0){const e=bGradeList(b).find(x=>x.g===g0);if(!e)return [];const sk=((b.skip||{})[gKey(g0)])||{};return (e.type==='mix'?e.items:subjOf(g0).map(x=>({k:x.k,n:x.n,qty:e.n}))).filter(x=>!sk[x.k])}
+function bSubs(b,g0,withZero){const e=bGradeList(b).find(x=>x.g===g0);if(!e)return [];const gk=gKey(g0),sk=((b.skip||{})[gk])||{},ov=((b.over||{})[gk])||{};
+  const arr=(e.type==='mix'?e.items:subjOf(g0).map(x=>({k:x.k,n:x.n,qty:ov[x.k]!==undefined&&ov[x.k]!==null?+ov[x.k]:e.n}))).filter(x=>!sk[x.k]).map(x=>({...x,zero:!(+x.qty>0)}));
+  return withZero?arr:arr.filter(x=>!x.zero)}
 function gradeProg(b,g0){const subs=bSubs(b,g0);const done=subs.filter(x=>{const o=S.orders[bOid(b.id,g0,x.k)];return o&&unstarted(o)===0&&jobsQty(o)===0}).length;const run=subs.filter(x=>{const o=S.orders[bOid(b.id,g0,x.k)];return o&&jobsQty(o)>0}).length;return{subs:subs.length,done,run}}
 function bundleProg(b){const gs=bGradeList(b);let subs=0,done=0;gs.forEach(e=>{const p=gradeProg(b,e.g);subs+=p.subs;done+=p.done});return{gs:gs.length,subs,done,complete:gs.length>0&&gs.every(e=>{const p=gradeProg(b,e.g);return p.subs>0&&p.done===p.subs})}}
 const openBundles=()=>Object.values(S.bundles).filter(b=>!b.closed&&!bundleProg(b).complete).sort((a,b)=>(a.created||0)-(b.created||0));
+/* ما بانتظار الطباعة من طلبات الصفوف: المواد التي لم تبدأ بعد، والبكجات التي لم تُضف موادها */
+function bundleWait(){let books=0,pk=0,noSub=0;const bs=openBundles();
+  bs.forEach(b=>{bGradeList(b).forEach(e=>{const subs=bSubs(b,e.g);if(e.type==='pkg'){pk+=e.n;if(!subs.length)noSub++}
+    subs.forEach(x=>{const o=S.orders[bOid(b.id,e.g,x.k)];books+=o?unstarted(o):+x.qty})})});
+  return{bundles:bs.length,books,pk,noSub}}
 function bCounts(b){const gl=bGradeList(b);return{pk:gl.filter(e=>e.type==='pkg').reduce((s,e)=>s+e.n,0),mx:gl.filter(e=>e.type==='mix').reduce((s,e)=>s+e.n,0),nMix:gl.filter(e=>e.type==='mix').length}}
 function bundleRow(b){const p=bundleProg(b),c=bCounts(b);
   return `<button class="row" onclick="UI.bId='${b.id}';UI.bGrade=null;window.scrollTo(0,0);render()"><div class="row-top"><span class="srcdot" style="--sc:${SRC[b.src]?.c||'var(--muted)'}">${b.src==='pkg'?'ب':'م'}</span><div class="row-main"><div class="row-t xrow">${esc(srcLabel(b))}${canDel()?xBtn(`delBundleQuick('${b.id}')`,'مسح '+srcLabel(b)):''}</div>
-  <div class="row-s"><span>${p.gs} صف</span>${c.pk?`<span>${fmt(c.pk)} بكج</span>`:''}${c.mx?`<span>${fmt(c.mx)} كتاب متفرق</span>`:''}<span>${p.subs?`طُبعت ${p.done} من ${p.subs} مادة`:'لم تُضف المواد بعد'}</span>${b.closed?'<span style="color:var(--ok)">مغلق</span>':p.complete?'<span style="color:var(--ok)">مكتمل</span>':''}</div></div>
+  <div class="row-s"><span>${p.gs} صف</span>${c.pk?`<span>${fmt(c.pk)} بكج</span>`:''}${c.mx?`<span>${fmt(c.mx)} كتاب متفرق</span>`:''}<span>${p.subs?`طُبعت ${p.done} من ${p.subs} مادة`:'<b style="color:var(--danger)">لم تُضف المواد بعد</b>'}</span>${b.closed?'<span style="color:var(--ok)">مغلق</span>':p.complete?'<span style="color:var(--ok)">مكتمل</span>':''}</div></div>
   <div class="row-end"><b>${p.subs?Math.round(p.done/p.subs*100):0}%</b><small>${dm(b.created)}</small></div></div></button>`}
 function vBundlePage(admin){
   const b=S.bundles[UI.bId];if(!b){UI.bId=null;UI.bGrade=null;return admin?vOrders():vPrintStage(S.me)}
@@ -1597,12 +1613,14 @@ function vBundlePage(admin){
 }
 function vBundleGrade(b,gr,admin){
   const e=bGradeList(b).find(x=>x.g===gr);if(!e){UI.bGrade=null;return vBundlePage(admin)}
-  const mix=e.type==='mix',subs=bSubs(b,gr);
+  const mix=e.type==='mix',subs=bSubs(b,gr,true);
   return `<div class="hd"><button class="btn sm" onclick="UI.bGrade=null;render()">${I('back')} ${esc(srcLabel(b))}</button></div>
   <div class="hd"><div><h1>${esc(gr)} <span class="gt ${e.type}">${mix?'متفرقة':'بكج'}</span></h1><div class="sub">${esc(srcLabel(b))} — ${mix?`${subs.length} مادة بأعداد مختلفة`:`كل مادة تُطبع بعدد ${fmt(e.n)}`}</div></div><div class="row-end"><b style="color:var(--c-print)">${fmt(e.n)}</b><small>${mix?'كتاب':'بكج'}</small></div></div>
   ${mix?'':`<div class="addsub"><input class="in" id="newSub" placeholder="اسم المادة، مثال: الرياضيات" onkeydown="if(event.key==='Enter')addSubject('${esc(gr)}')"><button class="btn pri" onclick="addSubject('${esc(gr)}')">إضافة مادة</button></div>
   <div class="hint" style="margin:4px 2px 12px;font-size:12px;color:var(--muted)">المادة تُضاف مرة واحدة لهذا الصف، وتظهر تلقائياً في كل طلب بكج قادم لنفس الصف</div>`}
-  <div class="panel">${subs.length?subs.map(x=>{const o=S.orders[bOid(b.id,gr,x.k)];const st=!o?'لم تبدأ':unstarted(o)===0&&!jobsQty(o)?'طُبعت':jobsQty(o)?'قيد الطباعة':g(o,'print')?'طُبع جزء':'لم تبدأ';
+  <div class="panel">${subs.length?subs.map(x=>{if(x.zero)return `<div class="task zero"><div class="row-top"><div class="row-main"><div class="row-t"><s>${esc(x.n)}</s></div><div class="row-s"><span class="zero-l">لا تُطبع — العدد صفر لهذه المدرسة</span></div></div>
+      <div class="row-end"><b>0</b><small>العدد المطلوب</small></div></div><button class="link" onclick="setOver('${b.id}','${esc(gr)}','${x.k}',null)">إرجاعها للطباعة (${fmt(e.n)})</button></div>`;
+    const o=S.orders[bOid(b.id,gr,x.k)];const st=!o?'لم تبدأ':unstarted(o)===0&&!jobsQty(o)?'طُبعت':jobsQty(o)?'قيد الطباعة':g(o,'print')?'طُبع جزء':'لم تبدأ';
     const rem=o?unstarted(o):x.qty;
     return `<div class="task" style="--c:var(--c-print)"><div class="row-top"><div class="row-main"><div class="row-t xrow">${esc(x.n)}${canDel()?xBtn(`delBSubj('${b.id}','${esc(gr)}','${x.k}')`,'مسح '+x.n):''}</div>
       <div class="row-s"><span class="stt ${st==='طُبعت'?'ok':jobsQty(o||{})?'run':''}">${st}</span>${o&&g(o,'print')?`<span>طُبع ${fmt(g(o,'print'))}</span>`:''}${o&&jobsQty(o)?`<span>قيد الطباعة ${fmt(jobsQty(o))}</span>`:''}${o?routeTag(o):''}</div></div>
@@ -1646,7 +1664,23 @@ async function ensureSubjOrder(bid,g,sk){
     if(res.snapshot.val())S.orders[oid]=res.snapshot.val()}
   return oid;
 }
-async function qtySubject(bid,g,sk){try{const oid=await ensureSubjOrder(bid,g,sk);if(oid)qtySheet(oid)}catch(e){toast('تعذر الحفظ. تأكد من الاتصال',true)}}
+async function qtySubject(bid,g,sk){
+  const b=S.bundles[bid],oid=bOid(bid,g,sk),o=S.orders[oid],it=b&&bSubs(b,g,true).find(x=>x.k===sk);if(!it)return;
+  if(o&&((o.done&&o.done.print)||jobsQty(o)))return qtySheet(oid);
+  sheet(`<h2>تعديل العدد</h2><p class="sub" style="margin-bottom:12px">${esc(srcLabel(b))} — ${esc(g)} — ${esc(it.n)}</p>
+  <div class="f"><label for="ovQ">العدد المطلوب لهذه المادة</label><input class="in" id="ovQ" inputmode="numeric" value="${o?o.qty:it.qty}" oninput="this.classList.toggle('zero-in',Math.floor(toNum(this.value))===0)">
+    <div class="hint">اكتب <b>0</b> إذا كانت المدرسة لا تريد هذه المادة. ستظهر باللون الأحمر ومشطوبة حتى لا تُطبع</div></div>
+  <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn pri" onclick="setOver('${bid}','${esc(g)}','${sk}',Math.floor(toNum($('#ovQ').value)))">حفظ</button></div>`);
+}
+async function setOver(bid,g0,sk,v){
+  const b=S.bundles[bid];if(!b)return;const oid=bOid(bid,g0,sk),o=S.orders[oid],e=bGradeList(b).find(x=>x.g===g0);
+  if(v!==null&&(isNaN(v)||v<0))return toast('العدد غير صحيح',true);
+  const up={};const gk=gKey(g0);
+  if(e&&e.type==='mix'){if(v===null)return;up[`bundles/${bid}/items/${gk}/${sk}/qty`]=v}
+  else up[`bundles/${bid}/over/${gk}/${sk}`]=(v===null||v===e?.n)?null:v;
+  if(o&&!(o.done&&o.done.print)&&!jobsQty(o)){if(v===0)up['orders/'+oid]=null;else if(v!==null)up[`orders/${oid}/qty`]=v;else up[`orders/${oid}/qty`]=e.n}
+  try{await R.update(up);closeSheet();toast(v===0?'لن تُطبع هذه المادة لهذه المدرسة':'حُفظ العدد')}catch(err){toast('تعذر الحفظ: '+err.message,true)}
+}
 /* ── تعديل العدد المطلوب (لموظف الطباعة والمدير) ── */
 function qtySheet(id){
   const o=S.orders[id];if(!o)return;const mn=g(o,'print')+jobsQty(o);
@@ -1694,7 +1728,7 @@ function bundleForm(){
   ${STAGES.map((st,i)=>`<div class="stg ${i===0?'open':''}" id="stg${i}"><button class="stg-h" onclick="togStg2(${i})"><b>${st.n}</b><span id="stgSum${i}">لم تُدخل</span></button>
     <div class="stg-b" oninput="sumStg(${i})">${st.g.map(g0=>{const id='dl'+(gi++);return `<div class="grow2" data-g="${g0}" data-t="" data-s="${i}">
       <div class="grow2-h"><span>${g0}</span><div class="seg2"><button onclick="setGT(this,'pkg')">بكج</button><button onclick="setGT(this,'mix')">متفرقة</button></div></div>
-      <div class="gt-pkg" hidden><input class="in" inputmode="numeric" placeholder="عدد البكجات"></div>
+      <div class="gt-pkg" hidden><input class="in pkn" inputmode="numeric" placeholder="عدد البكجات" oninput="fillPkg(this.closest('.grow2'))"><div class="pkg-subs"></div></div>
       <div class="gt-mix" hidden data-dl="${id}"><datalist id="${id}">${subjOf(g0).map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist><div class="mixrows"></div><button class="btn sm block" onclick="addMix(this.parentNode)">+ أضف مادة</button></div>
     </div>`}).join('')}
     <button class="btn block" style="margin-top:8px" onclick="saveStg(${i})">حفظ ${st.n}</button></div></div>`).join('')}
@@ -1706,14 +1740,20 @@ function togStg2(i){const el=$('#stg'+i);el.classList.toggle('open')}
 function setGT(btn,t){const row=btn.closest('.grow2');const same=row.dataset.t===t;row.dataset.t=same?'':t;
   row.querySelectorAll('.seg2 button').forEach(x=>x.classList.toggle('on',!same&&x===btn));
   row.querySelector('.gt-pkg').hidden=row.dataset.t!=='pkg';const mx=row.querySelector('.gt-mix');mx.hidden=row.dataset.t!=='mix';
-  if(row.dataset.t==='pkg')row.querySelector('.gt-pkg input').focus();
+  if(row.dataset.t==='pkg'){row.querySelector('.pkn').focus();fillPkg(row)}
   if(row.dataset.t==='mix'&&!mx.querySelector('.mixr'))addMix(mx);
   sumStg(+row.dataset.s)}
 function addMix(box){const d=document.createElement('div');d.className='mixr';
   d.innerHTML=`<input class="in mn" list="${box.dataset.dl}" placeholder="اسم المادة"><input class="in mq" inputmode="numeric" placeholder="العدد"><button class="mx-x" aria-label="حذف" onclick="const r=this.closest('.grow2');this.parentNode.remove();sumStg(+r.dataset.s)">×</button>`;
   box.querySelector('.mixrows').appendChild(d);d.querySelector('.mn').focus()}
+function fillPkg(row){const n=Math.floor(toNum(row.querySelector('.pkn').value)),box=row.querySelector('.pkg-subs'),subs=subjOf(row.dataset.g);
+  if(!subs.length){box.innerHTML=`<div class="note warn" style="margin-top:6px">لا توجد مواد محفوظة لـ ${esc(row.dataset.g)}. أضفها من <b>الطلبات ← مواد الصفوف</b>، أو يضيفها موظف الطباعة</div>`;return}
+  if(!box.dataset.built){box.dataset.built=1;box.innerHTML=`<div class="sub" style="margin:8px 0 4px">المواد (اكتب 0 للمادة التي لا تريدها المدرسة)</div>`+subs.map(x=>`<div class="pks" data-k="${x.k}"><span>${esc(x.n)}</span><input class="in" inputmode="numeric" oninput="this.dataset.t=1;markZero(this)"></div>`).join('')}
+  box.querySelectorAll('.pks input').forEach(i=>{if(!i.dataset.t){i.value=n>0?n:''}markZero(i)})}
+function markZero(i){i.closest('.pks').classList.toggle('zero',i.value!==''&&Math.floor(toNum(i.value))===0)}
 function readGrow(row){const t=row.dataset.t;
-  if(t==='pkg'){const n=Math.floor(toNum(row.querySelector('.gt-pkg input').value));return n>0?{t,n}:null}
+  if(t==='pkg'){const n=Math.floor(toNum(row.querySelector('.pkn').value));if(!(n>0))return null;const over={};
+    row.querySelectorAll('.pks').forEach(p=>{const i=p.querySelector('input');if(i.dataset.t&&i.value!==''){const v=Math.floor(toNum(i.value));if(v!==n)over[p.dataset.k]=v}});return{t,n,over}}
   if(t==='mix'){const it=[...row.querySelectorAll('.mixr')].map(r=>({n:r.querySelector('.mn').value.trim().replace(/\s+/g,' '),q:Math.floor(toNum(r.querySelector('.mq').value))})).filter(x=>x.n&&x.q>0);return it.length?{t,it}:null}
   return null}
 function sumStg(i){const rows=[...document.querySelectorAll('#stg'+i+' .grow2')].map(readGrow).filter(Boolean);
@@ -1725,17 +1765,17 @@ function saveStg(i){sumStg(i);$('#stg'+i).classList.remove('open');$('#stg'+i).c
 async function saveBundle(){
   const src=window._bsrc,srcName=src==='school'?$('#bName').value.trim().replace(/\s+/g,' '):null;
   if(src==='school'&&!srcName)return toast('اكتب اسم المدرسة',true);
-  const grades={},items={},subUp={};
+  const grades={},items={},subUp={},over={};
   for(const row of document.querySelectorAll('.grow2')){
     if(row.dataset.t==='mix'){const bad=[...row.querySelectorAll('.mixr')].some(r=>{const n=r.querySelector('.mn').value.trim(),q=toNum(r.querySelector('.mq').value);return (n&&!(q>0))||(!n&&q>0)});
       if(bad)return toast(`أكمل اسم المادة وعددها في ${row.dataset.g}`,true)}
     const r=readGrow(row);if(!r)continue;const g0=row.dataset.g;
-    if(r.t==='pkg')grades[g0]=r.n;
+    if(r.t==='pkg'){grades[g0]=r.n;if(Object.keys(r.over).length){over[gKey(g0)]=r.over}}
     else{items[g0]={};r.it.forEach(x=>{const k=prKey(x.n);items[g0][k]={n:x.n,qty:((items[g0][k]||{}).qty||0)+x.q};subUp[`subjects/${gKey(g0)}/${k}`]=x.n;if(!subMeta(g0,k))subUp[`subjMeta/${gKey(g0)}/${k}`]={by:'admin',byName:'المدير',grade:g0,name:x.n,ts:Date.now()}})}
   }
   if(!Object.keys(grades).length&&!Object.keys(items).length)return toast('أدخل بكج أو مواد متفرقة لصف واحد على الأقل',true);
   const id=R.child('bundles').push().key;$('#bBtn').disabled=true;
-  try{await R.update({...subUp,['bundles/'+id]:{id,src,srcName,grades,items,created:Date.now(),closed:false}});closeSheet();toast('رُفع الطلب وظهر عند موظفي الطباعة')}
+  try{await R.update({...subUp,['bundles/'+id]:{id,src,srcName,grades,items,over,created:Date.now(),closed:false}});closeSheet();toast('رُفع الطلب وظهر عند موظفي الطباعة')}
   catch(e){$('#bBtn').disabled=false;toast('تعذر الحفظ: '+e.message,true)}
 }
 function vPrintStage(me){
@@ -1745,8 +1785,9 @@ function vPrintStage(me){
   if(t==='run')return printTabs()+`<div class="hd"><div><h1>جارٍ الطباعة</h1><div class="sub">اضغط "تمت الطباعة" عند انتهاء كل دفعة</div></div></div>`+jobsPanel(false);
   if(UI.bId)return vBundlePage(false);
   const list=Object.values(S.orders).filter(o=>unstarted(o)>0&&!o.bundleId).sort(natSort);const total=list.reduce((s,o)=>s+unstarted(o),0);
-  const ob=openBundles();
-  return `${printTabs()}${ob.length?`<div class="hd"><div><h1>طلبات الرزم</h1><div class="sub">اضغط على الطلب لترى الصفوف والمواد</div></div></div><div class="panel" style="margin-bottom:18px">${ob.map(bundleRow).join('')}</div>`:''}
+  const ob=openBundles(),bw=bundleWait();
+  return `${printTabs()}${ob.length?`<div class="hd"><div><h1>طلبات المدارس والبكجات</h1><div class="sub">${bw.books?`${fmt(bw.books)} كتاب بانتظار الطباعة · `:''}${bw.pk?`${fmt(bw.pk)} بكج · `:''}اضغط على الطلب لترى الصفوف والمواد</div></div></div>
+  ${bw.noSub?`<div class="note warn" style="margin:-4px 0 10px">${bw.noSub} صف بكج لم تُضف مواده بعد. ادخل على الطلب ثم الصف، واضغط "إضافة مادة" ليظهر عدد الكتب</div>`:''}<div class="panel" style="margin-bottom:18px">${ob.map(bundleRow).join('')}</div>`:''}
   <button class="btn pri block" style="margin-bottom:14px" onclick="orderForm()">+ إضافة كتاب للطباعة</button>
   <div class="hd"><div><h1>بانتظار الطباعة</h1><div class="sub">${list.length?`${fmt(total)} بانتظار الطباعة في ${list.length} طلب`:'لا يوجد شيء بانتظارك الآن'}</div></div>
   <div class="row-end"><b style="color:var(--c-print)">${fmt(rateFor(me,'print'))}</b><small>د.ع للواحد</small></div></div>
