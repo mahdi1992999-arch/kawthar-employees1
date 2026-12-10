@@ -167,11 +167,11 @@ button.row:active{background:var(--surface2)}
 
 /* bars */
 .bars{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 10px 8px}
-.bars-in{display:flex;align-items:flex-end;gap:2px;height:120px;direction:ltr}
+.bars-in{display:flex;align-items:flex-end;gap:2px;height:120px}
 .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
 .bar i{display:block;width:100%;max-width:26px;background:var(--c);border-radius:4px 4px 1px 1px;min-height:2px}
 .bar i.z{background:var(--line);}
-.bars-x{display:flex;gap:2px;direction:ltr;margin-top:4px}
+.bars-x{display:flex;gap:2px;margin-top:4px}
 .bars-x span{flex:1;text-align:center;font-size:10px;color:var(--muted);min-width:0;overflow:hidden}
 
 /* table */
@@ -236,11 +236,43 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .login-card{width:100%;max-width:400px;background:var(--surface);border-radius:22px;padding:22px 18px}
 .brand{text-align:center;color:#fff;margin-bottom:22px}
 .brand .mark{width:56px;height:56px;margin:0 auto 10px;display:block}
+.brand .logo{width:76px;height:76px;border-radius:20px;background:#fff;object-fit:contain;display:block;margin:0 auto 12px;padding:4px}
 .brand b{font-size:24px;font-weight:700;display:block}
 .brand span{font-size:13.5px;color:#AEB9CC}
 .err{color:var(--danger);font-size:13.5px;font-weight:600;text-align:center;min-height:22px;margin-top:8px}
 .who{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px}
 
+/* source (school / teacher / packages) */
+.src{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--sc);background:color-mix(in srgb,var(--sc) 12%,transparent);border-radius:7px;padding:1px 8px;margin-bottom:4px}
+.src::before{content:'';width:6px;height:6px;border-radius:2px;background:var(--sc)}
+.gr{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface2);border-radius:6px;padding:0 7px;margin-right:4px;vertical-align:1px}
+.grp{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:var(--surface2);border-bottom:1px solid var(--line2);border-inline-start:4px solid var(--sc)}
+.grp b{font-size:14.5px}.grp span{font-size:12px;color:var(--muted)}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+.srcdot{width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--sc)}
+.srchero{background:var(--bar);color:#fff;border-radius:22px;padding:18px;position:relative;overflow:hidden;border-top:5px solid var(--sc)}
+.srchero .k{font-size:13px;color:#AEB9CC}.srchero h1{font-size:26px;margin:2px 0 14px}
+.srcnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.srcnums div{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px}
+.srcnums b{display:block;font-size:22px;line-height:1.2}.srcnums span{font-size:12px;color:#AEB9CC}
+.meter{height:8px;border-radius:4px;background:rgba(255,255,255,.12);margin:14px 0 6px;overflow:hidden}.meter i{display:block;height:100%;background:#4CC38A;border-radius:4px}
+.srchero small{font-size:12.5px;color:#AEB9CC}
+.quick,.counter{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.quick button,.counter button{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:0}
+.quick button.on,.counter button.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.quick span,.counter button span{font-size:11.5px;color:var(--muted)}.quick b,.counter b{font-size:19px;font-weight:700;line-height:1.3}.quick small{font-size:10.5px;color:var(--muted)}
+.counter{background:var(--bar);border-radius:20px;padding:12px 10px 10px;grid-template-columns:repeat(4,1fr);margin:0 0 12px;position:relative}
+.counter .ct{grid-column:1/-1;font-size:13px;color:#AEB9CC;padding:0 4px 4px}
+.counter button{background:rgba(255,255,255,.06);border-color:transparent;color:#fff}
+.counter button b{color:#fff}.counter button span{color:#AEB9CC}
+.counter button.on{border-color:#D9AE66;box-shadow:inset 0 0 0 1px #D9AE66}
+.gblock{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:10px}
+.ghd{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.ghd b{font-size:15px}.ghd span{font-size:12px;color:var(--muted)}
+.tbl tfoot td{font-weight:700;background:var(--surface2);border-top:1px solid var(--line)}
+.tbl tr.tot td{font-weight:700;background:var(--surface2)}
+.grand{display:grid;grid-template-columns:1.2fr repeat(3,1fr);align-items:center;gap:6px;background:var(--gold-soft);border:1px solid var(--gold);border-radius:16px;padding:12px}
+.grand>span{font-weight:700;font-size:15px}.grand div{text-align:center}.grand b{display:block;font-size:19px;line-height:1.2}.grand small{font-size:11.5px;color:var(--muted)}
 /* batches & shortages */
 .batches{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:var(--muted)}
 .bchip{display:inline-flex;gap:4px;align-items:baseline;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:12.5px;color:var(--text)}
@@ -293,7 +325,8 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 <!-- LOGIN -->
 <section id="login" class="login" hidden>
   <div class="brand">
-    <svg class="mark"><use href="#regmark"/></svg>
+    <img src="icon-192.png" alt="" class="logo" onerror="this.remove();document.getElementById('lgMark').hidden=false">
+    <svg class="mark" id="lgMark" hidden><use href="#regmark"/></svg>
     <b>خط إنتاج الكوثر</b>
     <span>مطبعة الكوثر — متابعة الطباعة حتى التسليم</span>
   </div>
@@ -425,6 +458,20 @@ const finished=o=>o.route==='spiral'?g(o,'spiral'):o.route==='normal'?g(o,'cut')
 const isDone=o=>finished(o)>=o.qty;
 const routeStages=o=>o.route==='spiral'?['print','spiral']:o.route==='normal'?['print','press','glue','cut']:['print'];
 const ordSort=(a,b)=>(b.urgent?1:0)-(a.urgent?1:0)||(a.created||0)-(b.created||0);
+/* ── الجهة: بكجات / مدرسة / ملازم أستاذ ── */
+const SRC={pkg:{n:'بكجات',one:'بكجات',ask:null,c:'var(--c-glue)'},school:{n:'مدارس',one:'مدرسة',ask:'اسم المدرسة',c:'var(--c-print)'},teacher:{n:'ملازم',one:'ملازم الأستاذ',ask:'اسم الأستاذ',c:'var(--c-press)'}};
+const srcF=o=>({src:(o&&o.src)||null,srcName:(o&&o.srcName)||null});
+const srcKey=o=>((o&&o.src)||'none')+'|'+((o&&o.srcName)||'');
+const srcLabel=o=>{if(!o||!o.src)return 'بدون جهة';if(o.src==='pkg')return 'بكجات';const n=o.srcName||'';
+  if(o.src==='school')return /^(مدرسة|مدرسه|مدارس|ثانوية|ثانويه|متوسطة|متوسطه|إعدادية|اعدادية|روضة)/.test(n)?n:'مدرسة '+n;
+  return /^(الأستاذ|الاستاذ|أستاذ|استاذ|الست|ست|الدكتور|د\.)/.test(n)?'ملازم '+n:'ملازم الأستاذ '+n};
+const srcTag=o=>`<span class="src" style="--sc:${o&&o.src?SRC[o.src].c:'var(--muted)'}">${esc(srcLabel(o))}</span>`;
+const gIdx=g=>{const i=GRADES.indexOf(g);return i<0?99:i};
+const natSort=(a,b)=>(a.src?0:1)-(b.src?0:1)||String(a.srcName||'').localeCompare(String(b.srcName||''),'ar')||(a.src||'').localeCompare(b.src||'')||gIdx(a.grade)-gIdx(b.grade)||String(a.grade).localeCompare(String(b.grade),'ar')||String(a.title).localeCompare(String(b.title),'ar')||(b.qty||0)-(a.qty||0);
+const wSort=(a,b)=>(b.urgent?1:0)-(a.urgent?1:0)||natSort(a,b);
+const lSrc=l=>l.src!==undefined&&l.src!==null?l:(S.orders[l.orderId]||l);
+function srcNames(t){const set=new Set();Object.values(S.orders).forEach(o=>o.src===t&&o.srcName&&set.add(o.srcName));LOGS.forEach(l=>l.src===t&&l.srcName&&set.add(l.srcName));return [...set].sort((a,b)=>a.localeCompare(b,'ar'))}
+function grouped(list,rowFn){let last=null,h='';list.forEach(o=>{const k=srcKey(o);if(k!==last){h+=`<div class="grp" style="--sc:${o.src?SRC[o.src].c:'var(--muted)'}"><b>${esc(srcLabel(o))}</b><span>${list.filter(x=>srcKey(x)===k).length} مادة</span></div>`;last=k}h+=rowFn(o)});return h}
 const activeOrders=()=>Object.values(S.orders).filter(o=>!isDone(o)).sort(ordSort);
 function rateFor(w,k){const o=w&&w.rates&&w.rates[k];return (o!==undefined&&o!==null&&o!=='')?+o:+(S.rates[k]??DEFAULT_RATES[k])}
 const W=id=>S.workers[id];
@@ -526,15 +573,15 @@ function draw(){
   const tabs=admin?[['dash','الرئيسية','home'],['orders','الطلبات','list'],['reports','التقارير','chart'],['team','الموظفون','users'],['rates','الأسعار','tag']]
                   :[['tasks','مهامي','check'],['today','أجري اليوم','wallet'],['reports','تقاريري','chart']];
   const cur=admin?UI.tab:UI.wTab;
-  $('#nav').innerHTML=tabs.map(([k,l,i])=>`<button class="${cur===k&&!UI.viewWorker?'on':''}" onclick="go('${k}')">${I(i)}<span>${l}</span></button>`).join('');
+  $('#nav').innerHTML=tabs.map(([k,l,i])=>`<button class="${cur===k&&!UI.viewWorker&&!UI.viewSrc?'on':''}" onclick="go('${k}')">${I(i)}<span>${l}</span></button>`).join('');
   let h;
-  if(admin)h=UI.viewWorker?vWorkerPage():({dash:vDash,orders:vOrders,reports:vReports,team:vTeam,rates:vRates})[UI.tab]();
+  if(admin)h=UI.viewSrc?vSrcPage():UI.viewWorker?vWorkerPage():({dash:vDash,orders:vOrders,reports:vReports,team:vTeam,rates:vRates})[UI.tab]();
   else h=!S.me?'<div class="empty">جارٍ تحميل حسابك…</div>':payBanner()+shortBanner()+({tasks:vWTasks,today:vWToday,reports:vWReports})[UI.wTab]();
   const m=$('#main');const y=window.scrollY;m.innerHTML=h;
   if(UI.q&&$('#oSearch')){$('#oSearch').value=UI.q;filterRows(UI.q)}
   window.scrollTo(0,y);
 }
-function go(k){UI.viewWorker=null;if(k==='tasks')UI.wStage=null;if(S.sess.role==='admin')UI.tab=k;else UI.wTab=k;window.scrollTo(0,0);render()}
+function go(k){UI.viewWorker=null;UI.viewSrc=null;if(k==='tasks')UI.wStage=null;if(S.sess.role==='admin')UI.tab=k;else UI.wTab=k;window.scrollTo(0,0);render()}
 
 /* ═════════ SHARED PIECES ═════════ */
 function progBar(o){
@@ -543,8 +590,8 @@ function progBar(o){
 function routeTag(o){return o.route==='spiral'?`<span class="tag" style="--c:var(--c-spiral)">سبايرول</span>`:o.route==='normal'?`<span class="tag" style="--c:var(--c-press)">كبس وتصميغ</span>`:`<span class="tag">المسار يحدده موظف الطباعة</span>`}
 function orderRow(o){
   const f=finished(o);
-  return `<button class="row" data-q="${esc((o.title+' '+o.grade).toLowerCase())}" onclick="openOrder('${o.id}')">
-    <div class="row-top"><div class="row-main"><div class="row-t">${o.urgent?'<span class="flag">مستعجل</span>':''}${esc(o.title)}</div>
+  return `<button class="row" data-q="${esc((o.title+' '+o.grade+' '+srcLabel(o)).toLowerCase())}" onclick="openOrder('${o.id}')">
+    <div class="row-top"><div class="row-main">${srcTag(o)}<div class="row-t">${o.urgent?'<span class="flag">مستعجل</span>':''}${esc(o.title)}</div>
     <div class="row-s"><span>${esc(o.grade)}</span>${routeTag(o)}${o.printer?`<span>الطابعة: ${esc(o.printer)}</span>`:''}${o.byName?`<span>أضافه ${esc(o.byName)}</span>`:''}</div></div>
     <div class="row-end"><b>${fmt(f)}</b><small>منجز من ${fmt(o.qty)}</small></div></div>${progBar(o)}</button>`;
 }
@@ -588,7 +635,7 @@ function vDash(){
     <div class="tile"><span>أجور اليوم</span><b>${fmt(t.amt)}</b><small>دينار</small></div>
   </div>
   <div class="sec"><div class="hd"><h2>الطلبات على الخط</h2>${act.length>6?`<button class="link" onclick="go('orders')">كل الطلبات (${act.length})</button>`:''}</div>
-    <div class="panel">${act.length?act.slice(0,6).map(orderRow).join(''):`<div class="empty"><b>الخط فارغ</b>أضف طلباً جديداً ليظهر عند موظفي الطباعة مباشرة</div>`}</div></div>
+    <div class="panel">${act.length?grouped(act.slice(0,6).sort(natSort),orderRow):`<div class="empty"><b>الخط فارغ</b>أضف طلباً جديداً ليظهر عند موظفي الطباعة مباشرة</div>`}</div></div>
   ${(()=>{const wk=Date.now()-7*864e5;const rec=Object.values(S.shorts).filter(x=>x.ts>wk&&!x.cancelled).sort((a,b)=>b.ts-a.ts);
     return rec.length?`<div class="sec"><div class="hd"><h2>حالات النقص هذا الأسبوع</h2><button class="link" onclick="shortsSheet()">الكل (${Object.keys(S.shorts).length})</button></div><div class="panel">${rec.slice(0,4).map(x=>shortRow(x,true)).join('')}</div></div>`:''})()}
   <div class="sec"><div class="hd"><h2>إنتاج الموظفين اليوم</h2></div>
@@ -614,26 +661,84 @@ function cancelShort(id){
   ask('إلغاء الخصم',`سيُرجع ${money((x.parts||[]).reduce((s,z)=>s+z.amount,0))} إلى ${(x.parts||[]).map(z=>esc(z.name)).join(' و')}. العدد الناقص يبقى في قائمة ${ST[x.from].n} ليُكمل.`,'إلغاء الخصم',async()=>{
     const now=Date.now(),up={['shorts/'+id+'/cancelled']:true};
     (x.parts||[]).forEach(z=>{const lk=R.child('logs').push().key;
-      up['logs/'+lk]={id:lk,orderId:x.orderId,title:x.title,grade:x.grade,stage:x.from,adj:true,refund:true,shortId:id,note:'إلغاء خصم نقص',workerId:z.workerId,workerName:z.name,qty:0,rate:z.rate,amount:z.amount,ts:now,day:dk(now)}});
+      up['logs/'+lk]={id:lk,orderId:x.orderId,title:x.title,grade:x.grade,...srcF(x),stage:x.from,adj:true,refund:true,shortId:id,note:'إلغاء خصم نقص',workerId:z.workerId,workerName:z.name,qty:0,rate:z.rate,amount:z.amount,ts:now,day:dk(now)}});
     try{await R.update(up);closeSheet();toast('أُلغي الخصم')}catch(e){toast('تعذر الحفظ: '+e.message,true)}});
 }
 
 /* ═════════ ADMIN: ORDERS ═════════ */
 function vOrders(){
+  if(UI.oFilter==='src')return vSources();
   const all=Object.values(S.orders);const act=all.filter(o=>!isDone(o)).sort(ordSort);const done=all.filter(isDone).sort((a,b)=>(b.doneTs||0)-(a.doneTs||0));
-  const list=UI.oFilter==='active'?act:UI.oFilter==='done'?done:[...act,...done];
+  const list=(UI.oFilter==='active'?act:UI.oFilter==='done'?done:[...act,...done]).slice().sort(natSort);
   return `<div class="hd"><h1>الطلبات</h1><button class="btn pri" onclick="orderForm()">طلب جديد</button></div>
-  <div class="chips">${[['active','على الخط',act.length],['done','منجزة',done.length],['all','الكل',all.length]].map(([k,l,n])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';render()">${l}<span class="c">${n}</span></button>`).join('')}</div>
+  <div class="chips">${[['active','على الخط',act.length],['done','منجزة',done.length],['all','الكل',all.length],['src','حسب الجهة',new Set(all.map(srcKey)).size]].map(([k,l,n])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';render()">${l}<span class="c">${n}</span></button>`).join('')}</div>
   <input class="in search" id="oSearch" type="search" placeholder="ابحث باسم الكتاب أو الصف" oninput="UI.q=this.value;filterRows(this.value)">
   ${UI.oFilter==='done'&&done.length?`<div style="text-align:left;margin:-2px 0 8px"><button class="btn sm danger" onclick="delDoneOrders()">حذف كل الطلبات المنجزة</button></div>`:''}
-  <div class="panel" id="oList">${list.length?list.map(orderRow).join(''):`<div class="empty">${UI.oFilter==='done'?'لم يكتمل أي طلب بعد':'لا توجد طلبات. اضغط "طلب جديد" للبدء'}</div>`}</div>`;
+  <div class="panel" id="oList">${list.length?grouped(list,orderRow):`<div class="empty">${UI.oFilter==='done'?'لم يكتمل أي طلب بعد':'لا توجد طلبات. اضغط "طلب جديد" للبدء'}</div>`}</div>`;
 }
 function filterRows(q){q=(q||'').trim().toLowerCase();document.querySelectorAll('#oList .row').forEach(r=>r.hidden=q&&!r.dataset.q.includes(q))}
 
+/* ═════════ السجل حسب الجهة ═════════ */
+function srcData(){
+  const m={};const add=(o)=>{const k=srcKey(o);return m[k]=m[k]||{key:k,src:o.src||null,srcName:o.srcName||null,items:{},last:0}};
+  const item=(e,o)=>{const ik=o.grade+'\u0001'+o.title;return e.items[ik]=e.items[ik]||{grade:o.grade,title:o.title,ordered:0,printed:0,fin:0,live:0}};
+  Object.values(S.orders).forEach(o=>{const e=add(o),it=item(e,o);it.ordered+=o.qty;it.live++;e.last=Math.max(e.last,o.created||0)});
+  LOGS.forEach(l=>{if(l.stage!=='print'&&l.stage!=='cut'&&l.stage!=='spiral')return;const o=lSrc(l);const e=add(o),it=item(e,{grade:l.grade,title:l.title});
+    if(l.stage==='print')it.printed+=l.qty;else it.fin+=l.qty;e.last=Math.max(e.last,l.ts)});
+  Object.values(m).forEach(e=>{const its=Object.values(e.items);e.ordered=its.reduce((s,x)=>s+x.ordered,0);e.printed=its.reduce((s,x)=>s+x.printed,0);e.fin=its.reduce((s,x)=>s+x.fin,0);e.n=its.length});
+  return m;
+}
+function vSources(){
+  const all=Object.values(srcData());const f=UI.srcF||'all';
+  const list=all.filter(e=>f==='all'||e.src===f).sort((a,b)=>natSort({src:a.src,srcName:a.srcName,grade:'',title:''},{src:b.src,srcName:b.srcName,grade:'',title:''}));
+  const cnt=t=>all.filter(e=>t==='all'||e.src===t).length;
+  return `<div class="hd"><h1>الطلبات</h1><button class="btn pri" onclick="orderForm()">طلب جديد</button></div>
+  <div class="chips">${[['active','على الخط'],['done','منجزة'],['all','الكل'],['src','حسب الجهة']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';render()">${l}</button>`).join('')}</div>
+  <div class="seg-ctl">${[['all','الكل'],['school','مدارس'],['teacher','ملازم'],['pkg','بكجات']].map(([k,l])=>`<button class="${f===k?'on':''}" onclick="UI.srcF='${k}';render()">${l} <span class="muted">${cnt(k)}</span></button>`).join('')}</div>
+  <input class="in search" style="margin-top:10px" id="oSearch" type="search" placeholder="ابحث باسم المدرسة أو الأستاذ" oninput="UI.q=this.value;filterRows(this.value)">
+  <div class="panel" id="oList">${list.length?list.map(e=>`<button class="row" data-q="${esc(srcLabel(e).toLowerCase())}" onclick="openSrc('${encodeURIComponent(e.key)}')">
+    <div class="row-top"><span class="srcdot" style="--sc:${e.src?SRC[e.src].c:'var(--muted)'}">${e.src==='school'?'م':e.src==='teacher'?'أ':e.src==='pkg'?'ب':'—'}</span><div class="row-main"><div class="row-t">${esc(srcLabel(e))}</div>
+    <div class="row-s"><span>${e.n} مادة</span><span>مطلوب ${fmt(e.ordered)}</span><span>جاهز ${fmt(e.fin)}</span></div></div>
+    <div class="row-end"><b>${fmt(e.printed)}</b><small>مطبوع</small></div></div></button>`).join('')
+  :`<div class="empty"><b>لا توجد جهات بعد</b>عند إضافة طلب واختيار المدرسة أو الأستاذ أو البكجات يظهر هنا</div>`}</div>`;
+}
+function openSrc(k){UI.viewSrc=decodeURIComponent(k);UI.viewWorker=null;window.scrollTo(0,0);render()}
+function vSrcPage(){
+  const e=srcData()[UI.viewSrc];if(!e){UI.viewSrc=null;return vOrders()}
+  const its=Object.values(e.items).sort(natSort);const grades=[...new Set(its.map(x=>x.grade))];
+  const u=UI.per.unit,r=range(u,UI.per.anchor);
+  const pl=LOGS.filter(l=>l.stage==='print'&&srcKey(lSrc(l))===e.key);const inP=pl.filter(l=>inR(l,r));const pq=inP.reduce((s,l)=>s+l.qty,0);
+  const quick=['day','week','month','year'].map(x=>{const rr=range(x,new Date());return{x,v:pl.filter(l=>inR(l,rr)).reduce((s,l)=>s+l.qty,0)}});
+  const pct=e.ordered?Math.min(100,Math.round(e.fin/e.ordered*100)):0;
+  return `<div class="hd"><button class="btn sm" onclick="UI.viewSrc=null;render()">${I('back')} رجوع</button></div>
+  <section class="srchero" style="--sc:${e.src?SRC[e.src].c:'var(--muted)'}">
+    <span class="k">${e.src?SRC[e.src].one:'بدون جهة'}</span><h1>${esc(e.src==='pkg'?'بكجات':e.srcName||'بدون جهة')}</h1>
+    <div class="srcnums"><div><b>${fmt(e.ordered)}</b><span>المطلوب</span></div><div><b>${fmt(e.printed)}</b><span>المطبوع</span></div><div><b>${fmt(e.fin)}</b><span>جاهز للتسليم</span></div></div>
+    <div class="meter"><i style="width:${pct}%"></i></div><small>${pct}% جاهز للتسليم — ${e.n} مادة في ${grades.length} صف</small>
+  </section>
+  <div class="quick">${quick.map(q=>`<button onclick="setUnit('${q.x}')" class="${u===q.x?'on':''}"><span>${{day:'اليوم',week:'الأسبوع',month:'الشهر',year:'السنة'}[q.x]}</span><b>${fmt(q.v)}</b><small>مطبوع</small></button>`).join('')}</div>
+  <div class="sec"><div class="hd"><h2>التفاصيل حسب الصف</h2></div>
+  ${grades.map(gr=>{const rows=its.filter(x=>x.grade===gr);const t=rows.reduce((a,x)=>({o:a.o+x.ordered,p:a.p+x.printed,f:a.f+x.fin}),{o:0,p:0,f:0});
+    return `<div class="gblock"><div class="ghd"><b>${esc(gr)}</b><span>${rows.length} مادة</span></div>
+    <table class="tbl"><thead><tr><th>المادة</th><th class="n">المطلوب</th><th class="n">المطبوع</th><th class="n">جاهز</th></tr></thead><tbody>
+    ${rows.map(x=>`<tr><td>${esc(x.title)}${x.live?'':' <span class="sub">(محذوف من الخط)</span>'}</td><td class="n">${x.live?fmt(x.ordered):'—'}</td><td class="n">${fmt(x.printed)}</td><td class="n" style="color:${x.live&&x.fin>=x.ordered?'var(--ok)':'inherit'}">${fmt(x.fin)}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td>مجموع ${esc(gr)}</td><td class="n">${fmt(t.o)}</td><td class="n">${fmt(t.p)}</td><td class="n">${fmt(t.f)}</td></tr></tfoot></table></div>`}).join('')}
+  <div class="grand"><span>المجموع الكلي</span><div><b>${fmt(e.ordered)}</b><small>مطلوب</small></div><div><b>${fmt(e.printed)}</b><small>مطبوع</small></div><div><b>${fmt(e.fin)}</b><small>جاهز</small></div></div></div>
+  <div class="sec"><div class="hd"><h2>المطبوع حسب الفترة</h2></div>${periodBar()}
+    <div class="tiles two" style="margin-top:10px"><div class="tile"><span>مطبوع ${r.label}</span><b>${fmt(pq)}</b></div><div class="tile"><span>مواد طُبعت</span><b>${new Set(inP.map(l=>l.grade+l.title)).size}</b></div></div>
+    ${u!=='day'?`<div style="margin-top:10px">${barsChart(u,r,pl,'var(--sc,var(--c-print))')}</div>`:''}
+    ${inP.length?`<div class="panel tbl-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>المادة</th><th class="n">مطبوع</th></tr></thead><tbody>
+      ${Object.values(inP.reduce((m,l)=>{const k=l.grade+'|'+l.title;(m[k]=m[k]||{grade:l.grade,title:l.title,q:0}).q+=l.qty;return m},{})).sort(natSort).map(x=>`<tr><td>${esc(x.title)} <span class="sub">${esc(x.grade)}</span></td><td class="n">${fmt(x.q)}</td></tr>`).join('')}</tbody></table></div>`:`<div class="panel" style="margin-top:10px"><div class="empty">لم يُطبع شيء لهذه الجهة في هذه الفترة</div></div>`}
+  </div>`;
+}
+
 function orderForm(id){
   const o=id?S.orders[id]:null;const canRoute=!o||(g(o,'press')===0&&g(o,'spiral')===0);
-  window._route=o?.route||'';
+  window._route=o?.route||'';window._src=o?.src||'';
   sheet(`<h2>${o?'تعديل الطلب':'طلب جديد'}</h2><p class="sub" style="margin-bottom:14px">${o?'':'يظهر الطلب فوراً عند موظفي الطباعة'}</p>
+  <div class="f"><label>الجهة</label><div class="opts three">
+    ${Object.entries(SRC).map(([k,v])=>`<button class="opt ${window._src===k?'on':''}" style="--c:${v.c}" onclick="pickSrc('${k}',this)">${v.n==='مدارس'?'مدرسة':v.n}</button>`).join('')}</div>
+    <div id="srcNameWrap" style="margin-top:8px" ${o?.src&&o.src!=='pkg'?'':'hidden'}><input class="in" id="oSrcName" value="${esc(o?.srcName||'')}" placeholder="${o?.src&&SRC[o.src].ask?SRC[o.src].ask:''}" list="srcNamesL"><datalist id="srcNamesL">${o?.src?srcNames(o.src).map(x=>`<option value="${esc(x)}">`).join(''):''}</datalist></div></div>
   <div class="f"><label for="oGrade">الصف</label><input class="in" id="oGrade" list="grades" value="${esc(o?.grade||'')}" placeholder="اختر أو اكتب الصف"><datalist id="grades">${GRADES.map(x=>`<option value="${x}">`).join('')}</datalist></div>
   <div class="f"><label for="oTitle">اسم الكتاب أو المادة</label><input class="in" id="oTitle" value="${esc(o?.title||'')}" placeholder="مثال: ملزمة الرياضيات"></div>
   ${printerField('oPrinter',o?.printer,S.sess.role!=='admin')}
@@ -648,19 +753,25 @@ function orderForm(id){
   <div class="f"><label for="oNotes">ملاحظات للموظفين</label><textarea class="in" id="oNotes" placeholder="اختياري">${esc(o?.notes||'')}</textarea></div>
   <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn pri" onclick="saveOrder('${id||''}')">${o?'حفظ التعديل':'إضافة الطلب'}</button></div>`);
 }
+function pickSrc(k,el){window._src=k;el.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.remove('on'));el.classList.add('on');
+  const w=$('#srcNameWrap'),i=$('#oSrcName');w.hidden=!SRC[k].ask;i.placeholder=SRC[k].ask?'اكتب '+SRC[k].ask:'';$('#srcNamesL').innerHTML=srcNames(k).map(x=>`<option value="${esc(x)}">`).join('');if(SRC[k].ask)i.focus()}
 function pickRoute(r,el){window._route=r;el.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.remove('on'));el.classList.add('on')}
 async function saveOrder(id){
   const grade=$('#oGrade').value.trim(),title=$('#oTitle').value.trim(),qty=Math.floor(toNum($('#oQty').value));
+  const src=window._src,srcName=src&&src!=='pkg'?$('#oSrcName').value.trim().replace(/\s+/g,' '):null;
+  if(!src)return toast('اختر الجهة: بكجات أو مدرسة أو ملازم',true);if(SRC[src].ask&&!srcName)return toast('اكتب '+SRC[src].ask,true);
   if(!grade)return toast('اختر الصف',true);if(!title)return toast('اكتب اسم الكتاب',true);if(qty<=0)return toast('اكتب العدد المطلوب',true);
   const printer=$('#oPrinter').value.trim();
   if(!printer&&S.sess.role!=='admin')return toast('اكتب اسم الطابعة',true);
-  const data={grade,title,qty,printer:printer||null,urgent:$('#oUrg').checked,notes:$('#oNotes').value.trim()};
+  const data={src,srcName,grade,title,qty,printer:printer||null,urgent:$('#oUrg').checked,notes:$('#oNotes').value.trim()};
   try{
     if(id){
       const o=S.orders[id];if(qty<g(o,'print'))return toast('العدد أقل من المطبوع فعلاً ('+g(o,'print')+')',true);
       if(g(o,'press')===0&&g(o,'spiral')===0)data.route=window._route||null;
       if(isDone({...o,...data})&&!o.doneTs)data.doneTs=Date.now();if(!isDone({...o,...data}))data.doneTs=null;
-      await R.child('orders/'+id).update(data);toast('حُفظ التعديل');
+      const up={};Object.entries(data).forEach(([k,v])=>up['orders/'+id+'/'+k]=v);
+      if(srcKey(o)!==srcKey(data)||o.title!==title||o.grade!==grade)LOGS.filter(l=>l.orderId===id).forEach(l=>{up[`logs/${l.id}/src`]=src;up[`logs/${l.id}/srcName`]=srcName;up[`logs/${l.id}/title`]=title;up[`logs/${l.id}/grade`]=grade});
+      await R.update(up);toast('حُفظ التعديل');
     }else{
       const k=R.child('orders').push().key;
       const by=S.sess.role==='admin'?{by:'admin',byName:null}:{by:S.me.id,byName:S.me.name};
@@ -674,7 +785,7 @@ function openOrder(id){
   const logs=LOGS.filter(l=>l.orderId===id);const byW={};
   logs.forEach(l=>{const k=l.workerId+'|'+l.stage;(byW[k]=byW[k]||{w:l.workerId,name:l.workerName,stage:l.stage,qty:0});byW[k].qty+=l.qty});
   const stg=o.route?routeStages(o):['print'];
-  sheet(`<h2>${o.urgent?'<span class="flag">مستعجل</span>':''}${esc(o.title)}</h2>
+  sheet(`${srcTag(o)}<h2>${o.urgent?'<span class="flag">مستعجل</span>':''}${esc(o.title)}</h2>
   <div class="row-s" style="margin-bottom:12px"><span>${esc(o.grade)}</span>${routeTag(o)}${o.printer?`<span>الطابعة: <b>${esc(o.printer)}</b></span>`:''}<span>أُضيف ${dm(o.created)}${o.byName?' بواسطة '+esc(o.byName):''}</span>${o.doneTs?`<span style="color:var(--ok);font-weight:600">اكتمل ${dm(o.doneTs)}</span>`:''}</div>
   ${o.notes?`<div class="note warn" style="margin-bottom:12px">${esc(o.notes)}</div>`:''}
   <div class="panel"><table class="tbl"><thead><tr><th>المرحلة</th><th class="n">أُنجز</th><th class="n">بانتظارها</th></tr></thead><tbody>
@@ -717,10 +828,15 @@ function vReports(){
   const u=UI.per.unit,r=range(u,UI.per.anchor);const logs=LOGS.filter(l=>inR(l,r));const t=sumBy(logs);
   const fin=t.st.cut.qty+t.st.spiral.qty;
   const byW={};logs.forEach(l=>{(byW[l.workerId]=byW[l.workerId]||{qty:0,amt:0,paid:0,name:l.workerName});if(SK.includes(l.stage))byW[l.workerId].qty+=l.qty;byW[l.workerId].amt+=l.amount;if(l.sid)byW[l.workerId].paid+=l.amount});
-  const byB={};logs.filter(l=>SK.includes(l.stage)).forEach(l=>{const k=l.orderId;(byB[k]=byB[k]||{title:l.title,grade:l.grade,print:0,fin:0});if(l.stage==='print')byB[k].print+=l.qty;if(l.stage==='cut'||l.stage==='spiral')byB[k].fin+=l.qty});
+  const byB={};logs.filter(l=>SK.includes(l.stage)).forEach(l=>{const k=l.orderId;(byB[k]=byB[k]||{title:l.title,grade:l.grade,...srcF(lSrc(l)),print:0,fin:0});if(l.stage==='print')byB[k].print+=l.qty;if(l.stage==='cut'||l.stage==='spiral')byB[k].fin+=l.qty});
   const books=Object.values(byB).sort((a,b)=>b.print-a.print);
   const rs=UI.repStage;
-  return `<div class="hd"><h1>تقارير الإنتاج</h1></div>${periodBar()}
+  const pAll=LOGS.filter(l=>l.stage==='print');
+  const strip=['day','week','month','year'].map(x=>{const rr=range(x,new Date());return{x,v:pAll.filter(l=>inR(l,rr)).reduce((s,l)=>s+l.qty,0)}});
+  const bySrc={};logs.forEach(l=>{if(l.stage!=='print'&&l.stage!=='cut'&&l.stage!=='spiral')return;const o=lSrc(l),k=srcKey(o);(bySrc[k]=bySrc[k]||{key:k,src:o.src,srcName:o.srcName,p:0,f:0});if(l.stage==='print')bySrc[k].p+=l.qty;else bySrc[k].f+=l.qty});
+  return `<div class="hd"><h1>تقارير الإنتاج</h1></div>
+  <section class="counter"><span class="ct">عدّاد المطبوع</span>${strip.map(q=>`<button class="${u===q.x&&isCurrent()?'on':''}" onclick="UI.per={unit:'${q.x}',anchor:new Date()};render()"><b>${fmt(q.v)}</b><span>${{day:'اليوم',week:'هذا الأسبوع',month:'هذا الشهر',year:'هذه السنة'}[q.x]}</span></button>`).join('')}</section>
+  ${periodBar()}
   <section class="hero"><span class="k">طُبع خلال ${u==='day'?'هذا اليوم':u==='week'?'هذا الأسبوع':u==='month'?'هذا الشهر':'هذه السنة'}</span>
     <div><div class="v">${fmt(t.st.print.qty)}</div><span class="u">كتاب وملزمة</span></div>
     <div class="side"><b>${fmt(fin)}</b><span>اكتمل وجاهز</span></div></section>
@@ -739,8 +855,11 @@ function vReports(){
     <div class="panel tbl-wrap"><table class="tbl"><thead><tr><th>الموظف</th><th class="n">مرات</th><th class="n">ناقص</th><th class="n">مخصوم</th></tr></thead><tbody>
     ${Object.values(byP).sort((a,b)=>b.q-a.q).map(z=>`<tr><td>${esc(z.name)}</td><td class="n">${z.n}</td><td class="n">${fmt(z.q)}</td><td class="n">${fmt(z.a)}</td></tr>`).join('')}</tbody></table></div>
     ${Object.keys(byPr).length?`<div class="row-s" style="margin-top:8px"><span>حسب الطابعة:</span>${Object.entries(byPr).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span class="bchip">${esc(k)} <b>${fmt(v)}</b></span>`).join('')}</div>`:''}</div>`})()}
+  ${Object.keys(bySrc).length?`<div class="sec"><div class="hd"><h2>حسب الجهة</h2><span class="sub">اضغط للتفاصيل</span></div><div class="panel tbl-wrap"><table class="tbl"><thead><tr><th>الجهة</th><th class="n">مطبوع</th><th class="n">جاهز</th></tr></thead><tbody>
+    ${Object.values(bySrc).sort((a,b)=>b.p-a.p).map(x=>`<tr class="click" onclick="openSrc('${encodeURIComponent(x.key)}')"><td>${srcTag(x)}</td><td class="n"><b>${fmt(x.p)}</b></td><td class="n">${fmt(x.f)}</td></tr>`).join('')}
+    <tr class="tot"><td>المجموع</td><td class="n">${fmt(Object.values(bySrc).reduce((s,x)=>s+x.p,0))}</td><td class="n">${fmt(Object.values(bySrc).reduce((s,x)=>s+x.f,0))}</td></tr></tbody></table></div></div>`:''}
   ${books.length?`<div class="sec"><div class="hd"><h2>الكتب</h2></div><div class="panel tbl-wrap"><table class="tbl"><thead><tr><th>الكتاب</th><th class="n">طُبع</th><th class="n">اكتمل</th></tr></thead><tbody>
-    ${books.map(b=>`<tr><td><b style="font-weight:600">${esc(b.title)}</b><div class="sub">${esc(b.grade)}</div></td><td class="n">${fmt(b.print)}</td><td class="n">${fmt(b.fin)}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
+    ${books.map(b=>`<tr><td><b style="font-weight:600">${esc(b.title)}</b><div class="sub">${esc(b.grade)} — ${esc(srcLabel(b))}</div></td><td class="n">${fmt(b.print)}</td><td class="n">${fmt(b.fin)}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
 }
 
 /* ═════════ ADMIN: TEAM ═════════ */
@@ -941,7 +1060,7 @@ function reportBlock(w,admin){
 function logList(logs,admin){
   if(!logs.length)return `<div class="panel"><div class="empty">لا توجد إنجازات مسجلة</div></div>`;
   return `<div class="panel">${logs.map(l=>{const can=!l.short&&!l.refund&&(admin?!l.sid:(!l.sid&&Date.now()-l.ts<UNDO_MIN*60e3));
-    return `<div class="row"><div class="row-top"><div class="row-main"><div class="row-t">${esc(l.title)}</div>
+    return `<div class="row"><div class="row-top"><div class="row-main">${l.src||S.orders[l.orderId]?.src?srcTag(lSrc(l)):''}<div class="row-t">${esc(l.title)}</div>
     <div class="row-s"><span class="tag" style="--c:var(--c-${l.stage})">${ST[l.stage].n}${l.short?' (خصم نقص)':l.refund?' (إلغاء خصم)':l.adj?' (تعديل)':''}</span><span>${esc(l.grade)}</span>${l.printer?`<span>الطابعة: ${esc(l.printer)}</span>`:''}<span>${UI.per.unit==='day'?'':DAY_AR[new Date(l.ts).getDay()]+' '}${hm(l.ts)}</span>${l.sid?'<span style="color:var(--ok)">محاسب</span>':''}</div></div>
     <div class="row-end"><b style="${l.amount<0?'color:var(--danger)':''}">${isAtt(l.stage)?'حضور':l.refund?'—':fmt(l.qty)}</b><small>${money(l.amount)}</small></div></div>
     ${(l.short||l.refund)&&l.note?`<div class="sub" style="margin-top:4px">${esc(l.note)}</div>`:''}
@@ -995,20 +1114,20 @@ function vWTasks(){
   if(k==='entry')return back+vEntry(me);
   if(isAtt(k))return back+vAttend(me,k);
   if(k==='print'&&UI.pTab==='done')return back+vPrinted(me);
-  const list=Object.values(S.orders).filter(o=>avail(o,k)>0).sort(ordSort);
+  const list=Object.values(S.orders).filter(o=>avail(o,k)>0).sort(natSort);
   const waiting=list.reduce((s,o)=>s+avail(o,k),0);
   return `${back}${k==='print'?printTabs():''}
   ${k==='print'?`<button class="btn pri block" style="margin-bottom:14px" onclick="orderForm()">+ إضافة كتاب للطباعة</button>`:''}
   <div class="hd"><div><h1>مهام ${ST[k].n}</h1><div class="sub">${list.length?`${fmt(waiting)} كتاب جاهز لك في ${list.length} طلب`:'لا يوجد شيء بانتظارك الآن'}</div></div>
   <div class="row-end"><b style="color:var(--c-${k})">${fmt(rateFor(me,k))}</b><small>د.ع للكتاب</small></div></div>
-  <div class="panel">${list.length?list.map(o=>`<div class="task" style="--c:var(--c-${k})">
-    <div class="row-t">${o.urgent?'<span class="flag">مستعجل</span>':''}${esc(o.title)}</div>
-    <div class="row-s"><span>${esc(o.grade)}</span>${k==='print'?routeTag(o):''}<span>المطلوب ${fmt(o.qty)}</span>${k==='print'&&o.printer?`<span>الطابعة: ${esc(o.printer)}</span>`:''}${k==='print'&&g(o,'print')?`<span>طُبع ${fmt(g(o,'print'))}</span>`:''}</div>
+  <div class="panel">${list.length?grouped(list,o=>`<div class="task" style="--c:var(--c-${k})">
+    <div class="row-t">${o.urgent?'<span class="flag">مستعجل</span>':''}${esc(o.title)} <span class="gr">${esc(o.grade)}</span></div>
+    <div class="row-s">${k==='print'?routeTag(o):''}<span>المطلوب ${fmt(o.qty)}</span>${k==='print'&&o.printer?`<span>الطابعة: ${esc(o.printer)}</span>`:''}${k==='print'&&g(o,'print')?`<span>طُبع ${fmt(g(o,'print'))}</span>`:''}</div>
     ${o.notes?`<div class="note warn">${esc(o.notes)}</div>`:''}
     ${PREV[k]&&batchesOf(o,PREV[k]).length?`<div class="batches"><span>وصل من ${ST[PREV[k]].n}:</span>${batchesOf(o,PREV[k]).map(b=>`<span class="bchip">${esc(b.name)} <b>${fmt(b.n)}</b></span>`).join('')}</div>`:''}
     <div class="ready"><b>${fmt(avail(o,k))}</b><span class="sub">${k==='print'?'متبقٍ للطباعة':'جاهز لك الآن'}</span><span style="flex:1"></span>${k==='print'&&o.by===me.id&&!g(o,'print')?`<button class="link" onclick="orderForm('${o.id}')">تعديل</button><button class="link" style="color:var(--danger);margin-right:12px" onclick="delOrder('${o.id}')">حذف</button>`:''}${k==='print'&&myPrinted(o.id,me.id)>0?`<button class="link" onclick="editPrinted('${o.id}')">تعديل المطبوع</button><button class="link" style="margin-right:12px" onclick="openOrder('${o.id}')">التفاصيل</button>`:''}</div>
     <button class="btn stage block" onclick="completeSheet('${o.id}','${k}')">${ST[k].done}</button>
-    ${PREV[k]?`<button class="btn block short-btn" onclick="shortSheet('${o.id}','${k}')">إبلاغ عن نقص</button>`:''}</div>`).join('')
+    ${PREV[k]?`<button class="btn block short-btn" onclick="shortSheet('${o.id}','${k}')">إبلاغ عن نقص</button>`:''}</div>`)
   :`<div class="empty"><b>كل شيء منجز</b>${k==='print'?'ستظهر الطلبات هنا فور إضافتها':'ستظهر الكتب هنا عندما تنهيها المرحلة السابقة'}</div>`}</div>`;
 }
 
@@ -1063,7 +1182,7 @@ function attend(k){
 function completeSheet(id,k){
   const o=S.orders[id];if(!o)return;const a=avail(o,k);const rate=rateFor(S.me,k);window._route=o.route||'';
   const needRoute=k==='print'&&!o.route;
-  sheet(`<h2>${ST[k].done}</h2><p class="sub" style="margin-bottom:14px">${esc(o.title)} — ${esc(o.grade)}</p>
+  sheet(`<h2>${ST[k].done}</h2><p class="sub" style="margin-bottom:14px">${esc(srcLabel(o))} — ${esc(o.grade)} — ${esc(o.title)}</p>
   ${needRoute?`<div class="f"><label>بعد الطباعة يذهب إلى</label><div class="opts">
     <button class="opt" style="--c:var(--c-press)" onclick="pickRoute('normal',this)">الكبس والتصميغ</button>
     <button class="opt" style="--c:var(--c-spiral)" onclick="pickRoute('spiral',this)">السبايرول</button></div>
@@ -1096,7 +1215,7 @@ async function doComplete(id,k){
     if(!res.committed||!res.snapshot.val()){b.disabled=false;b.textContent='تأكيد';return toast(why||'الطلب لم يعد موجوداً',true)}
     snap=res.snapshot.val();
     const me=S.me,rate=rateFor(me,k),lk=R.child('logs').push().key,now=Date.now();
-    await R.child('logs/'+lk).set({id:lk,orderId:id,title:snap.title,grade:snap.grade,stage:k,workerId:me.id,workerName:me.name,qty,rate,amount:qty*rate,ts:now,day:dk(now),...(printer?{printer}:{})});
+    await R.child('logs/'+lk).set({id:lk,orderId:id,title:snap.title,grade:snap.grade,...srcF(snap),stage:k,workerId:me.id,workerName:me.name,qty,rate,amount:qty*rate,ts:now,day:dk(now),...(printer?{printer}:{})});
     closeSheet();toast(`سُجّل ${fmt(qty)} — ${money(qty*rate)}`);
   }catch(e){b.disabled=false;b.textContent='تأكيد';toast('تعذر الحفظ. تأكد من الاتصال بالإنترنت',true)}
 }
@@ -1106,13 +1225,13 @@ function printTabs(){
 }
 function vPrinted(me){
   const last=o=>Math.max(0,...LOGS.filter(l=>l.orderId===o.id&&l.stage==='print').map(l=>l.ts));
-  const list=Object.values(S.orders).filter(o=>g(o,'print')>0&&avail(o,'print')<=0).sort((a,b)=>last(b)-last(a)||(b.created||0)-(a.created||0));
+  const list=Object.values(S.orders).filter(o=>g(o,'print')>0&&avail(o,'print')<=0).sort(natSort);
   return `${printTabs()}<div class="hd"><div><h1>تمت طباعته</h1><div class="sub">راجع المطبوع وعدّله إذا لم تكتمل الطباعة</div></div></div>
-  <div class="panel">${list.length?list.map(o=>{const mine=myPrinted(o.id,me.id);return `<div class="task" style="--c:var(--c-print)">
-    <div class="row-t">${esc(o.title)}</div>
-    <div class="row-s"><span>${esc(o.grade)}</span>${routeTag(o)}${o.printer?`<span>الطابعة: ${esc(o.printer)}</span>`:''}${last(o)?`<span>${dm(last(o))}</span>`:''}</div>
+  <div class="panel">${list.length?grouped(list,o=>{const mine=myPrinted(o.id,me.id);return `<div class="task" style="--c:var(--c-print)">
+    <div class="row-t">${esc(o.title)} <span class="gr">${esc(o.grade)}</span></div>
+    <div class="row-s">${routeTag(o)}${o.printer?`<span>الطابعة: ${esc(o.printer)}</span>`:''}${last(o)?`<span>${dm(last(o))}</span>`:''}</div>
     <div class="ready"><b>${fmt(g(o,'print'))}</b><span class="sub">مطبوع من ${fmt(o.qty)}${mine&&mine!==g(o,'print')?` — طباعتك ${fmt(mine)}`:''}</span></div>
-    <div style="display:flex;gap:8px"><button class="btn sm" style="flex:1" onclick="openOrder('${o.id}')">التفاصيل</button>${mine>0?`<button class="btn sm" style="flex:1" onclick="editPrinted('${o.id}')">تعديل العدد المطبوع</button>`:''}</div></div>`}).join('')
+    <div style="display:flex;gap:8px"><button class="btn sm" style="flex:1" onclick="openOrder('${o.id}')">التفاصيل</button>${mine>0?`<button class="btn sm" style="flex:1" onclick="editPrinted('${o.id}')">تعديل العدد المطبوع</button>`:''}</div></div>`})
   :`<div class="empty"><b>لا يوجد شيء بعد</b>الكتب التي تكتمل طباعتها تظهر هنا</div>`}</div>`;
 }
 
@@ -1145,7 +1264,7 @@ async function saveEdited(id,mine){
     const o=res.snapshot.val();
     const prev=LOGS.filter(l=>l.orderId===id&&l.stage==='print'&&l.workerId===me.id&&!l.adj)[0];
     const rate=prev?prev.rate:rateFor(me,'print'),k=R.child('logs').push().key,now=Date.now();
-    await R.child('logs/'+k).set({id:k,orderId:id,title:o.title,grade:o.grade,stage:'print',adj:true,note:note||null,printer:printer||o.printer||null,workerId:me.id,workerName:me.name,qty:delta,rate,amount:delta*rate,ts:now,day:dk(now)});
+    await R.child('logs/'+k).set({id:k,orderId:id,title:o.title,grade:o.grade,...srcF(o),stage:'print',adj:true,note:note||null,printer:printer||o.printer||null,workerId:me.id,workerName:me.name,qty:delta,rate,amount:delta*rate,ts:now,day:dk(now)});
     closeSheet();toast(`عُدّل المطبوع إلى ${fmt(nv)}`);
   }catch(e){b.disabled=false;toast('تعذر الحفظ. تأكد من الاتصال',true)}
 }
@@ -1207,9 +1326,9 @@ async function submitShort(){
     if(!res.committed||!res.snapshot.val()){b.disabled=false;b.textContent='تأكيد النقص';return toast(why||'تعذر الحفظ',true)}
     const o=res.snapshot.val(),now=Date.now(),sid=R.child('shorts').push().key,up={};
     const parts=pl.parts.map(z=>{const lk=R.child('logs').push().key;
-      up['logs/'+lk]={id:lk,orderId:x.oid,title:o.title,grade:o.grade,stage:x.p,adj:true,short:true,shortId:sid,note:`نقص ${pl.miss} أبلغ عنه ${me.name} في ${ST[x.k].n}`,reporter:me.name,workerId:z.id,workerName:z.name,qty:-z.q,rate:z.rate,amount:-z.q*z.rate,ts:now,day:dk(now),...(z.printer?{printer:z.printer}:{})};
+      up['logs/'+lk]={id:lk,orderId:x.oid,title:o.title,grade:o.grade,...srcF(o),stage:x.p,adj:true,short:true,shortId:sid,note:`نقص ${pl.miss} أبلغ عنه ${me.name} في ${ST[x.k].n}`,reporter:me.name,workerId:z.id,workerName:z.name,qty:-z.q,rate:z.rate,amount:-z.q*z.rate,ts:now,day:dk(now),...(z.printer?{printer:z.printer}:{})};
       return{workerId:z.id,name:z.name,qty:z.q,rate:z.rate,amount:z.q*z.rate,printer:z.printer||null,logId:lk}});
-    up['shorts/'+sid]={id:sid,orderId:x.oid,title:o.title,grade:o.grade,stage:x.k,from:x.p,qty:pl.miss,mode:x.pick==='mix'?'mix':'batch',reporterId:me.id,reporterName:me.name,parts,ts:now};
+    up['shorts/'+sid]={id:sid,orderId:x.oid,title:o.title,grade:o.grade,...srcF(o),stage:x.k,from:x.p,qty:pl.miss,mode:x.pick==='mix'?'mix':'batch',reporterId:me.id,reporterName:me.name,parts,ts:now};
     await R.update(up);
     closeSheet();toast(`سُجّل نقص ${fmt(pl.miss)} ورجع إلى ${ST[x.p].n}`);
   }catch(e){b.disabled=false;b.textContent='تأكيد النقص';toast('تعذر الحفظ. تأكد من الاتصال',true)}
@@ -1247,7 +1366,12 @@ applyTheme();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.key==='Enter'&&!$('#login').hidden)doLogin()});
 setInterval(()=>{if(S.sess)render()},60000); // تحديث زر التراجع وتغيّر اليوم
 (function boot(){const s=LS.g('kwPressSess');if(s&&s.role){S.sess=s;if(s.role==='worker')S.me=LS.g('kwPressMe');start()}else{$('#login').hidden=false}})();
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.getRegistrations().catch(()=>{})}
+/* تحديث تلقائي: يسجّل service-worker.js الجديد ويعيد تحميل الصفحة مرة واحدة عند وصول نسخة أحدث */
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()});
+  navigator.serviceWorker.register('service-worker.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{})}).catch(()=>{});
+}
 </script>
 </body>
 </html>

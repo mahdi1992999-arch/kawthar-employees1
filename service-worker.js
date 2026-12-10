@@ -1,38 +1,39 @@
-const CACHE_NAME = 'kawthar-press-v3';
-const ASSETS = [
-  './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  './logo-full.png'
-];
+/* مطبعة الكوثر — Service Worker
+   يعمل دائماً بالنسخة الأحدث من الإنترنت (network-first)،
+   ويستخدم النسخة المحفوظة فقط عند انقطاع الإنترنت.
+   عند التحديث يمسح أي نسخ قديمة محفوظة تلقائياً. */
+const CACHE = 'kawthar-press-v6';
+const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(()=>{})
-  );
+self.addEventListener('install', e => {
   self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE).catch(() => {})));
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
-// Network-first: always try live data (Firebase) first, fall back to cache only when offline.
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        const resClone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resClone)).catch(()=>{});
-        return res;
-      })
-      .catch(() => caches.match(event.request))
-  );
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // Firebase والخطوط تذهب للإنترنت مباشرة
+  e.respondWith((async () => {
+    try {
+      const fresh = await fetch(req, { cache: 'no-store' });
+      if (fresh && fresh.ok) {
+        const c = await caches.open(CACHE);
+        c.put(req, fresh.clone()).catch(() => {});
+      }
+      return fresh;
+    } catch (err) {
+      const hit = await caches.match(req, { ignoreSearch: true });
+      return hit || caches.match('./index.html');
+    }
+  })());
 });
