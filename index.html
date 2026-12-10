@@ -248,7 +248,7 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .gr{font-size:12.5px;font-weight:600;color:var(--muted);background:var(--surface2);border-radius:6px;padding:0 7px;margin-right:4px;vertical-align:1px}
 .grp{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:var(--surface2);border-bottom:1px solid var(--line2);border-inline-start:4px solid var(--sc)}
 .grp b{font-size:14.5px}.grp span{font-size:12px;color:var(--muted)}
-.opts.three{grid-template-columns:repeat(3,1fr)}
+.opts.three{grid-template-columns:repeat(2,1fr)}
 .srcdot{width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--sc)}
 .srchero{background:var(--bar);color:#fff;border-radius:22px;padding:18px;position:relative;overflow:hidden;border-top:5px solid var(--sc)}
 .srchero .k{font-size:13px;color:#AEB9CC}.srchero h1{font-size:26px;margin:2px 0 14px}
@@ -459,15 +459,16 @@ const isDone=o=>finished(o)>=o.qty;
 const routeStages=o=>o.route==='spiral'?['print','spiral']:o.route==='normal'?['print','press','glue','cut']:['print'];
 const ordSort=(a,b)=>(b.urgent?1:0)-(a.urgent?1:0)||(a.created||0)-(b.created||0);
 /* ── الجهة: بكجات / مدرسة / ملازم أستاذ ── */
-const SRC={pkg:{n:'بكجات',one:'بكجات',ask:null,c:'var(--c-glue)'},school:{n:'مدارس',one:'مدرسة',ask:'اسم المدرسة',c:'var(--c-print)'},teacher:{n:'ملازم',one:'ملازم الأستاذ',ask:'اسم الأستاذ',c:'var(--c-press)'}};
+const SRC={pkg:{n:'بكجات',one:'بكجات',ask:null,c:'var(--c-glue)'},school:{n:'مدارس',one:'مدرسة',ask:'اسم المدرسة',c:'var(--c-print)'},teacher:{n:'ملازم',one:'ملازم الأستاذ',ask:'اسم الأستاذ',c:'var(--c-press)'},notebook:{n:'دفاتر مدرسية',one:'دفاتر مدرسية',ask:null,c:'var(--c-entry)'}};
+const isNb=o=>o&&o.src==='notebook';
 const srcF=o=>({src:(o&&o.src)||null,srcName:(o&&o.srcName)||null});
 const srcKey=o=>((o&&o.src)||'none')+'|'+((o&&o.srcName)||'');
-const srcLabel=o=>{if(!o||!o.src)return 'بدون جهة';if(o.src==='pkg')return 'بكجات';const n=o.srcName||'';
+const srcLabel=o=>{if(!o||!o.src)return 'بدون جهة';if(o.src==='pkg')return 'بكجات';if(o.src==='notebook')return 'دفاتر مدرسية';const n=o.srcName||'';
   if(o.src==='school')return /^(مدرسة|مدرسه|مدارس|ثانوية|ثانويه|متوسطة|متوسطه|إعدادية|اعدادية|روضة)/.test(n)?n:'مدرسة '+n;
   return /^(الأستاذ|الاستاذ|أستاذ|استاذ|الست|ست|الدكتور|د\.)/.test(n)?'ملازم '+n:'ملازم الأستاذ '+n};
 const srcTag=o=>`<span class="src" style="--sc:${o&&o.src?SRC[o.src].c:'var(--muted)'}">${esc(srcLabel(o))}</span>`;
 const gIdx=g=>{const i=GRADES.indexOf(g);return i<0?99:i};
-const natSort=(a,b)=>(a.src?0:1)-(b.src?0:1)||String(a.srcName||'').localeCompare(String(b.srcName||''),'ar')||(a.src||'').localeCompare(b.src||'')||gIdx(a.grade)-gIdx(b.grade)||String(a.grade).localeCompare(String(b.grade),'ar')||String(a.title).localeCompare(String(b.title),'ar')||(b.qty||0)-(a.qty||0);
+const natSort=(a,b)=>(a.src?0:1)-(b.src?0:1)||String(a.srcName||'').localeCompare(String(b.srcName||''),'ar')||(a.src||'').localeCompare(b.src||'')||gIdx(a.grade)-gIdx(b.grade)||(parseInt(a.grade)||0)-(parseInt(b.grade)||0)||String(a.grade).localeCompare(String(b.grade),'ar')||String(a.title).localeCompare(String(b.title),'ar')||(b.qty||0)-(a.qty||0);
 const wSort=(a,b)=>(b.urgent?1:0)-(a.urgent?1:0)||natSort(a,b);
 const lSrc=l=>l.src!==undefined&&l.src!==null?l:(S.orders[l.orderId]||l);
 function srcNames(t){const set=new Set();Object.values(S.orders).forEach(o=>o.src===t&&o.srcName&&set.add(o.srcName));LOGS.forEach(l=>l.src===t&&l.srcName&&set.add(l.srcName));return [...set].sort((a,b)=>a.localeCompare(b,'ar'))}
@@ -694,10 +695,10 @@ function vSources(){
   const cnt=t=>all.filter(e=>t==='all'||e.src===t).length;
   return `<div class="hd"><h1>الطلبات</h1><button class="btn pri" onclick="orderForm()">طلب جديد</button></div>
   <div class="chips">${[['active','على الخط'],['done','منجزة'],['all','الكل'],['src','حسب الجهة']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';render()">${l}</button>`).join('')}</div>
-  <div class="seg-ctl">${[['all','الكل'],['school','مدارس'],['teacher','ملازم'],['pkg','بكجات']].map(([k,l])=>`<button class="${f===k?'on':''}" onclick="UI.srcF='${k}';render()">${l} <span class="muted">${cnt(k)}</span></button>`).join('')}</div>
+  <div class="seg-ctl" style="grid-template-columns:repeat(5,1fr)">${[['all','الكل'],['school','مدارس'],['teacher','ملازم'],['pkg','بكجات'],['notebook','دفاتر']].map(([k,l])=>`<button class="${f===k?'on':''}" onclick="UI.srcF='${k}';render()">${l} <span class="muted">${cnt(k)}</span></button>`).join('')}</div>
   <input class="in search" style="margin-top:10px" id="oSearch" type="search" placeholder="ابحث باسم المدرسة أو الأستاذ" oninput="UI.q=this.value;filterRows(this.value)">
   <div class="panel" id="oList">${list.length?list.map(e=>`<button class="row" data-q="${esc(srcLabel(e).toLowerCase())}" onclick="openSrc('${encodeURIComponent(e.key)}')">
-    <div class="row-top"><span class="srcdot" style="--sc:${e.src?SRC[e.src].c:'var(--muted)'}">${e.src==='school'?'م':e.src==='teacher'?'أ':e.src==='pkg'?'ب':'—'}</span><div class="row-main"><div class="row-t">${esc(srcLabel(e))}</div>
+    <div class="row-top"><span class="srcdot" style="--sc:${e.src?SRC[e.src].c:'var(--muted)'}">${e.src==='school'?'م':e.src==='teacher'?'أ':e.src==='pkg'?'ب':e.src==='notebook'?'د':'—'}</span><div class="row-main"><div class="row-t">${esc(srcLabel(e))}</div>
     <div class="row-s"><span>${e.n} مادة</span><span>مطلوب ${fmt(e.ordered)}</span><span>جاهز ${fmt(e.fin)}</span></div></div>
     <div class="row-end"><b>${fmt(e.printed)}</b><small>مطبوع</small></div></div></button>`).join('')
   :`<div class="empty"><b>لا توجد جهات بعد</b>عند إضافة طلب واختيار المدرسة أو الأستاذ أو البكجات يظهر هنا</div>`}</div>`;
@@ -712,15 +713,15 @@ function vSrcPage(){
   const pct=e.ordered?Math.min(100,Math.round(e.fin/e.ordered*100)):0;
   return `<div class="hd"><button class="btn sm" onclick="UI.viewSrc=null;render()">${I('back')} رجوع</button></div>
   <section class="srchero" style="--sc:${e.src?SRC[e.src].c:'var(--muted)'}">
-    <span class="k">${e.src?SRC[e.src].one:'بدون جهة'}</span><h1>${esc(e.src==='pkg'?'بكجات':e.srcName||'بدون جهة')}</h1>
+    <span class="k">${e.src==='notebook'?'دفاتر':e.src?SRC[e.src].one:'بدون جهة'}</span><h1>${esc(e.src==='pkg'?'بكجات':e.src==='notebook'?'دفاتر مدرسية':e.srcName||'بدون جهة')}</h1>
     <div class="srcnums"><div><b>${fmt(e.ordered)}</b><span>المطلوب</span></div><div><b>${fmt(e.printed)}</b><span>المطبوع</span></div><div><b>${fmt(e.fin)}</b><span>جاهز للتسليم</span></div></div>
-    <div class="meter"><i style="width:${pct}%"></i></div><small>${pct}% جاهز للتسليم — ${e.n} مادة في ${grades.length} صف</small>
+    <div class="meter"><i style="width:${pct}%"></i></div><small>${pct}% جاهز للتسليم — ${e.n} ${e.src==='notebook'?'دفتر':'مادة في '+grades.length+' صف'}</small>
   </section>
   <div class="quick">${quick.map(q=>`<button onclick="setUnit('${q.x}')" class="${u===q.x?'on':''}"><span>${{day:'اليوم',week:'الأسبوع',month:'الشهر',year:'السنة'}[q.x]}</span><b>${fmt(q.v)}</b><small>مطبوع</small></button>`).join('')}</div>
-  <div class="sec"><div class="hd"><h2>التفاصيل حسب الصف</h2></div>
+  <div class="sec"><div class="hd"><h2>${e.src==='notebook'?'التفاصيل حسب عدد الصفحات':'التفاصيل حسب الصف'}</h2></div>
   ${grades.map(gr=>{const rows=its.filter(x=>x.grade===gr);const t=rows.reduce((a,x)=>({o:a.o+x.ordered,p:a.p+x.printed,f:a.f+x.fin}),{o:0,p:0,f:0});
-    return `<div class="gblock"><div class="ghd"><b>${esc(gr)}</b><span>${rows.length} مادة</span></div>
-    <table class="tbl"><thead><tr><th>المادة</th><th class="n">المطلوب</th><th class="n">المطبوع</th><th class="n">جاهز</th></tr></thead><tbody>
+    return `<div class="gblock"><div class="ghd"><b>${e.src==='notebook'?'دفاتر '+esc(gr):esc(gr)}</b><span>${rows.length} ${e.src==='notebook'?'دفتر':'مادة'}</span></div>
+    <table class="tbl"><thead><tr><th>${e.src==='notebook'?'الدفتر':'المادة'}</th><th class="n">المطلوب</th><th class="n">المطبوع</th><th class="n">جاهز</th></tr></thead><tbody>
     ${rows.map(x=>`<tr><td>${esc(x.title)}${x.live?'':' <span class="sub">(محذوف من الخط)</span>'}</td><td class="n">${x.live?fmt(x.ordered):'—'}</td><td class="n">${fmt(x.printed)}</td><td class="n" style="color:${x.live&&x.fin>=x.ordered?'var(--ok)':'inherit'}">${fmt(x.fin)}</td></tr>`).join('')}
     </tbody><tfoot><tr><td>مجموع ${esc(gr)}</td><td class="n">${fmt(t.o)}</td><td class="n">${fmt(t.p)}</td><td class="n">${fmt(t.f)}</td></tr></tfoot></table></div>`}).join('')}
   <div class="grand"><span>المجموع الكلي</span><div><b>${fmt(e.ordered)}</b><small>مطلوب</small></div><div><b>${fmt(e.printed)}</b><small>مطبوع</small></div><div><b>${fmt(e.fin)}</b><small>جاهز</small></div></div></div>
@@ -739,10 +740,11 @@ function orderForm(id){
   <div class="f"><label>الجهة</label><div class="opts three">
     ${Object.entries(SRC).map(([k,v])=>`<button class="opt ${window._src===k?'on':''}" style="--c:${v.c}" onclick="pickSrc('${k}',this)">${v.n==='مدارس'?'مدرسة':v.n}</button>`).join('')}</div>
     <div id="srcNameWrap" style="margin-top:8px" ${o?.src&&o.src!=='pkg'?'':'hidden'}><input class="in" id="oSrcName" value="${esc(o?.srcName||'')}" placeholder="${o?.src&&SRC[o.src].ask?SRC[o.src].ask:''}" list="srcNamesL"><datalist id="srcNamesL">${o?.src?srcNames(o.src).map(x=>`<option value="${esc(x)}">`).join(''):''}</datalist></div></div>
-  <div class="f"><label for="oGrade">الصف</label><input class="in" id="oGrade" list="grades" value="${esc(o?.grade||'')}" placeholder="اختر أو اكتب الصف"><datalist id="grades">${GRADES.map(x=>`<option value="${x}">`).join('')}</datalist></div>
-  <div class="f"><label for="oTitle">اسم الكتاب أو المادة</label><input class="in" id="oTitle" value="${esc(o?.title||'')}" placeholder="مثال: ملزمة الرياضيات"></div>
+  <div class="f" id="gradeWrap" ${isNb(o)?'hidden':''}><label for="oGrade">الصف</label><input class="in" id="oGrade" list="grades" value="${esc(o?.grade||'')}" placeholder="اختر أو اكتب الصف"><datalist id="grades">${GRADES.map(x=>`<option value="${x}">`).join('')}</datalist></div>
+  <div class="f"><label for="oTitle" id="titleLbl">${isNb(o)?'اسم الدفتر':'اسم الكتاب أو المادة'}</label><input class="in" id="oTitle" value="${esc(o?.title||'')}" placeholder="${isNb(o)?'مثال: دفتر رسم، دفتر مربعات':'مثال: ملزمة الرياضيات'}"></div>
+  <div class="f" id="pagesWrap" ${isNb(o)?'':'hidden'}><label for="oPages">عدد صفحات الدفتر</label><input class="in" id="oPages" inputmode="numeric" value="${o?.pages||''}" placeholder="مثال: 60"></div>
   ${printerField('oPrinter',o?.printer,S.sess.role!=='admin')}
-  <div class="f"><label for="oQty">العدد المطلوب</label><input class="in" id="oQty" inputmode="numeric" value="${o?o.qty:''}" placeholder="0">${o&&g(o,'print')?`<div class="hint">طُبع منه ${fmt(g(o,'print'))}، لا يمكن أن يقل العدد عن ذلك</div>`:''}</div>
+  <div class="f"><label for="oQty" id="qtyLbl">${isNb(o)?'العدد المطلوب للطباعة':'العدد المطلوب'}</label><input class="in" id="oQty" inputmode="numeric" value="${o?o.qty:''}" placeholder="0">${o&&g(o,'print')?`<div class="hint">طُبع منه ${fmt(g(o,'print'))}، لا يمكن أن يقل العدد عن ذلك</div>`:''}</div>
   <div class="f"><label>نوع التجليد</label>
     ${canRoute?`<div class="opts" id="routeOpts">
       <button class="opt ${!window._route?'on':''}" onclick="pickRoute('',this)">يحدده موظف الطباعة</button>
@@ -754,16 +756,20 @@ function orderForm(id){
   <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn pri" onclick="saveOrder('${id||''}')">${o?'حفظ التعديل':'إضافة الطلب'}</button></div>`);
 }
 function pickSrc(k,el){window._src=k;el.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.remove('on'));el.classList.add('on');
+  const nb=k==='notebook';$('#gradeWrap').hidden=nb;$('#pagesWrap').hidden=!nb;$('#titleLbl').textContent=nb?'اسم الدفتر':'اسم الكتاب أو المادة';
+  $('#oTitle').placeholder=nb?'مثال: دفتر رسم، دفتر مربعات':'مثال: ملزمة الرياضيات';$('#qtyLbl').textContent=nb?'العدد المطلوب للطباعة':'العدد المطلوب';
   const w=$('#srcNameWrap'),i=$('#oSrcName');w.hidden=!SRC[k].ask;i.placeholder=SRC[k].ask?'اكتب '+SRC[k].ask:'';$('#srcNamesL').innerHTML=srcNames(k).map(x=>`<option value="${esc(x)}">`).join('');if(SRC[k].ask)i.focus()}
 function pickRoute(r,el){window._route=r;el.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.remove('on'));el.classList.add('on')}
 async function saveOrder(id){
-  const grade=$('#oGrade').value.trim(),title=$('#oTitle').value.trim(),qty=Math.floor(toNum($('#oQty').value));
+  const nb=window._src==='notebook',pages=nb?Math.floor(toNum($('#oPages').value)):null;
+  const grade=nb?(pages>0?pages+' صفحة':''):$('#oGrade').value.trim(),title=$('#oTitle').value.trim(),qty=Math.floor(toNum($('#oQty').value));
   const src=window._src,srcName=src&&src!=='pkg'?$('#oSrcName').value.trim().replace(/\s+/g,' '):null;
   if(!src)return toast('اختر الجهة: بكجات أو مدرسة أو ملازم',true);if(SRC[src].ask&&!srcName)return toast('اكتب '+SRC[src].ask,true);
+  if(nb&&!title)return toast('اكتب اسم الدفتر',true);if(nb&&!(pages>0))return toast('اكتب عدد صفحات الدفتر',true);
   if(!grade)return toast('اختر الصف',true);if(!title)return toast('اكتب اسم الكتاب',true);if(qty<=0)return toast('اكتب العدد المطلوب',true);
   const printer=$('#oPrinter').value.trim();
   if(!printer&&S.sess.role!=='admin')return toast('اكتب اسم الطابعة',true);
-  const data={src,srcName,grade,title,qty,printer:printer||null,urgent:$('#oUrg').checked,notes:$('#oNotes').value.trim()};
+  const data={src,srcName,pages,grade,title,qty,printer:printer||null,urgent:$('#oUrg').checked,notes:$('#oNotes').value.trim()};
   try{
     if(id){
       const o=S.orders[id];if(qty<g(o,'print'))return toast('العدد أقل من المطبوع فعلاً ('+g(o,'print')+')',true);
