@@ -743,7 +743,7 @@ function orderForm(id){
   <div class="f" id="gradeWrap" ${isNb(o)?'hidden':''}><label for="oGrade">الصف</label><input class="in" id="oGrade" list="grades" value="${esc(o?.grade||'')}" placeholder="اختر أو اكتب الصف"><datalist id="grades">${GRADES.map(x=>`<option value="${x}">`).join('')}</datalist></div>
   <div class="f"><label for="oTitle" id="titleLbl">${isNb(o)?'اسم الدفتر':'اسم الكتاب أو المادة'}</label><input class="in" id="oTitle" value="${esc(o?.title||'')}" placeholder="${isNb(o)?'مثال: دفتر رسم، دفتر مربعات':'مثال: ملزمة الرياضيات'}"></div>
   <div class="f" id="pagesWrap" ${isNb(o)?'':'hidden'}><label for="oPages">عدد صفحات الدفتر</label><input class="in" id="oPages" inputmode="numeric" value="${o?.pages||''}" placeholder="مثال: 60"></div>
-  ${printerField('oPrinter',o?.printer,S.sess.role!=='admin')}
+  ${S.sess.role!=='admin'?printerField('oPrinter',o?.printer,true):''}
   <div class="f"><label for="oQty" id="qtyLbl">${isNb(o)?'العدد المطلوب للطباعة':'العدد المطلوب'}</label><input class="in" id="oQty" inputmode="numeric" value="${o?o.qty:''}" placeholder="0">${o&&g(o,'print')?`<div class="hint">طُبع منه ${fmt(g(o,'print'))}، لا يمكن أن يقل العدد عن ذلك</div>`:''}</div>
   <div class="f"><label>نوع التجليد</label>
     ${canRoute?`<div class="opts" id="routeOpts">
@@ -767,8 +767,8 @@ async function saveOrder(id){
   if(!src)return toast('اختر الجهة: بكجات أو مدرسة أو ملازم',true);if(SRC[src].ask&&!srcName)return toast('اكتب '+SRC[src].ask,true);
   if(nb&&!title)return toast('اكتب اسم الدفتر',true);if(nb&&!(pages>0))return toast('اكتب عدد صفحات الدفتر',true);
   if(!grade)return toast('اختر الصف',true);if(!title)return toast('اكتب اسم الكتاب',true);if(qty<=0)return toast('اكتب العدد المطلوب',true);
-  const printer=$('#oPrinter').value.trim();
-  if(!printer&&S.sess.role!=='admin')return toast('اكتب اسم الطابعة',true);
+  const isAdm=S.sess.role==='admin',printer=isAdm?((id&&S.orders[id]?.printer)||''):$('#oPrinter').value.trim();
+  if(!printer&&!isAdm)return toast('اكتب اسم الطابعة',true);
   const data={src,srcName,pages,grade,title,qty,printer:printer||null,urgent:$('#oUrg').checked,notes:$('#oNotes').value.trim()};
   try{
     if(id){
