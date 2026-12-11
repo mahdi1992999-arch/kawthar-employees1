@@ -372,6 +372,20 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .cores-h{display:flex;align-items:baseline;gap:10px;margin:0 2px 8px;font-size:14px}.cores-h span{color:var(--muted);font-size:12.5px;flex:1}.cores-end{height:6px}
 .co-code{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--c-entry) 10%,var(--surface));border:1px dashed var(--c-entry);border-radius:10px;padding:5px 6px 5px 12px;margin-top:8px}
 .co-code span{font-size:12px;color:var(--muted)}.co-code b{flex:1;font-size:22px;letter-spacing:3px;font-family:ui-monospace,Menlo,monospace;color:var(--c-entry)}
+/* على الخط */
+.lcards,.pcats{display:grid;grid-template-columns:1fr;gap:10px}
+.lcard{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--sc);border-radius:18px;padding:12px 14px;text-align:right;--sc:var(--c-print)}
+.lcard.empty{opacity:.55}
+.lcard-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.lcard-h>b{font-size:17px}.lcard-sub{flex:1;font-size:12.5px;color:var(--muted)}
+.ring.sm{width:48px;height:48px}.ring.sm span{width:36px;height:36px;font-size:12.5px}
+.nstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.nstrip div{background:var(--surface2);border-radius:10px;padding:6px 4px;text-align:center}
+.nstrip b{display:block;font-size:17px;line-height:1.25}.nstrip span{font-size:11px;color:var(--muted)}
+.nstrip .p b{color:var(--ok)}.nstrip .r b{color:var(--c-print)}.nstrip .u b{color:var(--danger)}
+.nstrip.dark div{background:rgba(255,255,255,.08)}.nstrip.dark b{color:#fff}.nstrip.dark span{color:#AEB9CC}.nstrip.dark .p b{color:#4CC38A}.nstrip.dark .r b{color:#5AA4E6}.nstrip.dark .u b{color:#F2766B}
+.gmini{font-size:12.5px;color:var(--muted);padding:6px 12px;border-bottom:1px solid var(--line2);background:var(--surface2)}.gmini b{color:var(--text)}
+.psec{margin-bottom:18px}.psec-h{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--c-glue);padding:0 2px 6px}.psec-h b{font-size:15.5px}.psec-h span{font-weight:700;color:var(--c-glue)}
+.psec .gblock{margin-top:10px}
 /* zero (لا تُطبع) */
 .task.zero{background:var(--danger-soft)}.task.zero s,.task.zero .row-end b{color:var(--danger)}.zero-l{color:var(--danger);font-weight:700}
 .pks{display:grid;grid-template-columns:1fr 90px;align-items:center;gap:8px;margin-bottom:5px}.pks span{font-size:13.5px}.pks .in{min-height:38px;text-align:center}
@@ -833,8 +847,8 @@ function vDash(){
         <div class="row-s"><span>غيّر العدد <b>${esc(a.q.byName||'')}</b> من ${fmt(a.q.from)} إلى ${fmt(a.q.to)}</span>${a.q.note?`<span>${esc(a.q.note)}</span>`:''}<span>${DAY_AR[new Date(a.ts).getDay()]} ${hm(a.ts)}</span></div></div><div class="row-end"><b style="color:${a.q.to>a.q.from?'var(--ok)':'var(--danger)'}">${a.q.to>a.q.from?'+':''}${fmt(a.q.to-a.q.from)}</b></div></div></button>`
       :`<button class="row" onclick="UI.oFilter='subjects';go('orders')"><div class="row-top"><span class="srcdot" style="--sc:var(--c-press)">م</span><div class="row-main"><div class="row-t">${esc(a.x.name)} <span class="gr">${esc(a.x.grade)}</span></div>
         <div class="row-s"><span>مادة جديدة أضافها <b>${esc(a.x.byName||'')}</b></span><span>${DAY_AR[new Date(a.ts).getDay()]} ${hm(a.ts)}</span></div></div></div></button>`).join('')}</div></div>`})()}
-  <div class="sec"><div class="hd"><h2>الطلبات على الخط</h2>${act.length>6?`<button class="link" onclick="go('orders')">كل الطلبات (${act.length})</button>`:''}</div>
-    <div class="panel">${act.length?grouped(act.slice(0,6).sort(natSort),orderRow):`<div class="empty"><b>الخط فارغ</b>أضف طلباً جديداً ليظهر عند موظفي الطباعة مباشرة</div>`}</div></div>
+  <div class="sec"><div class="hd"><div><h2>على الخط</h2><div class="sub">اضغط على النوع لترى الصفوف والمواد</div></div><button class="link" onclick="UI.oFilter='all';go('orders')">كل الطلبات (${Object.keys(S.orders).length})</button></div>
+    <div class="lcards">${PCAT.map(([k,l,c])=>lineCard(k,l,c,printsData(k))).join('')}</div></div>
   ${(()=>{const wk=Date.now()-7*864e5;const rec=Object.values(S.shorts).filter(x=>x.ts>wk&&!x.cancelled).sort((a,b)=>b.ts-a.ts);
     return rec.length?`<div class="sec"><div class="hd"><h2>حالات النقص هذا الأسبوع</h2><button class="link" onclick="shortsSheet()">الكل (${Object.keys(S.shorts).length})</button></div><div class="panel">${rec.slice(0,4).map(x=>shortRow(x,true)).join('')}</div></div>`:''})()}
   ${(()=>{const fe=LOGS.filter(l=>SK.includes(l.stage)&&l.qty>0&&!l.short&&!l.refund).slice(0,12);if(!fe.length)return '';
@@ -1784,47 +1798,56 @@ const pLogs=()=>S.sess.role==='admin'?LOGS.filter(l=>l.stage==='print'):(S.plogs
 function prOfOrder(id){const m={};pLogs().forEach(l=>{if(l.orderId===id){const k=l.printer||'غير محدد';m[k]=(m[k]||0)+l.qty}});allJobs().forEach(j=>{if(j.o.id===id){}});return Object.entries(m).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1])}
 function printsData(src){
   const m={};const grp=o=>{const k=srcKey(o);return m[k]=m[k]||{key:k,src:o.src,srcName:o.srcName||null,items:[],last:0}};
-  Object.values(S.orders).forEach(o=>{if(o.src!==src)return;const e=grp(o);e.items.push({id:o.id,grade:o.grade,title:o.title,pages:o.pages||null,ordered:+o.qty||0,printed:g(o,'print'),run:jobsQty(o),printers:prOfOrder(o.id)});e.last=Math.max(e.last,o.created||0)});
-  Object.values(S.bundles||{}).filter(b=>!b.closed&&b.src===src).forEach(b=>bGradeList(b).forEach(ge=>bSubs(b,ge.g).forEach(x=>{if(S.orders[bOid(b.id,ge.g,x.k)])return;const e=grp(b);e.items.push({id:null,grade:ge.g,title:x.n,ordered:+x.qty,printed:0,run:0,printers:[]});e.last=Math.max(e.last,b.created||0)})));
+  const kindOf=o=>{const b=o.bundleId&&S.bundles[o.bundleId];if(!b)return{kind:'single'};const ge=bGradeList(b).find(x=>x.g===o.grade);return ge&&ge.type==='pkg'?{kind:'pkg',pk:ge.n,bid:b.id}:{kind:'single'}};
+  Object.values(S.orders).forEach(o=>{if(o.src!==src)return;const e=grp(o);e.items.push({id:o.id,grade:o.grade,title:o.title,pages:o.pages||null,ordered:+o.qty||0,printed:g(o,'print'),run:jobsQty(o),printers:prOfOrder(o.id),...kindOf(o)});e.last=Math.max(e.last,o.created||0)});
+  Object.values(S.bundles||{}).filter(b=>!b.closed&&b.src===src).forEach(b=>bGradeList(b).forEach(ge=>bSubs(b,ge.g).forEach(x=>{if(S.orders[bOid(b.id,ge.g,x.k)])return;const e=grp(b);e.items.push({id:null,grade:ge.g,title:x.n,ordered:+x.qty,printed:0,run:0,printers:[],kind:ge.type==='pkg'?'pkg':'single',pk:ge.type==='pkg'?ge.n:null,bid:b.id});e.last=Math.max(e.last,b.created||0)})));
   Object.values(m).forEach(e=>{e.items.sort(natSort);e.ordered=e.items.reduce((s,x)=>s+x.ordered,0);e.printed=e.items.reduce((s,x)=>s+x.printed,0);e.run=e.items.reduce((s,x)=>s+x.run,0)});
   return Object.values(m).sort((a,b)=>String(a.srcName||'').localeCompare(String(b.srcName||''),'ar'));
 }
+const sumIt=its=>{const o=its.reduce((s,x)=>s+x.ordered,0),p=its.reduce((s,x)=>s+x.printed,0),r=its.reduce((s,x)=>s+x.run,0);return{o,p,r,u:Math.max(0,o-p-r)}};
+function numStrip(t,dark){return `<div class="nstrip ${dark?'dark':''}"><div><b>${fmt(t.o)}</b><span>المطلوب</span></div><div class="p"><b>${fmt(t.p)}</b><span>المطبوع</span></div><div class="r"><b>${fmt(t.r)}</b><span>قيد الطباعة</span></div><div class="u"><b>${fmt(t.u)}</b><span>لم يُطبع</span></div></div>`}
 const PCAT=[['school','المدارس','م'],['pkg','البكجات','ب'],['teacher','الملازم','أ'],['notebook','الدفاتر','د']];
 const prChips=ps=>ps.length?`<div class="prchips">${ps.map(([k,v])=>`<span class="bchip">${esc(k)} <b>${fmt(v)}</b></span>`).join('')}</div>`:'';
 function itemRow(x,showGrade){const pc=pctOf(x.printed,x.ordered);
   return `<div class="pitem"><div class="pitem-h"><div class="pitem-t"><b>${esc(x.title)}</b>${showGrade?` <span class="gr">${esc(x.grade)}</span>`:''}${x.pages?` <span class="gr">${fmt(x.pages)} صفحة</span>`:''}</div>
     <div class="pitem-n"><b>${fmt(x.printed)}</b><small>من ${fmt(x.ordered)}</small></div></div>
-    ${pctBar(x.printed,x.run,x.ordered)}<div class="pitem-f"><span class="${pc>=100?'ok':''}">${pc}% مطبوع${x.run?` · قيد الطباعة ${fmt(x.run)}`:''}</span>${prChips(x.printers)}</div>${x.id?whoLine(S.orders[x.id]):''}</div>`}
-function gradeBlocks(items,nb){const grades=[...new Set(items.map(x=>x.grade))];
-  return grades.map(gr=>{const rows=items.filter(x=>x.grade===gr);const o=rows.reduce((s,x)=>s+x.ordered,0),pp=rows.reduce((s,x)=>s+x.printed,0);
-    return `<div class="gblock"><div class="ghd"><b>${nb?'دفاتر '+esc(gr):esc(gr)}</b><span>${fmt(pp)} / ${fmt(o)} — <b>${pctOf(pp,o)}%</b></span></div>${rows.map(x=>itemRow(x,false)).join('')}</div>`}).join('')}
+    ${pctBar(x.printed,x.run,x.ordered)}<div class="pitem-f"><span class="${pc>=100?'ok':''}">${pc}% مطبوع${x.run?` · قيد الطباعة ${fmt(x.run)}`:''}${x.ordered-x.printed-x.run>0?` · <span class="neg">لم يُطبع ${fmt(x.ordered-x.printed-x.run)}</span>`:''}</span>${prChips(x.printers)}</div>${x.id?whoLine(S.orders[x.id]):''}</div>`}
+function gradeBlocks(items,nb,pkgHead){const grades=[...new Set(items.map(x=>x.grade))].sort((a,b)=>gIdx(a)-gIdx(b)||(parseInt(a)||0)-(parseInt(b)||0));
+  return grades.map(gr=>{const rows=items.filter(x=>x.grade===gr),t=sumIt(rows),pk=pkgHead?[...new Set(rows.map(x=>x.pk).filter(Boolean))].reduce((s,n)=>s+n,0):0;
+    return `<div class="gblock"><div class="ghd"><b>${nb?'دفاتر '+esc(gr):esc(gr)}${pk?` <span class="gt pkg">${fmt(pk)} بكج × ${rows.length} مادة</span>`:''}</b><span>${fmt(t.p)} / ${fmt(t.o)} — <b>${pctOf(t.p,t.o)}%</b></span></div>
+    <div class="gmini">مطبوع <b>${fmt(t.p)}</b>${t.r?` · قيد الطباعة <b>${fmt(t.r)}</b>`:''} · <span class="neg">لم يُطبع <b>${fmt(t.u)}</b></span></div>${rows.map(x=>itemRow(x,false)).join('')}</div>`}).join('')}
+function lineCard(k,l,c,d){const t=sumIt(d.flatMap(e=>e.items)),pc=pctOf(t.p,t.o);
+  return `<button class="lcard ${t.o?'':'empty'}" style="--sc:${SRC[k].c}" onclick="UI.oFilter='prints';UI.pv='${k}';UI.pk=null;${S.sess.role==='admin'?"go('orders')":"window.scrollTo(0,0);render()"}">
+    <div class="lcard-h"><span class="srcdot" style="--sc:${SRC[k].c}">${c}</span><b>${l}</b><span class="lcard-sub">${k==='school'?`${d.length} مدرسة`:k==='teacher'?`${d.length} أستاذ`:k==='notebook'?`${d.reduce((s,e)=>s+e.items.length,0)} دفتر`:`${new Set(d.flatMap(e=>e.items.map(x=>x.grade))).size} صف`}</span><span class="ring sm" style="--p:${pc};--sc:${SRC[k].c}"><span>${pc}%</span></span></div>
+    ${pctBar(t.p,t.r,t.o)}${numStrip(t)}</button>`}
 function vPrints(){
   const back=t=>`<button class="btn sm" style="margin-bottom:12px" onclick="${t}">${I('back')} رجوع</button>`;
   if(!UI.pv){
-    return `<div class="hd"><div><h1>المطبوعات</h1><div class="sub">كل ما طُبع حسب النوع</div></div></div>
+    return `<div class="hd"><div><h1>المطبوعات</h1><div class="sub">المطلوب والمطبوع وما لم يُطبع لكل نوع</div></div></div>
     <div class="pcats">${PCAT.map(([k,l,c])=>{const d=printsData(k),o=d.reduce((s,e)=>s+e.ordered,0),pp=d.reduce((s,e)=>s+e.printed,0);
-      return `<button class="pcat" style="--sc:${SRC[k].c}" onclick="UI.pv='${k}';UI.pk=null;window.scrollTo(0,0);render()"><span class="srcdot" style="--sc:${SRC[k].c}">${c}</span><b>${l}</b>
-        <span class="pcat-n">${fmt(pp)}</span><small>مطبوع من ${fmt(o)}${k==='school'?` · ${d.length} مدرسة`:k==='teacher'?` · ${d.length} أستاذ`:''}</small><div class="meter2" style="margin-top:8px"><i style="width:${pctOf(pp,o)}%"></i></div></button>`}).join('')}</div>`;
+      return lineCard(k,l,c,d)}).join('')}</div>`;
   }
   const k=UI.pv,d=printsData(k),title=PCAT.find(x=>x[0]===k)[1];
   if(k==='school'){
     if(UI.pk){const e=d.find(x=>x.key===UI.pk);if(!e){UI.pk=null;return vPrints()}
       return `${back("UI.pk=null;render()")}<section class="srchero" style="--sc:${SRC.school.c}"><span class="k">مدرسة</span><h1>${esc(e.srcName||'')}</h1>
-        <div class="srcnums"><div><b>${fmt(e.ordered)}</b><span>المطلوب</span></div><div><b>${fmt(e.printed)}</b><span>المطبوع</span></div><div><b>${pctOf(e.printed,e.ordered)}%</b><span>النسبة</span></div></div></section>
+        ${numStrip(sumIt(e.items),true)}<div class="meter" style="margin-top:12px"><i style="width:${pctOf(e.printed,e.ordered)}%"></i></div><small>${pctOf(e.printed,e.ordered)}% مطبوع — ${new Set(e.items.map(x=>x.grade)).size} صف، ${e.items.length} مادة</small></section>
         <button class="btn gold block" style="margin:12px 0" onclick="prPdf('school','${encodeURIComponent(e.key)}')">تنزيل ملف PDF</button>
         ${gradeBlocks(e.items,false)}`}
     return `${back("UI.pv=null;render()")}<div class="hd"><div><h1>المدارس</h1><div class="sub">${d.length} مدرسة — اضغط على المدرسة لترى صفوفها</div></div></div>
       <div class="panel">${d.length?d.map(e=>`<div class="prow"><button class="prow-m" onclick="UI.pk=decodeURIComponent('${encodeURIComponent(e.key)}');window.scrollTo(0,0);render()">
-        <div class="row-t">${esc(e.srcName||'')}</div><div class="row-s"><span>${new Set(e.items.map(x=>x.grade)).size} صف</span><span>${e.items.length} مادة</span><span>${fmt(e.printed)} من ${fmt(e.ordered)}</span></div>
+        <div class="row-t">${esc(e.srcName||'')}</div><div class="row-s"><span>${new Set(e.items.map(x=>x.grade)).size} صف · ${e.items.length} مادة</span><span>مطبوع <b>${fmt(e.printed)}</b> من ${fmt(e.ordered)}</span>${e.run?`<span style="color:var(--c-print)">قيد الطباعة ${fmt(e.run)}</span>`:''}<span class="neg">لم يُطبع ${fmt(Math.max(0,e.ordered-e.printed-e.run))}</span></div>
         ${pctBar(e.printed,e.run,e.ordered)}</button>
         <div class="prow-e"><b>${pctOf(e.printed,e.ordered)}%</b><button class="btn sm" onclick="prPdf('school','${encodeURIComponent(e.key)}')">PDF</button></div></div>`).join(''):'<div class="empty">لا توجد مدارس بعد</div>'}</div>`;
   }
   const all=d.flatMap(e=>e.items.map(x=>({...x,srcName:e.srcName}))),o=all.reduce((s,x)=>s+x.ordered,0),pp=all.reduce((s,x)=>s+x.printed,0);
-  const head=`${back("UI.pv=null;render()")}<div class="hd"><div><h1>${title}</h1><div class="sub">${fmt(pp)} مطبوع من ${fmt(o)} — ${pctOf(pp,o)}%</div></div><button class="btn sm gold" onclick="prPdf('${k}')">PDF</button></div>`;
+  const head=`${back("UI.pv=null;render()")}<div class="hd"><div><h1>${title}</h1><div class="sub">${pctOf(pp,o)}% مطبوع</div></div><button class="btn sm gold" onclick="prPdf('${k}')">PDF</button></div>${numStrip(sumIt(all))}<div style="height:12px"></div>`;
   if(!all.length)return head+'<div class="panel"><div class="empty">لا يوجد شيء بعد</div></div>';
-  if(k==='pkg')return head+gradeBlocks(all,false);
+  if(k==='pkg'){const pk=all.filter(x=>x.kind==='pkg'),sg=all.filter(x=>x.kind!=='pkg'),tp=sumIt(pk),ts=sumIt(sg);
+    return head+`<div class="psec"><div class="psec-h"><b>بكجات — أعداد متساوية لكل مواد الصف</b><span>${pctOf(tp.p,tp.o)}%</span></div>${pk.length?numStrip(tp)+gradeBlocks(pk,false,true):'<div class="panel"><div class="empty">لا توجد بكجات</div></div>'}</div>
+    <div class="psec"><div class="psec-h"><b>مفردات — كل مادة بعددها</b><span>${pctOf(ts.p,ts.o)}%</span></div>${sg.length?numStrip(ts)+gradeBlocks(sg,false):'<div class="panel"><div class="empty">لا توجد مفردات</div></div>'}</div>`}
   if(k==='notebook')return head+gradeBlocks(all.sort((a,b)=>(a.pages||0)-(b.pages||0)||a.title.localeCompare(b.title,'ar')),true);
-  return head+d.map(e=>`<div class="gblock"><div class="ghd"><b>الأستاذ ${esc(e.srcName||'')}</b><span>${fmt(e.printed)} / ${fmt(e.ordered)} — <b>${pctOf(e.printed,e.ordered)}%</b></span></div>${e.items.map(x=>itemRow(x,true)).join('')}</div>`).join('');
+  return head+d.map(e=>{const t=sumIt(e.items);return `<div class="gblock"><div class="ghd"><b>الأستاذ ${esc(e.srcName||'')}</b><span>${fmt(t.p)} / ${fmt(t.o)} — <b>${pctOf(t.p,t.o)}%</b></span></div><div class="gmini">مطبوع <b>${fmt(t.p)}</b>${t.r?` · قيد الطباعة <b>${fmt(t.r)}</b>`:''} · <span class="neg">لم يُطبع <b>${fmt(t.u)}</b></span></div>${e.items.map(x=>itemRow(x,true)).join('')}</div>`}).join('');
 }
 /* ── ملف PDF للمطبوعات: اسم الجهة، الصفوف، الكتب، الأعداد، والطابعات لكل كتاب ── */
 async function prPdf(k,key){
