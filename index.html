@@ -17,6 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <style>
 :root{
   --bg:#EDF0F4;--surface:#FFFFFF;--surface2:#F5F7FA;--line:#DCE1E8;--line2:#E8ECF1;
@@ -233,6 +235,11 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 
 /* login */
 .login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 18px calc(env(safe-area-inset-bottom,0px) + 24px);background:var(--bar)}
+.shr-url{margin:14px 0 10px;padding:11px 12px;border-radius:12px;background:var(--bg);font-size:13px;word-break:break-all;text-align:left;color:var(--muted,#667)}
+.btn.shr-wa{background:#25D366;color:#fff;border-color:#25D366;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;text-decoration:none}
+.btn.shr-wa .i{width:20px;height:20px}
+.lshare{margin:14px auto 0;display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--muted,#667);font:inherit;font-size:13.5px;cursor:pointer;padding:6px 10px}
+.lshare .i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
 .login-card{width:100%;max-width:400px;background:var(--surface);border-radius:22px;padding:22px 18px}
 .brand{text-align:center;color:#fff;margin-bottom:22px}
 .brand .mark{width:56px;height:56px;margin:0 auto 10px;display:block}
@@ -367,7 +374,7 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .dvhero span{display:block;font-size:13px;color:#AEB9CC}.dvhero b{display:block;font-size:24px;margin:2px 0}.dvhero small{font-size:12px;color:#AEB9CC}
 .dvbar{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:13.5px}
 .oldun{border:2px dashed var(--gold);border-radius:16px;padding:10px;margin-bottom:14px}.oldun-h{font-weight:700;color:var(--gold);margin-bottom:8px;font-size:14px}
-.co-lk{display:flex;gap:6px;margin-bottom:8px}.btn.fbb{flex:1;background:#0866FF;color:#fff;border-color:transparent;gap:8px;font-size:14px}
+.co-lk{display:flex;gap:6px;margin-bottom:8px}.cot.lib{background:#ede7fb;color:#5b3bb5}.nbdg{font-style:normal;display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--danger,#c0392b);color:#fff;font-size:11px;line-height:18px;margin-inline-start:3px}.seg5 button{font-size:12.5px;padding-inline:2px}.libcon{padding:16px}.libbar{flex-wrap:wrap;gap:6px}.libbar .link{font-size:12px;margin-inline-start:auto}.libcon h3{margin:0 0 4px}.libcon .sub{margin-bottom:12px}.btn.fbb.ig{background:linear-gradient(90deg,#833AB4,#C13584,#F77737)}.fbt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.3;min-width:0}.fbt small{font-size:11.5px;opacity:.9;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.btn.fbb{padding-top:8px;padding-bottom:8px;height:auto;justify-content:center}.plat{display:flex;gap:6px;margin-bottom:8px}.plat .opt{flex:1}.advl summary{cursor:pointer;font-size:13px;color:var(--muted);padding:4px 0 8px}.btn.fbb{flex:1;background:#0866FF;color:#fff;border-color:transparent;gap:8px;font-size:14px}
 .cosrch{margin-bottom:10px}.cosrch .in{min-height:50px;font-size:16px;border:2px solid var(--c-entry);background:var(--surface)}
 .cores-h{display:flex;align-items:baseline;gap:10px;margin:0 2px 8px;font-size:14px}.cores-h span{color:var(--muted);font-size:12.5px;flex:1}.cores-end{height:6px}
 .co-code{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--c-entry) 10%,var(--surface));border:1px dashed var(--c-entry);border-radius:10px;padding:5px 6px 5px 12px;margin-top:8px}
@@ -527,6 +534,7 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
     </div>
     <button class="btn pri block" id="lBtn" onclick="doLogin()">دخول</button>
     <div class="err" id="lErr"></div>
+    <button class="lshare" onclick="shareApp()"><svg viewBox="0 0 24 24" class="i"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg> مشاركة البرنامج</button>
   </div>
 </section>
 
@@ -609,6 +617,7 @@ const ic={
   check:'<path d="M20 6 9 17l-5-5"/>',
   wallet:'<path d="M3 7h18v13H3zM6 7l2-4h8l2 4M16 13.5h2"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
   out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   back:'<path d="M9 18l6-6-6-6"/>'
 };
@@ -617,6 +626,17 @@ const I=(n,cls='i')=>`<svg class="${cls}" viewBox="0 0 24 24">${ic[n]}</svg>`;
 function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=msg;$('#toastRoot').innerHTML='';$('#toastRoot').appendChild(t);setTimeout(()=>t.remove(),2800)}
 function sheet(html){$('#sheetRoot').innerHTML=`<div class="ov" onclick="if(event.target===this)closeSheet()"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`}
 function closeSheet(){$('#sheetRoot').innerHTML=''}
+const APP_URL='https://mahdi1992999-arch.github.io/kawthar-employees1/';
+function shareMsg(){return 'برنامج موظفي مطبعة الكوثر 🖨️\nافتح الرابط وسجّل الدخول برقم هاتفك والرقم السري:\n'+APP_URL}
+function shareApp(){
+  sheet(`<h2>مشاركة البرنامج</h2><p class="sub" style="margin-top:6px">أرسل رابط البرنامج لأي شخص ليفتحه على هاتفه</p>
+  <div class="shr-url" dir="ltr">${APP_URL}</div>
+  <a class="btn block shr-wa" href="https://wa.me/?text=${encodeURIComponent(shareMsg())}" target="_blank" rel="noopener" onclick="setTimeout(closeSheet,300)"><svg viewBox="0 0 24 24" class="i"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg> إرسال عبر واتساب</a>
+  <div class="acts"><button class="btn" onclick="copyAppUrl()">نسخ الرابط</button>${navigator.share?`<button class="btn" onclick="navigator.share({title:'مطبعة الكوثر',text:shareMsg().replace(APP_URL,''),url:APP_URL}).catch(()=>{})">مشاركة أخرى</button>`:''}</div>`);
+}
+function copyAppUrl(){const done=()=>{toast('تم نسخ الرابط');closeSheet()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(APP_URL).then(done,()=>fallbackCopy(done));else fallbackCopy(done)}
+function fallbackCopy(done){const t=document.createElement('textarea');t.value=APP_URL;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){toast('تعذر النسخ',true)}t.remove()}
 function ask(title,msg,ok,fn,danger,no){
   window._askFn=fn;
   sheet(`<h2>${title}</h2><p class="sub" style="margin-top:6px">${msg}</p>
@@ -753,6 +773,7 @@ function subscribe(){
   on(R.child('subjMeta'),s=>{S.subjMeta=s.val()||{};render()});
   on(R.child('corders'),s=>{S.corders=s.val()||{};render();backfillCodes()});
   on(R.child('cbatches'),s=>{S.cbatches=s.val()||{};render()});
+  on(R.child('libreg'),s=>{LIB.reg=s.val()||{};render()});
   if(ses.role==='admin'){
     on(R.child('workers'),s=>{S.workers=s.val()||{};render()});
     on(R.child('logs'),s=>{setLogs(s.val());render()});
@@ -807,6 +828,7 @@ function draw(){
   $('#top').innerHTML=`<svg class="mark"><use href="#regmark"/></svg>
     <div class="top-t"><b>${admin?'مطبعة الكوثر':esc(S.me?.name||'')}</b><span><i class="live ${S.online?'on':''}" id="liveDot"></i><span id="liveTxt">${S.online?'متصل':'بانتظار الاتصال'}</span><span>${admin?'لوحة المشرف':esc((S.me?.stages||[]).map(k=>ST[k]?.n).join('، '))}</span></span></div>
     ${admin?`<button class="ibtn" aria-label="الإعدادات" onclick="settingsSheet()">${I('gear')}</button>`:''}
+    <button class="ibtn" aria-label="مشاركة البرنامج" onclick="shareApp()">${I('share')}</button>
     <button class="ibtn" aria-label="خروج" onclick="ask('تسجيل الخروج','هل تريد الخروج من الحساب؟','خروج',logout)">${I('out')}</button>`;
   const tabs=admin?[['dash','الرئيسية','home'],['orders','الطلبات','list'],['reports','التقارير','chart'],['team','الموظفون','users'],['rates','الأسعار','tag']]
                   :[['tasks','مهامي','check'],['today','أجري اليوم','wallet'],['reports','تقاريري','chart']];
@@ -860,7 +882,8 @@ function vDash(){
   const byW={};tl.forEach(l=>{(byW[l.workerId]=byW[l.workerId]||{qty:0,amt:0,name:l.workerName,st:new Set()});if(SK.includes(l.stage))byW[l.workerId].qty+=l.qty;byW[l.workerId].amt+=l.amount;byW[l.workerId].st.add(l.stage)});
   const top=Object.entries(byW).sort((a,b)=>b[1].amt-a[1].amt);
   const co=coStats(r),un=curBatch().filter(c=>!c.reg).length+oldUnreg().length,shN=Object.keys(shortNeeds()).length,wk=Date.now()-7*864e5,shR=Object.values(S.shorts).filter(x=>x.ts>wk&&!x.cancelled).length,hr=today.getHours();
-  const att=[un?['danger',`${un} طلب زبون لم يُسجل في برنامج التوصيل`,"UI.oFilter='corders';UI.coTab='cur';go('orders')"]:null,
+  libInit();const lnA=libNew();
+  const att=[un?['danger',`${un} طلب زبون لم يُسجل في برنامج التوصيل`,"UI.oFilter='corders';UI.coTab='cur';go('orders')"]:null,lnA?['danger',`${lnA} طلب مكتبة جديد لم يُسجل في برنامج التوصيل`,"UI.oFilter='corders';UI.coTab='lib';go('orders')"]:null,
     shN?['danger',`مخزون البكجات لا يكفي طلبات الزبائن في ${shN} صف`,"UI.oFilter='stock';UI.stk=null;UI.stkG=null;go('orders')"]:null,
     shR?['gold',`${shR} حالة نقص في الإنتاج هذا الأسبوع`,"shortsSheet()"]:null,
     allJobs().length?['info',`${allJobs().length} دفعة قيد الطباعة الآن`,"UI.oFilter='jobs';go('orders')"]:null].filter(Boolean);
@@ -980,15 +1003,15 @@ function vSources(){
 function ordersHead(){return `<div class="hd"><h1>الطلبات</h1><div style="display:flex;gap:6px"><button class="btn" onclick="bundleForm()">حسب الصفوف</button><button class="btn pri" onclick="orderForm()">طلب جديد</button></div></div>
   <div class="chips">${[['corders','طلبات الزبائن'],['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}${k==='stock'?'UI.stv=null;UI.stk=null;UI.stkG=null;':''}render()">${l}</button>`).join('')}</div>`}
 function vAdminCo(){
-  const u=UI.per.unit,r=range(u,UI.per.anchor),st=coStats(r),t=['cur','hist','all'].includes(UI.coTab)?UI.coTab:'cur';
+  const u=UI.per.unit,r=range(u,UI.per.anchor),st=coStats(r),t=['cur','lib','hist','all'].includes(UI.coTab)?UI.coTab:'cur';libInit();const ln=libNew();
   const byS={};coList().filter(c=>c.ts>=r.s&&c.ts<r.e).forEach(c=>{(byS[c.byName||'—']=byS[c.byName||'—']||{n:0,a:0}).n++;byS[c.byName||'—'].a+=+c.price||0});
   return `<div class="hd"><div><h2>طلبات الزبائن</h2><div class="sub">يضيفها التواصل الاجتماعي، ويسجّلها موظف الإدخال</div></div><button class="btn sm pri" onclick="coForm()">+ طلب زبون</button></div>
   ${coSearchBox('admin')}<div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
   ${periodBar()}
   <div class="tiles" style="margin-top:12px"><div class="tile"><span>طلبات ${u==='day'?'اليوم':'الفترة'}</span><b>${fmt(st.n)}</b><small>${money(st.amt)}</small></div><div class="tile"><span>خرجت للتوصيل</span><b style="color:var(--ok)">${fmt(st.out)}</b><small>${money(st.outAmt)}</small></div><div class="tile"><span>الدفعة الحالية</span><b>${fmt(st.cur)}</b><small><span class="neg">${fmt(st.unreg)} لم يُسجل</span></small></div></div>
   ${Object.keys(byS).length?`<div class="row-s" style="margin:8px 2px">${Object.entries(byS).map(([n,x])=>`<span class="bchip">${esc(n)} <b>${x.n}</b></span>`).join('')}</div>`:''}
-  <div class="seg-ctl" style="grid-template-columns:repeat(3,1fr);margin:10px 0">${[['cur','الدفعة الحالية'],['hist','الدفعات'],['all','كل طلبات الفترة']].map(([k,lb])=>`<button class="${t===k?'on':''}" onclick="UI.coTab='${k}';render()">${lb}</button>`).join('')}</div>
-  ${t==='hist'?coBatches('admin'):t==='cur'?`<div class="dvbar rst"><span>الدفعة الحالية — التوصيل <b>${delivLbl(curDeliv())}</b></span><button class="btn danger resetb sm2" onclick="resetBatch()">تصفير</button></div><div class="dvbar" style="display:none">${oldUnreg().length?` · <span class="neg">${oldUnreg().length} طلب مُصفّر لم يُسجل</span>`:''}</div>`+(curBatch().length?coGrouped(curBatch(),'admin')+`<button class="btn danger block resetb" onclick="resetBatch()">تصفير — خروج الدفعة للتوصيل</button>`:'<div class="panel"><div class="empty">لا توجد طلبات في الدفعة الحالية</div></div>')
+  <div class="seg-ctl" style="grid-template-columns:repeat(4,1fr);margin:10px 0">${[['cur','الدفعة الحالية'],['lib',`المكتبة${ln?` <i class="nbdg">${ln}</i>`:''}`],['hist','الدفعات'],['all','كل الفترة']].map(([k,lb])=>`<button class="${t===k?'on':''}" onclick="UI.coTab='${k}';render()">${lb}</button>`).join('')}</div>
+  ${t==='lib'?vLib():t==='hist'?coBatches('admin'):t==='cur'?`<div class="dvbar rst"><span>الدفعة الحالية — التوصيل <b>${delivLbl(curDeliv())}</b></span><button class="btn danger resetb sm2" onclick="resetBatch()">تصفير</button></div><div class="dvbar" style="display:none">${oldUnreg().length?` · <span class="neg">${oldUnreg().length} طلب مُصفّر لم يُسجل</span>`:''}</div>`+(curBatch().length?coGrouped(curBatch(),'admin')+`<button class="btn danger block resetb" onclick="resetBatch()">تصفير — خروج الدفعة للتوصيل</button>`:'<div class="panel"><div class="empty">لا توجد طلبات في الدفعة الحالية</div></div>')
    :coGrouped(coList().filter(c=>c.ts>=r.s&&c.ts<r.e),'admin')||'<div class="panel"><div class="empty">لا توجد طلبات</div></div>'}</div>`;
 }
 function vAdminBundles(){
@@ -1554,16 +1577,25 @@ let _bf=false;async function backfillCodes(){if(_bf||!S.sess)return;const me=S.m
 /* رابط محادثة الزبون: يُفتح في تطبيق أدوات الأعمال (Meta Business Suite) وليس في حساب الموظف الشخصي */
 const urlOf=t=>{const m=String(t||'').match(/https?:\/\/[^\s<>"']+/i);return m?m[0].replace(/[.,،)]+$/,''):''};
 const isAndroid=/android/i.test(navigator.userAgent||'');
-function openBiz(u){if(!u)return;
-  if(isAndroid){location.href='intent://'+u.replace(/^https?:\/\//i,'')+'#Intent;scheme=https;package=com.facebook.pages.app;S.browser_fallback_url='+encodeURIComponent(u)+';end';return}
-  window.open(u,'_blank','noopener')}
+function syncCopy(t){try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:-99px;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}}
+/* يفتح تطبيق أدوات الأعمال فقط — بدون أي متصفح أو كوكل */
+function openBiz(id){const c=S.corders[id];if(!c)return;const u=c.link||'';
+  const nm=(c.acc||c.name||'').trim();
+  if(nm){if(!syncCopy(nm)&&navigator.clipboard)navigator.clipboard.writeText(nm).catch(()=>{})}
+  if(isAndroid){
+    // رابط من أدوات الأعمال نفسها يُفتح كما هو، وأي رابط آخر (صفحة فيسبوك/انستغرام شخصية) يفتح صندوق الرسائل
+    const biz=/^https?:\/\/business\.facebook\.com\//i.test(u)?u:'https://business.facebook.com/latest/inbox/all';
+    location.href='intent://'+biz.replace(/^https?:\/\//i,'')+'#Intent;scheme=https;package=com.facebook.pages.app;end';
+    toast('نُسخ «'+nm+'» — اضغط البحث في الرسائل والصقه');return}
+  toast('افتح الطلب من هاتف أندرويد عليه تطبيق أدوات الأعمال',true)}
+async function pasteAcc(){try{const t=(await navigator.clipboard.readText()||'').trim();if(!t)return toast('لا يوجد شيء منسوخ',true);$('#coAcc').value=t.split('\n')[0].slice(0,80);toast('أُلصق الاسم')}catch(e){toast('اضغط مطولاً على الحقل واختر لصق',true)}}
 async function pasteLink(){try{const t=await navigator.clipboard.readText();const u=urlOf(t);if(!u)return toast('لا يوجد رابط في النسخ',true);$('#coLink').value=u;toast('أُلصق الرابط')}catch(e){toast('اضغط مطولاً على الحقل واختر لصق',true)}}
 const coPk=c=>Object.entries(c.pkgs||{}).filter(([,n])=>+n>0).sort((a,b)=>gIdx(a[0])-gIdx(b[0]));
 const coSg=c=>Object.values(c.singles||{}).filter(x=>+x.qty>0);
 function coLines(c){return [...coPk(c).map(([g0,n])=>`بكج ${g0} × ${fmt(n)}`),...coSg(c).map(x=>`${x.title} (${x.grade}) × ${fmt(x.qty)}`)]}
-function coText(c){return [c.code?`رقم الطلب: ${c.code}`:'',`الاسم: ${c.name}`,`الهاتف: ${c.phone}`,`الطلب: ${coLines(c).join('، ')}`,c.price?`السعر مع التوصيل: ${fmt(c.price)}`:'',c.address?`العنوان: ${c.address}`:'',c.link?`رابط المحادثة: ${c.link}`:'',c.notes?`ملاحظات: ${c.notes}`:''].filter(Boolean).join('\n')}
+function coText(c){return [c.code?`رقم الطلب: ${c.code}`:'',`الاسم: ${c.name}`,`الهاتف: ${c.phone}`,`الطلب: ${coLines(c).join('، ')}`,c.price?`السعر مع التوصيل: ${fmt(c.price)}`:'',c.address?`العنوان: ${c.address}`:'',c.acc?`حساب الرسائل: ${c.acc} (${c.plat==='ig'?'انستغرام':'فيسبوك'})`:'',c.link?`رابط المحادثة: ${c.link}`:'',c.notes?`ملاحظات: ${c.notes}`:''].filter(Boolean).join('\n')}
 function coForm(id){
-  const c=id?S.corders[id]:null;window._cot=c?.type||'pkg';
+  const c=id?S.corders[id]:null;window._cot=c?.type||'pkg';window._plat=c?.plat||'fb';
   const gOpts=sel=>`<option value="">الصف</option>`+GRADES.map(g0=>`<option ${g0===sel?'selected':''}>${g0}</option>`).join('');
   window._gOpts=gOpts;
   sheet(`<h2>${c?'تعديل طلب الزبون':'طلب زبون جديد'}</h2><p class="sub" style="margin-bottom:12px">${c?`أضافه ${esc(c.byName||'')}`:`يظهر فوراً عند موظف الإدخال — التوصيل <b>${delivLbl(curDeliv())}</b>`}</p>
@@ -1574,9 +1606,12 @@ function coForm(id){
   <div class="f" id="coSgW"><label>الكتب المفردة <small class="muted">(الصف، المادة، العدد)</small></label><div id="coSg"></div><button class="btn sm block" onclick="addCoSg()">+ أضف كتاب</button></div>
   <div class="f"><label for="coPrice">السعر مع التوصيل (دينار)</label><input class="in" id="coPrice" inputmode="numeric" value="${c?.price||''}"></div>
   <div class="f"><label for="coAddr">العنوان</label><input class="in" id="coAddr" value="${esc(c?.address||'')}" placeholder="المحافظة — المنطقة — أقرب نقطة دالة"></div>
-  <div class="f"><label for="coLink">رابط محادثة الزبون <small class="muted">(من أدوات الأعمال)</small></label>
-    <div class="addsub"><input class="in" id="coLink" dir="ltr" inputmode="url" placeholder="https://business.facebook.com/latest/inbox/..." value="${esc(c?.link||'')}" onblur="this.value=urlOf(this.value)||this.value.trim()"><button class="btn" onclick="pasteLink()">لصق</button></div>
-    <div class="hint">افتح المحادثة في أدوات الأعمال، انسخ رابطها، والصقه هنا. يفتحها الموظفون في تطبيق أدوات الأعمال</div></div>
+  <div class="f"><label for="coAcc">اسم حساب الزبون في الرسائل <small class="muted">(كما يظهر في أدوات الأعمال)</small></label>
+    <div class="plat">${[['fb','فيسبوك'],['ig','انستغرام']].map(([k,l])=>`<button class="opt ${(c?.plat||'fb')===k?'on':''}" style="--c:${k==='fb'?'#0866FF':'#C13584'}" onclick="window._plat='${k}';this.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',b===this))">${l}</button>`).join('')}</div>
+    <div class="addsub"><input class="in" id="coAcc" value="${esc(c?.acc||'')}" placeholder="مثال: كريم لفته الفتلي"><button class="btn" onclick="pasteAcc()">لصق</button></div>
+    <div class="hint">انسخ اسم الزبون من أعلى المحادثة في أدوات الأعمال كما هو بالضبط. موظف الإدخال يضغط زراً واحداً فيُنسخ الاسم ويفتح أدوات الأعمال، ثم يلصقه في البحث فتظهر المحادثة.</div></div>
+  <details class="f advl"${c?.link?' open':''}><summary>رابط المحادثة (اختياري)</summary>
+    <div class="addsub"><input class="in" id="coLink" dir="ltr" inputmode="url" placeholder="https://business.facebook.com/latest/inbox/..." value="${esc(c?.link||'')}" onblur="this.value=urlOf(this.value)||this.value.trim()"><button class="btn" onclick="pasteLink()">لصق</button></div></details>
   <div class="f"><label for="coNotes">ملاحظات</label><input class="in" id="coNotes" value="${esc(c?.notes||'')}" placeholder="اختياري"></div>
   <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn pri" id="coBtn" onclick="saveCo('${id||''}')">${c?'حفظ التعديل':'إضافة الطلب'}</button></div>`);
   (c?coPk(c):[]).forEach(([g0,n])=>addCoPk(g0,n));(c?coSg(c):[]).forEach(x=>addCoSg(x.grade,x.title,x.qty));
@@ -1589,6 +1624,7 @@ function addCoSg(g0,t,q){const d=document.createElement('div');d.className='cor 
   d.innerHTML=`<select class="in cg" onchange="this.parentNode.querySelector('datalist').innerHTML=subjOf(this.value).map(x=>'<option value=&quot;'+esc(x.n)+'&quot;>').join('')">${window._gOpts(g0)}</select><input class="in ct" list="${lid}" placeholder="المادة" value="${esc(t||'')}"><datalist id="${lid}">${g0?subjOf(g0).map(x=>`<option value="${esc(x.n)}">`).join(''):''}</datalist><input class="in cq" inputmode="numeric" placeholder="العدد" value="${q||''}"><button class="mx-x" onclick="this.parentNode.remove()">×</button>`;$('#coSg').appendChild(d)}
 async function saveCo(id){
   const link=urlOf($('#coLink').value)||null;
+  const acc=($('#coAcc')?.value||'').trim().replace(/\s+/g,' ')||null,plat=window._plat||'fb';
   const t=window._cot,name=$('#coName').value.trim(),phone=enPhone($('#coPhone').value),price=Math.floor(toNum($('#coPrice').value)),address=$('#coAddr').value.trim(),notes=$('#coNotes').value.trim();
   if(!name)return toast('اكتب اسم الزبون',true);
   if(!/^07\d{9}$/.test(phone))return toast('رقم الهاتف يجب أن يكون 11 رقماً ويبدأ بـ 07',true);
@@ -1599,7 +1635,7 @@ async function saveCo(id){
   if(t!=='single'&&!Object.keys(pkgs).length)return toast('أضف صفاً واحداً على الأقل للبكجات',true);
   if(t!=='pkg'&&!Object.keys(singles).length)return toast('أضف كتاباً واحداً على الأقل',true);
   if(!(price>0))return toast('اكتب السعر مع التوصيل',true);if(!address)return toast('اكتب العنوان',true);
-  const adm=S.sess.role==='admin',data={type:t,link,name,phone,pkgs:t==='single'?null:pkgs,singles:t==='pkg'?null:singles,price,address,notes:notes||null};
+  const adm=S.sess.role==='admin',data={type:t,link,acc,plat,name,phone,pkgs:t==='single'?null:pkgs,singles:t==='pkg'?null:singles,price,address,notes:notes||null};
   $('#coBtn').disabled=true;
   try{
     if(id){const old=S.corders[id];if(old?.out){$('#coBtn').disabled=false;return toast('خرج هذا الطلب للتوصيل بعد التصفير، لا يمكن تعديله',true)}
@@ -1663,7 +1699,7 @@ function coCard(c,mode){
     ${c.changed&&!c.out?`<div class="co-chg">عُدّل بعد التسجيل${c.editByName?' بواسطة '+esc(c.editByName):''} — حدّثه في برنامج التوصيل ${isEntry?`<button class="btn sm" onclick="ackChange('${c.id}')">تم تحديثه</button>`:''}</div>`:''}
     <div class="co-dv">🚚 التوصيل: <b>${delivLbl(delivOf(c))}</b></div>
     <div class="co-ph"><span dir="ltr">${esc(c.phone)}</span><button class="btn sm" onclick="copyTxt('${c.phone}','نُسخ الرقم')">نسخ الرقم</button></div>
-    ${c.link?`<div class="co-lk"><button class="btn fbb" onclick="openBiz(S.corders['${c.id}'].link)"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.4 5.4 3.7 7.1V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.5 0 10-4.1 10-9.2S17.5 2 12 2zm1 12.4-2.6-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.4 5.8z"/></svg>فتح المحادثة في أدوات الأعمال</button><button class="btn sm" onclick="copyTxt(S.corders['${c.id}'].link,'نُسخ الرابط')">نسخ الرابط</button></div>`:''}
+    <div class="co-lk"><button class="btn fbb ${c.plat==='ig'?'ig':''}" onclick="openBiz('${c.id}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.4 5.4 3.7 7.1V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.5 0 10-4.1 10-9.2S17.5 2 12 2zm1 12.4-2.6-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.4 5.8z"/></svg><span class="fbt"><b>فتح في أدوات الأعمال</b><small>${c.plat==='ig'?'انستغرام':'فيسبوك'} · يبحث عن: ${esc(c.acc||c.name)}</small></span></button>${c.link?`<button class="btn sm" onclick="copyTxt(S.corders['${c.id}'].link,'نُسخ الرابط')">نسخ الرابط</button>`:''}</div>
     <ul class="co-l">${coPk(c).map(([g0,n])=>`<li><span class="gt pkg">بكج</span> ${esc(g0)} <b>× ${fmt(n)}</b></li>`).join('')}${coSg(c).map(x=>`<li><span class="gt mix">مفرد</span> ${esc(x.title)} <span class="muted">${esc(x.grade)}</span> <b>× ${fmt(x.qty)}</b></li>`).join('')}</ul>
     ${c.address?`<div class="co-a">📍 ${esc(c.address)}</div>`:''}${c.notes?`<div class="co-a">📝 ${esc(c.notes)}</div>`:''}
     ${sh.length&&isEntry?`<div class="co-w">المخزون غير كافٍ: ${esc(sh.join('، '))}</div>`:''}
@@ -1684,6 +1720,8 @@ function stockData(){
   coList().forEach(c=>{const f=c.out?'out':'res';
     coPk(c).forEach(([g0,n])=>{const names=(c.out&&c.snap&&c.snap[gKey(g0)])||subjOf(g0).map(x=>x.n);names.forEach(t=>S0(g0,t)[f]+=+n)});
     coSg(c).forEach(x=>S0(x.grade,x.title)[f]+=+x.qty)});
+  libStockEach((r,f)=>{Object.entries(r.pk||{}).forEach(([g0,n])=>{const names=(r.snap&&r.snap[gKey(g0)])||subjOf(g0).map(x=>x.n);Object.values(names).forEach(t=>S0(g0,t)[f]+=+n)});
+    Object.values(r.sg||{}).forEach(x=>S0(x.grade,x.title)[f]+=+x.qty)});
   Object.values(P).forEach(x=>{x.avail=x.ready-x.out;x.way=x.press+x.glue+x.cut+x.spiral});
   return P;
 }
@@ -1692,13 +1730,15 @@ function coShortage(c){const P=stockData(),out=[];
   coPk(c).forEach(([g0,n])=>{const subs=subjOf(g0);if(!subs.length||subs.some(x=>((P[gKey(g0)+'__'+prKey(x.n)]||{}).avail||0)<n))out.push('بكج '+g0)});
   coSg(c).forEach(x=>{if(((P[gKey(x.grade)+'__'+prKey(x.title)]||{}).avail||0)<x.qty)out.push(x.title+' '+x.grade)});return out}
 /* ── مخزون الدفاتر المدرسية: حسب عدد الصفحات ثم اسم الدفتر ── */
-function nbStock(){const P={};Object.values(S.orders).forEach(o=>{if(o.src!=='notebook')return;const pg=o.pages||parseInt(o.grade)||0,k=pg+'__'+prKey(o.title);
-  const x=P[k]=P[k]||{pages:pg,title:o.title,ready:0,way:0,run:0,wait:0};x.ready+=finished(o);x.way+=Math.max(0,g(o,'print')-finished(o));x.run+=jobsQty(o);x.wait+=unstarted(o)});return Object.values(P)}
+function nbStock(raw){const P={};Object.values(S.orders).forEach(o=>{if(o.src!=='notebook')return;const pg=o.pages||parseInt(o.grade)||0,k=pg+'__'+prKey(o.title);
+  const x=P[k]=P[k]||{pages:pg,title:o.title,ready:0,made:0,out:0,res:0,way:0,run:0,wait:0};x.made+=finished(o);x.way+=Math.max(0,g(o,'print')-finished(o));x.run+=jobsQty(o);x.wait+=unstarted(o)});
+  if(!raw)libStockEach((r,f)=>Object.entries(r.nb||{}).forEach(([k,v])=>{if(P[k])P[k][f]+=+v.qty}));
+  Object.values(P).forEach(x=>x.ready=x.made-x.out);return Object.values(P)}
 /* ── تنبيه نقص المخزون: أي مادة أو دفتر جاهزه 10 أو أقل (بعد أن طُبع منه شيء) ── */
 const LOW=10;
 function lowStock(){const out=[];const P=stockData();
   Object.values(P).forEach(x=>{if((x.ready>0||x.out>0)&&x.avail<=LOW)out.push({k:'b|'+gKey(x.grade)+'|'+prKey(x.title),kind:'book',grade:x.grade,title:x.title,n:Math.max(0,x.avail),inc:x.way+x.run})});
-  nbStock().forEach(x=>{if(x.ready>0&&x.ready<=LOW)out.push({k:'n|'+x.pages+'|'+prKey(x.title),kind:'nb',grade:x.pages+' صفحة',title:x.title,n:x.ready,inc:x.way+x.run})});
+  nbStock().forEach(x=>{if(x.made>0&&x.ready<=LOW)out.push({k:'n|'+x.pages+'|'+prKey(x.title),kind:'nb',grade:x.pages+' صفحة',title:x.title,n:Math.max(0,x.ready),inc:x.way+x.run})});
   return out.sort((a,b)=>a.n-b.n)}
 function lowBanner(){const l=lowStock();if(!l.length)return '';notifyLow(l);
   const perm=typeof Notification!=='undefined'?Notification.permission:'denied';
@@ -1716,7 +1756,7 @@ function openStock(){UI.stv=null;UI.stk=null;UI.stkG=null;
 function vStock(){
   const P=stockData(),rows=Object.values(P),nb=nbStock(),bk=t=>`<button class="btn sm" style="margin-bottom:12px" onclick="${t}">${I('back')} رجوع</button>`;
   const v=UI.stv;
-  if(!v){const pkT=GRADES.reduce((s,g0)=>s+(rows.some(x=>x.grade===g0)?gradeStock(P,g0):0),0),bkT=rows.reduce((s,x)=>s+Math.max(0,x.avail),0),nbT=nb.reduce((s,x)=>s+x.ready,0),low=lowStock();
+  if(!v){const pkT=GRADES.reduce((s,g0)=>s+(rows.some(x=>x.grade===g0)?gradeStock(P,g0):0),0),bkT=rows.reduce((s,x)=>s+Math.max(0,x.avail),0),nbT=nb.reduce((s,x)=>s+Math.max(0,x.ready),0),low=lowStock();
     return `<div class="stkcards">
       <button class="stkcard big" style="border-inline-start-color:var(--c-glue)" onclick="UI.stv='books';render()"><b class="stkcard-t">الكتب</b><span class="stkcard-n">${fmt(pkT)}</span><small>بكج كامل جاهز</small>
         <div class="stkcard-f"><span>كتب مفردة جاهزة <b>${fmt(bkT)}</b></span>${low.filter(x=>x.kind==='book').length?`<span class="neg">نقص <b>${low.filter(x=>x.kind==='book').length}</b></span>`:''}</div></button>
@@ -1740,9 +1780,9 @@ function vStock(){
       return `<button class="row" onclick="UI.stkG='${esc(g0)}';window.scrollTo(0,0);render()"><div class="row-top"><div class="row-main"><div class="row-t">${esc(g0)}</div><div class="row-s"><span>${its.length} مادة</span>${lo?`<span class="neg">${lo} نقص</span>`:''}</div></div><div class="row-end"><b class="okc">${fmt(n)}</b><small>كتاب جاهز</small></div></div></button>`}).join(''):'<div class="empty">لا توجد كتب في المخزون</div>'}</div>`}
   if(v==='nb'){const pages=[...new Set(nb.map(x=>x.pages))].sort((a,b)=>a-b);
     return `${bk("UI.stv=null;render()")}<div class="hd"><h2>الدفاتر المدرسية</h2><span class="sub">حسب عدد الصفحات</span></div>${pages.length?pages.map(pg=>{const its=nb.filter(x=>x.pages===pg).sort((a,b)=>a.title.localeCompare(b.title,'ar'));
-      return `<div class="gblock stk"><div class="ghd"><b>دفاتر ${fmt(pg)} صفحة</b><span class="stk-pk"><b>${fmt(its.reduce((s,x)=>s+x.ready,0))}</b> دفتر جاهز</span></div>${its.map(x=>{const lo=x.ready>0&&x.ready<=LOW;
-        return `<div class="stk-r ${lo?'low':''}"><div class="stk-t"><b>${esc(x.title)}</b><span class="stk-big ${x.ready>0?'':'neg'}">${fmt(x.ready)}<small> جاهز</small></span></div>
-        <div class="stk-p">${lo?'<span class="sp wait">⚠ مخزون منخفض</span>':''}${[['قيد الإنتاج',x.way],['قيد الطباعة',x.run,'run'],['لم يُطبع',x.wait,'wait']].filter(z=>z[1]>0).map(([l,n,c])=>`<span class="sp ${c||''}">${l} <b>${fmt(n)}</b></span>`).join('')}</div></div>`}).join('')}</div>`}).join(''):'<div class="panel"><div class="empty">لا توجد دفاتر بعد</div></div>'}`}
+      return `<div class="gblock stk"><div class="ghd"><b>دفاتر ${fmt(pg)} صفحة</b><span class="stk-pk"><b>${fmt(its.reduce((s,x)=>s+Math.max(0,x.ready),0))}</b> دفتر جاهز</span></div>${its.map(x=>{const lo=x.made>0&&x.ready<=LOW;
+        return `<div class="stk-r ${lo?'low':''}"><div class="stk-t"><b>${esc(x.title)}</b><span class="stk-big ${x.ready>0?'':'neg'}">${fmt(Math.max(0,x.ready))}<small> جاهز</small></span></div>
+        <div class="stk-p">${lo?'<span class="sp wait">⚠ مخزون منخفض</span>':''}${x.out?`<span class="sp">خرج للزبائن <b>${fmt(x.out)}</b></span>`:''}${x.res?`<span class="sp wait">مطلوب <b>${fmt(x.res)}</b></span>`:''}${[['قيد الإنتاج',x.way],['قيد الطباعة',x.run,'run'],['لم يُطبع',x.wait,'wait']].filter(z=>z[1]>0).map(([l,n,c])=>`<span class="sp ${c||''}">${l} <b>${fmt(n)}</b></span>`).join('')}</div></div>`}).join('')}</div>`}).join(''):'<div class="panel"><div class="empty">لا توجد دفاتر بعد</div></div>'}`}
   UI.stv=null;return vStock();
 }
 function vStockOld(){
@@ -1793,7 +1833,7 @@ function findCo(q){const d=digits(q).replace(/\D/g,''),t=arN(q);if(!t)return [];
   const numQ=/^[\d\s#]+$/.test(digits(q).trim());
   if(numQ&&d.length<=5){const ex=coList().filter(c=>c.code&&+c.code===+d);const ph=d.length>=3?coList().filter(c=>!ex.includes(c)&&String(c.phone||'').includes(d)):[];if(ex.length||d.length<3)return [...ex,...ph.sort((a,b)=>b.ts-a.ts)]}
   return coList().filter(c=>{if(d.length>=3&&/^[\d\s+\-]+$/.test(digits(q).trim())){const ph=String(c.phone||'');return ph.includes(d)||ph.includes(d.replace(/^964/,'0'))||('0'+ph.slice(1)).includes(d)}
-    return arN(c.name).includes(t)||arN(c.address).includes(t)||arN(c.notes).includes(t)||arN(c.byName).includes(t)}).sort((a,b)=>b.ts-a.ts)}
+    return arN(c.name).includes(t)||arN(c.acc).includes(t)||arN(c.address).includes(t)||arN(c.notes).includes(t)||arN(c.byName).includes(t)}).sort((a,b)=>b.ts-a.ts)}
 function coSearchBox(mode){return `<div class="cosrch"><input class="in" type="search" id="coQ" placeholder="ابحث برقم الطلب، أو الهاتف، أو الاسم، أو العنوان" inputmode="search" value="${esc(UI.coQ||'')}" oninput="UI.coQ=this.value;coSearchRun('${mode}')" autocomplete="off"></div><div id="coRes">${UI.coQ?coSearchHtml(UI.coQ,mode):''}</div>`}
 function coSearchHtml(q,mode){const r=findCo(q);if(!arN(q))return '';
   return `<div class="cores-h"><b>${r.length?`${r.length} نتيجة`:'لا توجد نتيجة'}</b>${r.length?'<span>في كل الدفعات</span>':''}<button class="link" onclick="UI.coQ='';document.getElementById('coQ').value='';coSearchRun('${mode}')">إغلاق البحث</button></div>${r.slice(0,30).map(c=>coCard(c,mode)).join('')}${r.length?'<div class="cores-end"></div>':''}`}
@@ -1811,15 +1851,119 @@ function myReqs(me){const bs=Object.values(S.bundles||{}).filter(b=>b.by===me.id
     return `<div class="row"><div class="row-top"><div class="row-main"><div class="row-t">${b.short?'نقص المخزون':'طباعة للمخزون'} <span class="sub">${dm(b.created)} ${hm(b.created)}</span></div>
     <div class="row-s">${its.map(e=>`<span>${esc(e.g)}: ${e.type==='pkg'?fmt(e.n)+' بكج':e.items.filter(x=>x.qty>0).map(x=>esc(x.n)+' '+fmt(x.qty)).join('، ')}</span>`).join('')}</div></div>
     <div class="row-end"><b>${p.subs?Math.round(p.done/p.subs*100):0}%</b><small>بدأت طباعته</small></div></div></div>`}).join('')}</div></div>`}
+/* ═════════ طلبات المكتبة (منصة الكوثر — Firestore) ═════════
+   تظهر الطلبات الجديدة عند موظف الإدخال، وزر "تم التسجيل" يحوّلها إلى "قيد التنفيذ" في برنامج إدارة المكتبة */
+const LIB_CFG={apiKey:"AIzaSyBJ-YT2-WmgvHm8MQ-tUgFoUFkhTyY9Ur8",authDomain:"mnsat-alkwther.firebaseapp.com",projectId:"mnsat-alkwther",storageBucket:"mnsat-alkwther.firebasestorage.app",messagingSenderId:"276288995799",appId:"1:276288995799:web:262f8a466f6c6409814b92"};
+const LIB={app:null,auth:null,fs:null,user:null,ready:false,orders:{},unsub:null,sched:null,err:'',reg:{},busy:{}};
+const LIB_SCHED_DEF={cutoffHour:18,cutoffMinute:0,daysBefore:1,daysAfter:2};
+function libOk(){const s=S.sess;return !!s&&(s.role==='admin'||(S.me&&(S.me.stages||[]).includes('entry')))}
+function libInit(){if(LIB.app||!libOk())return;
+  if(!window.firebase||!firebase.firestore||!firebase.auth){LIB.err='تعذر تحميل اتصال المكتبة — تأكد من الإنترنت';LIB.ready=true;return}
+  try{LIB.app=firebase.initializeApp(LIB_CFG,'KawtharLib');LIB.auth=LIB.app.auth();LIB.fs=LIB.app.firestore();
+    try{LIB.fs.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
+    LIB.auth.onAuthStateChanged(u=>{LIB.user=u&&!u.isAnonymous&&u.email?u:null;LIB.ready=true;if(LIB.user)libListen();else libStop();render()})
+  }catch(e){LIB.err=e.message;LIB.ready=true}}
+function libStop(){if(LIB.unsub){try{LIB.unsub()}catch(e){}LIB.unsub=null}LIB.orders={}}
+function libListen(){libStop();LIB.err='';
+  LIB.fs.collection('settings').doc('deliverySchedule').get().then(d=>{if(d.exists)LIB.sched=d.data()}).catch(()=>{});
+  LIB.unsub=LIB.fs.collection('orders').where('status','==','pending').onSnapshot(snap=>{const o={};
+    snap.docs.forEach(d=>{const x=d.data();if(x.processingAt||x.fulfillment==='teacher'||x.hasProblem)return;o[d.id]={id:d.id,...x}});
+    LIB.orders=o;LIB.err='';render()},e=>{LIB.err=e.code==='permission-denied'?'هذا الحساب ليس له صلاحية طلبات المكتبة':'تعذر جلب طلبات المكتبة: '+(e.message||'');render()})}
+function libThreshold(createdAt){const sc=LIB.sched||LIB_SCHED_DEF,int=(x,d)=>Number.isFinite(+x)?+x:d;
+  const ch=int(sc.cutoffHour,18),cm=int(sc.cutoffMinute,0),db0=int(sc.daysBefore,1),da=int(sc.daysAfter,2);
+  const od=new Date(createdAt||Date.now()),ds=new Date(od.getFullYear(),od.getMonth(),od.getDate());
+  const days=(od.getHours()*60+od.getMinutes())<(ch*60+cm)?db0:da;
+  if(days<=0)return Math.max(od.getTime(),new Date(ds).setHours(8,0,0,0));
+  const t=new Date(ds);t.setDate(t.getDate()+days);t.setHours(8,0,0,0);return t.getTime()}
+const libList=()=>Object.values(LIB.orders).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+const libNew=()=>LIB.user?libList().length:0;
+const libKind=it=>{const b=it.bookId||'';return b.startsWith('pkg_')?['pkg','بكج','📦']:b.startsWith('subj_')?['subj','كتاب','📗']:b.startsWith('nb_')?['nb','دفتر','📓']:['mlz','ملزمة','📕']};
+/* مطابقة مواد طلب المكتبة مع مخزون المطبعة (الصف والمادة واسم الدفتر) */
+const arNorm=x=>String(x||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0600-\u06FFA-Za-z0-9]+/g,' ').trim();
+const gNorm=x=>arNorm(x).split(' ').map(w=>w.replace(/^ال(?=..)/,'')).join('');
+const libGrade=t=>{const n=gNorm(t);return n?GRADES.find(g0=>gNorm(g0)===n)||null:null};
+const libSubj=(g0,t)=>{const n=gNorm(t),x=subjOf(g0).find(z=>gNorm(z.n)===n);return x?x.n:null};
+function libNb(t){const n=gNorm(t);if(!n)return null;const all=nbStock(true);return all.find(x=>gNorm(x.title)===n)||all.find(x=>{const m=gNorm(x.title);return m&&(n.includes(m)||m.includes(n))})||null}
+function libParse(o){const pk={},sg={},nb={},un=[];
+  (o.items||[]).forEach(it=>{const q=+it.qty||0;if(!(q>0))return;const k=libKind(it)[0];if(k==='mlz')return;
+    const raw=String(it.title||'').replace(/^[^\u0600-\u06FFA-Za-z0-9]+/,'').trim(),pr=raw.split(/\s+[—–-]\s+/);
+    if(k==='pkg'){const g0=libGrade(pr[pr.length-1]);if(g0)pk[g0]=(pk[g0]||0)+q;else un.push(raw)}
+    else if(k==='subj'){const g0=pr.length>1?libGrade(pr[pr.length-1]):null,t=g0&&libSubj(g0,pr.slice(0,-1).join(' '));if(t){const kk=gKey(g0)+'__'+prKey(t);sg[kk]={grade:g0,title:t,qty:((sg[kk]||{}).qty||0)+q}}else un.push(raw)}
+    else{const m=libNb(raw);if(m){const kk=m.pages+'__'+prKey(m.title);nb[kk]={pages:m.pages,title:m.title,qty:((nb[kk]||{}).qty||0)+q}}else un.push(raw)}});
+  const snap={};Object.keys(pk).forEach(g0=>snap[gKey(g0)]=subjOf(g0).map(x=>x.n));
+  return {pk,sg,nb,un,snap}}
+/* طلبات المكتبة: المسجلة تُخصم من المخزون، والجديدة تُعرض كمطلوبة */
+function libStockEach(fn){Object.values(LIB.reg||{}).forEach(r=>{if(r.pk||r.sg||r.nb)fn(r,'out')});
+  if(LIB.user)libList().forEach(o=>{if(!LIB.reg[o.id])fn(libParse(o),'res')})}
+function libText(o){const its=o.items||[],L=['📚 مكتبة الكوثر','————————————————',`👤 ${o.studentName||''}`,''];
+  ['pkg','subj','mlz','nb'].forEach(k=>{const g=its.filter(it=>libKind(it)[0]===k);if(g.length){g.forEach(it=>L.push(`${libKind(it)[2]} ${it.qty} × ${it.title} — ${((+it.price||0)*(+it.qty||0)).toLocaleString()} د.ع`));L.push('')}});
+  L.push(`🚚 التوصيل: ${o.deliveryFee?(+o.deliveryFee).toLocaleString()+' د.ع':'مجاني'}`);L.push(`💰 المبلغ الكلي: ${(+o.totalPrice||0).toLocaleString()} د.ع`);L.push('————————————————');
+  L.push(`📍 العنوان: ${o.province||''} - ${o.district||''}`);if(o.landmark)L.push(`📌 أقرب نقطة دالّة: ${o.landmark}`);
+  L.push(`📞 رقم الهاتف: ${o.phone||o.studentPhone||''}`);if(o.altPhone)L.push(`📞 رقم هاتف آخر: ${o.altPhone}`);
+  L.push('————————————————');L.push(`🕒 ${new Date(o.createdAt||Date.now()).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}`);return L.join('\n')}
+function libCopy(id){const o=LIB.orders[id];if(o)copyTxt(libText(o),'نُسخ الطلب — لا يتغير شيء حتى تضغط "تم التسجيل"')}
+function libCard(o){const its=o.items||[],ph=o.phone||o.studentPhone||'',th=o.deliveringThresholdAt||libThreshold(o.createdAt),b=LIB.busy[o.id];
+  const when=o.createdAt?(dk(o.createdAt)===dk(Date.now())?'اليوم':DAY_AR[new Date(o.createdAt).getDay()]+' '+dm(o.createdAt))+' '+hm(o.createdAt):'';
+  return `<div class="co unreg lco"><div class="co-h"><div><b class="co-n">${esc(o.studentName||'—')}</b> <span class="cot lib">مكتبة${o.externalPlatform?' · '+esc(o.externalPlatform):''}</span></div><div class="co-p">${money(+o.totalPrice||0)}</div></div>
+    <div class="co-by"><span>حُجز ${when}</span><span class="cst no">جديد — لم يُسجل</span></div>
+    <div class="co-dv">🚚 التوصيل المتوقع: <b>${DAY_AR[new Date(th).getDay()]} ${dm(th)}</b>${o.deliveryFee?` · أجرة ${fmt(o.deliveryFee)}`:' · مجاني'}</div>
+    <div class="co-ph"><span dir="ltr">${esc(ph)}</span><button class="btn sm" onclick="copyTxt('${esc(ph)}','نُسخ الرقم')">نسخ الرقم</button></div>
+    ${o.altPhone?`<div class="co-ph"><span dir="ltr">${esc(o.altPhone)}</span><small class="muted">رقم آخر</small></div>`:''}
+    <ul class="co-l">${its.map(it=>{const k=libKind(it);return `<li><span class="gt ${k[0]==='pkg'?'pkg':'mix'}">${k[1]}</span> ${esc(it.title||'')} <b>× ${fmt(+it.qty||0)}</b></li>`}).join('')}</ul>
+    <div class="co-a">📍 ${esc([o.province,o.district].filter(Boolean).join(' - '))}${o.landmark?' — '+esc(o.landmark):''}</div>
+    ${(()=>{const u=libParse(o).un;return u.length?`<div class="co-w">لن يُخصم من المخزون (غير موجود في مخزون المطبعة): ${esc(u.join('، '))}</div>`:''})()}
+    <div class="co-act"><button class="btn sm" onclick="libCopy('${o.id}')">نسخ الطلب</button><button class="btn regb" ${b?'disabled':''} onclick="libReg('${o.id}')">${b?'جارٍ الحفظ…':'تم التسجيل'}</button></div></div>`}
+function libRegCard(x){const mine=S.sess.role==='admin'||x.by===S.me?.id;
+  return `<div class="co reg lco"><div class="co-h"><div><b class="co-n">${esc(x.name||'—')}</b> <span class="cot lib">مكتبة</span></div><div class="co-p">${money(+x.total||0)}</div></div>
+    <div class="co-by"><span class="cst ok">✓ تم التسجيل — ${esc(x.byName||'')} ${hm(x.ts)} · صار "قيد التنفيذ" في المكتبة</span></div>
+    ${mine?`<div class="co-act"><button class="btn sm" onclick="libUnreg('${x.id}')">تراجع</button></div>`:''}</div>`}
+async function libReg(id){const o=LIB.orders[id];if(!o||LIB.busy[id])return;LIB.busy[id]=1;render();
+  const adm=S.sess.role==='admin',me=S.me,now=Date.now(),ref=LIB.fs.collection('orders').doc(id);let thr=false;
+  try{await LIB.fs.runTransaction(async tx=>{const d=await tx.get(ref);if(!d.exists)throw new Error('الطلب غير موجود — ربما مُسح');const x=d.data();
+      if(x.processingAt)throw new Error('سُجل هذا الطلب مسبقاً (نُسخ من برنامج المكتبة)');if(x.status==='cancelled')throw new Error('هذا الطلب ملغى');
+      const up={status:'processing',processingAt:now,seenByStaff:true};if(x.fulfillment!=='teacher'&&!x.deliveringThresholdAt){up.deliveringThresholdAt=libThreshold(x.createdAt);thr=true}tx.update(ref,up)});
+  }catch(e){delete LIB.busy[id];render();return toast(e.code==='permission-denied'?'لا توجد صلاحية لتعديل طلبات المكتبة':(e.message||'تعذر الحفظ'),true)}
+  const ps=libParse(o),rec={id,by:adm?'admin':me.id,byName:adm?'المدير':me.name,ts:now,name:o.studentName||'',total:+o.totalPrice||0,thr,pk:ps.pk,sg:ps.sg,nb:ps.nb,snap:ps.snap,un:ps.un.length?ps.un:null};
+  const up={};if(!adm&&(me.stages||[]).includes('entry')){const rate=rateFor(me,'entry'),lk=R.child('logs').push().key;rec.logId=lk;
+    up['logs/'+lk]={id:lk,stage:'entry',libOrderId:id,title:o.studentName||'',grade:'طلب المكتبة',workerId:me.id,workerName:me.name,qty:1,rate,amount:rate,ts:now,day:dk(now)}}
+  up['libreg/'+id]=rec;try{await R.update(up)}catch(e){}
+  delete LIB.busy[id];toast('✓ سُجل — صار "قيد التنفيذ" في برنامج المكتبة');render()}
+function libUnreg(id){const x=LIB.reg[id];if(!x)return;
+  ask('تراجع عن التسجيل',`يرجع طلب <b>${esc(x.name)}</b> إلى "جديد" في برنامج المكتبة${x.logId?' وينقص أجره':''}. هل أنت متأكد؟`,'نعم، أرجعه',async()=>{
+    const l=x.logId&&S.logs[x.logId];if(l&&l.sid)return toast('تم التحاسب على هذا الطلب، راجع المدير',true);
+    const ref=LIB.fs.collection('orders').doc(id),Del=firebase.firestore.FieldValue.delete();
+    try{await LIB.fs.runTransaction(async tx=>{const d=await tx.get(ref);if(!d.exists)return;const o=d.data();
+        if(o.status!=='processing')throw new Error('لا يمكن — حالة الطلب في المكتبة الآن: '+(o.status==='delivering'?'قيد التوصيل':o.status==='completed'?'تم التسليم':o.status==='cancelled'?'ملغى':o.status));
+        const up={status:'pending',processingAt:Del};if(x.thr)up.deliveringThresholdAt=Del;tx.update(ref,up)});
+      const up={['libreg/'+id]:null};if(x.logId)up['logs/'+x.logId]=null;await R.update(up);toast('رجع إلى "جديد"')}catch(e){toast(e.message||'تعذر التراجع',true)}},true,'لا')}
+async function libLogin(){const u=($('#libU').value||'').trim(),p=$('#libP').value||'';if(!p)return toast('اكتب كلمة السر',true);
+  const b=$('#libB');b.disabled=true;b.textContent='جارٍ الربط…';
+  try{if(LIB.auth.currentUser&&LIB.auth.currentUser.isAnonymous)await LIB.auth.signOut();
+    await LIB.auth.signInWithEmailAndPassword(u?u+'@kawthar-staff.app':'owner@kawthar-admin.app',p);toast('تم ربط حساب المكتبة')}
+  catch(e){b.disabled=false;b.textContent='ربط';const c=e.code||'';toast(c.includes('user-not-found')||c.includes('invalid-email')?'اسم المستخدم غير موجود في برنامج المكتبة':c.includes('wrong-password')||c.includes('invalid-login')||c.includes('invalid-credential')?'كلمة السر غير صحيحة':'تعذر الاتصال: '+(e.message||''),true)}}
+function libLogout(){ask('فصل حساب المكتبة','لن تظهر طلبات المكتبة على هذا الهاتف حتى تربطه مرة أخرى.','فصل',()=>LIB.auth.signOut(),true)}
+function vLib(){libInit();
+  if(!LIB.ready)return `<div class="panel"><div class="empty">جارٍ الاتصال ببرنامج المكتبة…</div></div>`;
+  if(!LIB.user)return `<div class="panel libcon"><h3>ربط طلبات المكتبة</h3><p class="sub">ادخل بحساب موظف من <b>برنامج إدارة المكتبة</b> (عنده صلاحية طلبات المكتبة). يُربط مرة واحدة على هذا الهاتف.</p>
+    ${LIB.err?`<div class="co-w">${esc(LIB.err)}</div>`:''}
+    <div class="f"><label for="libU">اسم المستخدم في برنامج المكتبة</label><input class="in" id="libU" autocomplete="off" dir="auto" placeholder="اتركه فارغاً لحساب المشرف"></div>
+    <div class="f"><label for="libP">كلمة السر</label><input class="in" id="libP" type="password" autocomplete="off"></div>
+    <button class="btn pri block" id="libB" onclick="libLogin()">ربط</button></div>`;
+  const list=libList(),t0=new Date().setHours(0,0,0,0),done=Object.values(LIB.reg).filter(x=>x.ts>=t0).sort((a,b)=>b.ts-a.ts);
+  return `<div class="dvbar libbar"><span>📚 جديدة <b>${fmt(list.length)}</b> &nbsp;·&nbsp; سُجلت اليوم <b style="color:var(--ok)">${fmt(done.length)}</b></span><button class="link" onclick="libLogout()">الحساب: ${esc((LIB.user.email||'').split('@')[0].replace(/^owner$/,'المشرف'))} — فصل</button></div>
+    ${LIB.err?`<div class="co-w">${esc(LIB.err)}</div>`:''}
+    <div class="hint" style="margin:6px 2px 10px">انسخ الطلب، أدخله في برنامج التوصيل، ثم اضغط <b>"تم التسجيل"</b> فيتحول إلى <b>"قيد التنفيذ"</b> في برنامج المكتبة. الأقدم أولاً.</div>
+    ${list.length?list.map(libCard).join(''):'<div class="panel"><div class="empty"><b>لا توجد طلبات مكتبة جديدة</b>أي حجز جديد من موقع المكتبة يظهر هنا فوراً</div></div>'}
+    ${done.length?`<div class="sec"><div class="hd"><h3>سُجلت اليوم (${done.length})</h3></div>${done.map(libRegCard).join('')}</div>`:''}`}
 function vEntry(me){
   const r=range('day',new Date()),st=coStats(r),tl=logsOf(me.id).filter(l=>l.stage==='entry'&&inR(l,r)),earn=tl.reduce((s,l)=>s+l.amount,0);
-  const t=['cur','hist','stock','mat'].includes(UI.eTab)?UI.eTab:'cur',cur=curBatch();
+  const t=['cur','lib','hist','stock','mat'].includes(UI.eTab)?UI.eTab:'cur',cur=curBatch();libInit();const ln=libNew();
   return `<div class="hd"><div><h1>إدخال الطلبات</h1><div class="sub">اضغط "تم التسجيل" بعد إدخال الطلب في برنامج التوصيل</div></div>
     <div class="row-end"><b style="color:var(--c-entry)">${fmt(rateFor(me,'entry'))}</b><small>د.ع للطلب</small></div></div>
   <div class="tiles"><div class="tile"><span>الدفعة الحالية</span><b>${fmt(st.cur)}</b><small>${money(st.curAmt)}</small></div><div class="tile"><span>تم التسجيل</span><b style="color:var(--ok)">${fmt(st.reg)}</b><small>أجري اليوم ${money(earn)}</small></div><div class="tile"><span>لم يُسجل</span><b style="color:${st.unreg+oldUnreg().length?'var(--danger)':'inherit'}">${fmt(st.unreg+oldUnreg().length)}</b><small>طلب</small></div></div>
   ${lowBanner()}<div style="margin-top:12px">${coSearchBox('entry')}</div><div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
-  <div class="seg-ctl" style="grid-template-columns:repeat(4,1fr);margin:12px 0">${[['cur',`الحالية (${cur.length})`],['hist','الدفعات'],['stock','المخزون'],['mat','مواد البكجات']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="UI.eTab='${k}';${"UI.stv=null;UI.stk=null;UI.stkG=null;"}render()">${l}</button>`).join('')}</div>
-  ${t==='mat'?subjectsBody():t==='stock'?stockHead()+myReqs(me)+vStock():t==='hist'?coBatches('entry')
+  <div class="seg-ctl seg5" style="grid-template-columns:repeat(5,1fr);margin:12px 0">${[['cur',`الحالية (${cur.length})`],['lib',`المكتبة${ln?` <i class="nbdg">${ln}</i>`:''}`],['hist','الدفعات'],['stock','المخزون'],['mat','مواد البكجات']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="UI.eTab='${k}';${"UI.stv=null;UI.stk=null;UI.stkG=null;"}render()">${l}</button>`).join('')}</div>
+  ${t==='lib'?vLib():t==='mat'?subjectsBody():t==='stock'?stockHead()+myReqs(me)+vStock():t==='hist'?coBatches('entry')
    :(oldUnreg().length?`<div class="oldun"><div class="oldun-h">⚠ من دفعات مُصفّرة — لم تُسجل بعد (${oldUnreg().length})</div>${oldUnreg().sort((a,b)=>a.ts-b.ts).map(c=>coCard(c,'entry')).join('')}</div>`:'')
    +`<div class="dvbar rst"><span>الدفعة الحالية — التوصيل <b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</span><button class="btn danger resetb sm2" onclick="resetBatch()">تصفير</button></div>`
    +(cur.length?coGrouped(cur.sort((a,b)=>b.ts-a.ts),'entry')+`<button class="btn danger block resetb" onclick="resetBatch()">تصفير (${cur.length} طلب)</button>`:'<div class="panel"><div class="empty"><b>لا توجد طلبات في الدفعة الحالية</b>الطلبات التي يضيفها موظفو التواصل الاجتماعي تظهر هنا فوراً</div></div>')}</div>`;
