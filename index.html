@@ -319,6 +319,37 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .xdel{flex:none;width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-size:18px;line-height:1;color:var(--danger);background:var(--danger-soft);cursor:pointer;font-weight:700}
 .grp-e{display:flex;align-items:center;gap:8px}.grp .xdel{width:26px;height:26px}
 .undo-btn{margin-top:10px;min-height:40px;font-size:14px;color:var(--c-glue);border-color:var(--line)}
+/* customer orders & stock */
+.opts.three3{grid-template-columns:repeat(3,1fr)}
+.cor{display:grid;grid-template-columns:1fr 90px 36px;gap:6px;margin-bottom:6px}.cor.cor3{grid-template-columns:1fr 1.3fr 70px 36px}.cor .in{min-height:42px;padding:0 8px}.cor .cq,.cor .fq{text-align:center}
+.co{background:var(--surface);border:1px solid var(--line);border-inline-start:5px solid var(--c-entry);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.co.out{border-inline-start-color:var(--ok);background:color-mix(in srgb,var(--ok) 5%,var(--surface))}
+.co-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.co-n{font-size:17px}.co-p{font-weight:700;font-size:16px;color:var(--gold);white-space:nowrap}
+.cot{font-size:11.5px;font-weight:700;color:var(--c-entry);background:color-mix(in srgb,var(--c-entry) 12%,transparent);border-radius:6px;padding:1px 7px;vertical-align:2px}
+.co-ph{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface2);border-radius:10px;padding:6px 6px 6px 10px;margin:8px 0}
+.co-ph span{font-size:19px;font-weight:700;letter-spacing:.5px;font-family:ui-monospace,Menlo,monospace}
+.co-l{list-style:none;display:grid;gap:4px;font-size:14px}.co-a{font-size:13px;color:var(--muted);margin-top:4px}
+.co-w{margin-top:6px;font-size:12.5px;color:var(--danger);font-weight:700;background:var(--danger-soft);border-radius:8px;padding:4px 8px}
+.co-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.co-act .ship{flex:1;min-height:44px;background:var(--ok);color:#fff;border-color:transparent;font-size:15px}
+.cobar{width:100%;display:flex;justify-content:space-between;gap:8px;background:var(--surface);border:1px solid var(--c-entry);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:13px}.cobar b{font-size:17px}
+.stk .ghd{flex-wrap:wrap;gap:4px}.stk-pk b{font-size:20px;color:var(--ok)}.neg{color:var(--danger)!important}
+.stk-r{padding:9px 12px;border-bottom:1px solid var(--line2)}.stk-r:last-child{border-bottom:0}
+.stk-t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.stk-t b{font-size:14.5px}.stk-t small{font-size:12px;font-weight:700}
+.stk-p{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.sp{font-size:11.5px;border-radius:7px;padding:2px 7px;background:var(--surface2);color:var(--muted)}.sp b{color:var(--text)}
+.sp.ok{background:var(--ok-soft);color:var(--ok)}.sp.ok b{color:var(--ok);font-size:13px}.sp.ok.zero{background:var(--danger-soft);color:var(--danger)}.sp.ok.zero b{color:var(--danger)}
+.sp.run{color:var(--c-print)}.sp.wait{color:var(--danger)}
+.stk-act{display:flex;gap:8px;margin-bottom:12px}.stk-act .btn{flex:1;font-size:13.5px;padding:0 8px}
+.reqlist{background:var(--surface2);border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.9;color:var(--text)}
+.byx{color:var(--c-entry);font-weight:600}
+.stkcards{display:grid;gap:10px}
+.stkcard{background:var(--surface);border:1px solid var(--line);border-inline-start:5px solid var(--c-glue);border-radius:18px;padding:14px 16px;text-align:right;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px}
+.stkcard-t{font-size:18px}.stkcard-n{grid-row:span 2;font-size:34px;font-weight:700;color:var(--ok)}.stkcard small{font-size:12.5px;color:var(--muted)}
+.stkcard-f{grid-column:1/-1;display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-top:6px}.stkcard-f b{color:var(--text)}
+.stkhero{background:var(--bar);color:#fff;border-radius:20px;padding:14px 16px;margin-bottom:12px}.stkhero>span{font-size:20px;font-weight:700}
+.stkhero-n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stkhero-n div{background:rgba(255,255,255,.07);border-radius:12px;padding:8px}
+.stkhero-n b{display:block;font-size:24px;line-height:1.2}.stkhero-n small{font-size:11.5px;color:#AEB9CC}.stkhero .neg{color:#F2766B!important}
+.stk-big{font-size:20px;font-weight:700;color:var(--ok)}.stk-big small{font-size:11.5px;color:var(--muted);font-weight:400}.okc{color:var(--ok)}
 /* zero (لا تُطبع) */
 .task.zero{background:var(--danger-soft)}.task.zero s,.task.zero .row-end b{color:var(--danger)}.zero-l{color:var(--danger);font-weight:700}
 .pks{display:grid;grid-template-columns:1fr 90px;align-items:center;gap:8px;margin-bottom:5px}.pks span{font-size:13.5px}.pks .in{min-height:38px;text-align:center}
@@ -481,7 +512,7 @@ const db=firebase.database();
 const R=db.ref(ROOT);
 
 /* ═════════ STATE ═════════ */
-const S={bundles:{},subjects:{},subjMeta:{},shorts:{},sess:null,me:null,workers:{},orders:{},logs:{},sets:{},rates:{...DEFAULT_RATES},online:false};
+const S={corders:{},bundles:{},subjects:{},subjMeta:{},shorts:{},sess:null,me:null,workers:{},orders:{},logs:{},sets:{},rates:{...DEFAULT_RATES},online:false};
 const UI={pTab:'active',tab:'dash',wTab:'tasks',per:{unit:'day',anchor:new Date()},repStage:'print',oFilter:'active',wStage:null,viewWorker:null,who:'w'};
 let LOGS=[]; let SUBS=[];
 
@@ -647,6 +678,7 @@ function subscribe(){
   on(R.child('bundles'),s=>{S.bundles=s.val()||{};render()});
   on(R.child('subjects'),s=>{S.subjects=s.val()||{};render()});
   on(R.child('subjMeta'),s=>{S.subjMeta=s.val()||{};render()});
+  on(R.child('corders'),s=>{S.corders=s.val()||{};render()});
   if(ses.role==='admin'){
     on(R.child('workers'),s=>{S.workers=s.val()||{};render()});
     on(R.child('logs'),s=>{setLogs(s.val());render()});
@@ -761,15 +793,18 @@ function vDash(){
       <div class="info"><b>السبايرول</b><span>فرع يخرج من الطباعة، وينتهي الكتاب بعده</span></div>
       <div class="end"><b class="big">${fmt(w.spiral)}</b><div class="td ${t.st.spiral.qty?'':'zero'}">${t.st.spiral.qty?'+'+fmt(t.st.spiral.qty)+' اليوم':'لا شيء اليوم'}</div></div></div>
   </section>
+  ${(()=>{const st=coStats(range('day',new Date()));return st.n||st.wait?`<button class="cobar" onclick="UI.oFilter='corders';UI.coTab='wait';go('orders')"><span>طلبات الزبائن اليوم <b>${fmt(st.n)}</b></span><span>خرجت <b style="color:var(--ok)">${fmt(st.out)}</b></span><span>بانتظار <b style="color:${st.wait?'var(--danger)':'inherit'}">${fmt(st.wait)}</b></span></button>`:''})()}
   <div class="tiles">
     <div class="tile"><span>طُبع اليوم</span><b>${fmt(t.st.print.qty)}</b></div>
     <div class="tile"><span>اكتمل اليوم</span><b>${fmt(t.st.cut.qty+t.st.spiral.qty)}</b></div>
     <div class="tile"><span>أجور اليوم</span><b>${fmt(t.amt)}</b><small>دينار</small></div>
   </div>
   ${(()=>{const ad=staffAdds();if(!ad.length)return '';
-    return `<div class="sec"><div class="hd"><h2>أضافها أو عدّلها موظفو الطباعة</h2><span class="sub">آخر 7 أيام</span></div><div class="panel">${ad.slice(0,8).map(a=>a.t==='order'
+    return `<div class="sec"><div class="hd"><h2>أضافها أو عدّلها الموظفون</h2><span class="sub">آخر 7 أيام</span></div><div class="panel">${ad.slice(0,8).map(a=>a.t==='order'
       ?`<button class="row" onclick="openOrder('${a.o.id}')"><div class="row-top"><span class="srcdot" style="--sc:var(--c-print)">ك</span><div class="row-main">${srcTag(a.o)}<div class="row-t">${esc(a.o.title)} <span class="gr">${esc(a.o.grade)}</span></div>
         <div class="row-s"><span>كتاب جديد أضافه <b>${esc(a.o.byName||'')}</b></span><span>${DAY_AR[new Date(a.ts).getDay()]} ${hm(a.ts)}</span></div></div><div class="row-end"><b>${fmt(a.o.qty)}</b><small>العدد</small></div></div></button>`
+      :a.t==='bundle'?`<button class="row" onclick="UI.bId='${a.b.id}';UI.bGrade=null;go('orders');UI.bId='${a.b.id}';render()"><div class="row-top"><span class="srcdot" style="--sc:var(--c-glue)">ب</span><div class="row-main"><div class="row-t">${a.b.short?'طلب طباعة نقص المخزون':'طباعة '+esc(srcLabel(a.b))}</div>
+        <div class="row-s"><span>طلبه <b>${esc(a.b.byName||'')}</b></span><span>${bGradeList(a.b).length} صف</span><span>${DAY_AR[new Date(a.ts).getDay()]} ${hm(a.ts)}</span></div></div><div class="row-end"><b>${fmt(bCounts(a.b).pk+bCounts(a.b).mx)}</b><small>${bCounts(a.b).pk?'بكج':'كتاب'}</small></div></div></button>`
       :a.t==='qty'?`<button class="row" onclick="openOrder('${a.o.id}')"><div class="row-top"><span class="srcdot" style="--sc:var(--c-glue)">ع</span><div class="row-main">${srcTag(a.o)}<div class="row-t">${esc(a.o.title)} <span class="gr">${esc(a.o.grade)}</span></div>
         <div class="row-s"><span>غيّر العدد <b>${esc(a.q.byName||'')}</b> من ${fmt(a.q.from)} إلى ${fmt(a.q.to)}</span>${a.q.note?`<span>${esc(a.q.note)}</span>`:''}<span>${DAY_AR[new Date(a.ts).getDay()]} ${hm(a.ts)}</span></div></div><div class="row-end"><b style="color:${a.q.to>a.q.from?'var(--ok)':'var(--danger)'}">${a.q.to>a.q.from?'+':''}${fmt(a.q.to-a.q.from)}</b></div></div></button>`
       :`<button class="row" onclick="UI.oFilter='subjects';go('orders')"><div class="row-top"><span class="srcdot" style="--sc:var(--c-press)">م</span><div class="row-main"><div class="row-t">${esc(a.x.name)} <span class="gr">${esc(a.x.grade)}</span></div>
@@ -815,10 +850,12 @@ function vOrders(){
   if(UI.oFilter==='bundles')return vAdminBundles();
   if(UI.oFilter==='subjects')return vSubjects();
   if(UI.oFilter==='prints')return ordersHead()+vPrints();
+  if(UI.oFilter==='corders')return ordersHead()+vAdminCo();
+  if(UI.oFilter==='stock')return ordersHead()+`<div class="hd"><div><h2>مخزون البكجات والكتب</h2><div class="sub">جاهز للبيع، وأين وصل الباقي</div></div></div>`+stockHead()+vStock();
   const all=Object.values(S.orders);const act=all.filter(o=>!isDone(o)).sort(ordSort);const done=all.filter(isDone).sort((a,b)=>(b.doneTs||0)-(a.doneTs||0));
   const list=(UI.oFilter==='active'?act:UI.oFilter==='done'?done:[...act,...done]).slice().sort(natSort);
   return `<div class="hd"><h1>الطلبات</h1><div style="display:flex;gap:6px"><button class="btn" onclick="bundleForm()">حسب الصفوف</button><button class="btn pri" onclick="orderForm()">طلب جديد</button></div></div>
-  <div class="chips">${[['prints','المطبوعات',''],['active','على الخط',act.length],['done','منجزة',done.length],['all','الكل',all.length],['jobs','أوامر الطباعة',allJobs().length],['bundles','طلبات الرزم',Object.keys(S.bundles).length],['src','حسب الجهة',new Set(all.map(srcKey)).size],['subjects','مواد الصفوف',GRADES.reduce((s,g0)=>s+subjOf(g0).length,0)]].map(([k,l,n])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}render()">${l}${n!==''?`<span class="c">${n}</span>`:''}</button>`).join('')}</div>
+  <div class="chips">${[['corders','طلبات الزبائن',coList().filter(c=>!c.out).length||''],['stock','المخزون',''],['prints','المطبوعات',''],['active','على الخط',act.length],['done','منجزة',done.length],['all','الكل',all.length],['jobs','أوامر الطباعة',allJobs().length],['bundles','طلبات الرزم',Object.keys(S.bundles).length],['src','حسب الجهة',new Set(all.map(srcKey)).size],['subjects','مواد الصفوف',GRADES.reduce((s,g0)=>s+subjOf(g0).length,0)]].map(([k,l,n])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}render()">${l}${n!==''?`<span class="c">${n}</span>`:''}</button>`).join('')}</div>
   <input class="in search" id="oSearch" type="search" placeholder="ابحث باسم الكتاب أو الصف" oninput="UI.q=this.value;filterRows(this.value)">
   ${UI.oFilter==='done'&&done.length?`<div style="text-align:left;margin:-2px 0 8px"><button class="btn sm danger" onclick="delDoneOrders()">حذف كل الطلبات المنجزة</button></div>`:''}
   <div class="panel" id="oList">${list.length?grouped(list,orderRow,true):`<div class="empty">${UI.oFilter==='done'?'لم يكتمل أي طلب بعد':'لا توجد طلبات. اضغط "طلب جديد" للبدء'}</div>`}</div>`;
@@ -842,7 +879,7 @@ function vSources(){
   const list=all.filter(e=>f==='all'||e.src===f).sort((a,b)=>natSort({src:a.src,srcName:a.srcName,grade:'',title:''},{src:b.src,srcName:b.srcName,grade:'',title:''}));
   const cnt=t=>all.filter(e=>t==='all'||e.src===t).length;
   return `<div class="hd"><h1>الطلبات</h1><div style="display:flex;gap:6px"><button class="btn" onclick="bundleForm()">حسب الصفوف</button><button class="btn pri" onclick="orderForm()">طلب جديد</button></div></div>
-  <div class="chips">${[['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}render()">${l}</button>`).join('')}</div>
+  <div class="chips">${[['corders','طلبات الزبائن'],['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}render()">${l}</button>`).join('')}</div>
   <div class="seg-ctl" style="grid-template-columns:repeat(5,1fr)">${[['all','الكل'],['school','مدارس'],['teacher','ملازم'],['pkg','بكجات'],['notebook','دفاتر']].map(([k,l])=>`<button class="${f===k?'on':''}" onclick="UI.srcF='${k}';render()">${l} <span class="muted">${cnt(k)}</span></button>`).join('')}</div>
   <input class="in search" style="margin-top:10px" id="oSearch" type="search" placeholder="ابحث باسم المدرسة أو الأستاذ" oninput="UI.q=this.value;filterRows(this.value)">
   <div class="panel" id="oList">${list.length?list.map(e=>`<button class="row" data-q="${esc(srcLabel(e).toLowerCase())}" onclick="openSrc('${encodeURIComponent(e.key)}')">
@@ -852,11 +889,22 @@ function vSources(){
   :`<div class="empty"><b>لا توجد جهات بعد</b>عند إضافة طلب واختيار المدرسة أو الأستاذ أو البكجات يظهر هنا</div>`}</div>`;
 }
 function ordersHead(){return `<div class="hd"><h1>الطلبات</h1><div style="display:flex;gap:6px"><button class="btn" onclick="bundleForm()">حسب الصفوف</button><button class="btn pri" onclick="orderForm()">طلب جديد</button></div></div>
-  <div class="chips">${[['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}render()">${l}</button>`).join('')}</div>`}
+  <div class="chips">${[['corders','طلبات الزبائن'],['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}render()">${l}</button>`).join('')}</div>`}
+function vAdminCo(){
+  const u=UI.per.unit,r=range(u,UI.per.anchor),st=coStats(r),t=['wait','out','all'].includes(UI.coTab)?UI.coTab:'wait';
+  const l=t==='wait'?coList().filter(c=>!c.out).sort((a,b)=>a.ts-b.ts):coList().filter(c=>t==='out'?(c.out&&c.outTs>=r.s&&c.outTs<r.e):(c.ts>=r.s&&c.ts<r.e)).sort((a,b)=>(b.outTs||b.ts)-(a.outTs||a.ts));
+  const byS={};coList().filter(c=>c.ts>=r.s&&c.ts<r.e).forEach(c=>{(byS[c.byName||'—']=byS[c.byName||'—']||{n:0,a:0}).n++;byS[c.byName||'—'].a+=+c.price||0});
+  return `<div class="hd"><div><h2>طلبات الزبائن</h2><div class="sub">يدخلها التواصل الاجتماعي، ويُخرجها موظف الإدخال</div></div><button class="btn sm pri" onclick="coForm()">+ طلب زبون</button></div>
+  ${periodBar()}
+  <div class="tiles" style="margin-top:12px"><div class="tile"><span>طلبات ${u==='day'?'اليوم':'الفترة'}</span><b>${fmt(st.n)}</b><small>${money(st.amt)}</small></div><div class="tile"><span>خرجت للتوصيل</span><b style="color:var(--ok)">${fmt(st.out)}</b><small>${money(st.outAmt)}</small></div><div class="tile"><span>بانتظار الإخراج</span><b style="color:${st.wait?'var(--danger)':'inherit'}">${fmt(st.wait)}</b><small>الآن</small></div></div>
+  ${Object.keys(byS).length?`<div class="row-s" style="margin:8px 2px">${Object.entries(byS).map(([n,x])=>`<span class="bchip">${esc(n)} <b>${x.n}</b></span>`).join('')}</div>`:''}
+  <div class="seg-ctl" style="grid-template-columns:repeat(3,1fr);margin:10px 0">${[['wait','بانتظار الإخراج'],['out','خرجت'],['all','كل طلبات الفترة']].map(([k,lb])=>`<button class="${t===k?'on':''}" onclick="UI.coTab='${k}';render()">${lb}</button>`).join('')}</div>
+  ${l.length?l.map(c=>coCard(c,'admin')).join(''):'<div class="panel"><div class="empty">لا توجد طلبات</div></div>'}`;
+}
 function vAdminBundles(){
   const bs=Object.values(S.bundles).sort((a,b)=>(b.created||0)-(a.created||0));
   return `<div class="hd"><h1>الطلبات</h1><div style="display:flex;gap:6px"><button class="btn" onclick="bundleForm()">حسب الصفوف</button><button class="btn pri" onclick="orderForm()">طلب جديد</button></div></div>
-  <div class="chips">${[['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}render()">${l}</button>`).join('')}</div>
+  <div class="chips">${[['corders','طلبات الزبائن'],['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}render()">${l}</button>`).join('')}</div>
   <div class="panel">${bs.length?bs.map(bundleRow).join(''):`<div class="empty"><b>لا توجد طلبات رزم</b>اضغط "حسب الصفوف" لإدخال طلب مدرسة أو بكجات بعدد الرزم لكل صف</div>`}</div>`;
 }
 function vAdminJobs(){
@@ -864,7 +912,7 @@ function vAdminJobs(){
   const r=range('day',new Date()),tl=LOGS.filter(l=>l.stage==='print'&&inR(l,r));
   const byP={};tl.forEach(l=>{const k=l.printer||'غير محدد';byP[k]=(byP[k]||0)+l.qty});const pr=Object.entries(byP).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]);const tot=pr.reduce((s,[,v])=>s+v,0);
   return `<div class="hd"><h1>الطلبات</h1><div style="display:flex;gap:6px"><button class="btn" onclick="bundleForm()">حسب الصفوف</button><button class="btn pri" onclick="orderForm()">طلب جديد</button></div></div>
-  <div class="chips">${[['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}render()">${l}</button>`).join('')}</div>
+  <div class="chips">${[['corders','طلبات الزبائن'],['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}render()">${l}</button>`).join('')}</div>
   <div class="tiles"><div class="tile"><span>بانتظار الطباعة</span><b>${fmt(wait.reduce((s,o)=>s+unstarted(o),0))}</b><small>${wait.length} طلب</small></div>
     <div class="tile"><span>قيد الطباعة</span><b style="color:var(--c-print)">${fmt(js.reduce((s,j)=>s+j.qty,0))}</b><small>${js.length} دفعة</small></div>
     <div class="tile"><span>طُبع اليوم</span><b>${fmt(tot)}</b><small>على ${pr.length} طابعة</small></div></div>
@@ -1254,7 +1302,8 @@ async function importOld(){
 function resetCounts(){
   closeSheet();
   sheet(`<h2>هل تريد مسح الكل؟</h2><p class="sub" style="margin:6px 0 4px">سيُمسح كل ما طُبع وكُبس وصُمّغ وقُص ورُزم وسبايرول، وكل الكتب على الخط، ويبدأ العد من الصفر.</p>
-  <p class="sub">الموظفون والأسعار والحضور وإدخال الطلبات تبقى كما هي.</p>
+  <p class="sub">الموظفون والأسعار والحضور وطلبات الزبائن تبقى كما هي.</p>
+  <p class="sub" style="color:var(--danger);font-weight:600">تنبيه: مخزون البكجات يُحسب من هذه الأعداد، فسيرجع المخزون إلى الصفر.</p>
   <div class="acts"><button class="btn" onclick="closeSheet()">لا</button><button class="btn danger" onclick="doReset()">نعم، امسح الكل</button></div>`);
 }
 async function doReset(){
@@ -1352,7 +1401,7 @@ function roleInfo(me,k){
     const parts=[n||bw.bundles?'بانتظار الطباعة':'لا يوجد شيء بانتظارك'];if(bw.bundles)parts.push(`${bw.bundles} طلب مدرسة/بكجات${bw.pk?` (${fmt(bw.pk)} بكج)`:''}`);if(bw.noSub)parts.push(`${bw.noSub} صف بلا مواد — أضفها`);if(r)parts.push(`${r} دفعة جارية`);
     return{big:fmt(n),txt:parts.join(' · '),hot:n>0||r>0||bw.bundles>0}}
   if(SK.includes(k)){const n=Object.values(S.orders).reduce((s,o)=>s+Math.max(0,avail(o,k)),0);return{big:fmt(n),txt:n?'كتاب بانتظارك':'لا يوجد شيء بانتظارك',hot:n>0}}
-  if(k==='entry'){const n=tl.reduce((s,l)=>s+l.qty,0);return{big:fmt(n),txt:'طلب مجهز اليوم',hot:false}}
+  if(k==='entry'){const w=coList().filter(c=>!c.out).length;return{big:fmt(w),txt:`بانتظار الإخراج · خرج اليوم ${fmt(tl.length)}`,hot:w>0}}
   return tl.length?{big:'✓',txt:'سجلت حضورك اليوم',hot:false}:{big:'—',txt:'لم تسجل حضورك اليوم',hot:true};
 }
 function vWTasks(){
@@ -1367,7 +1416,7 @@ function vWTasks(){
   const k=UI.wStage;
   const back=stg.length>1?`<button class="btn sm" style="margin-bottom:12px" onclick="UI.wStage=null;render()">${I('back')} كل الأقسام</button>`:'';
   if(k==='entry')return back+vEntry(me);
-  if(isAtt(k))return back+vAttend(me,k);
+  if(isAtt(k))return back+vAttend(me,k)+(k==='social'?vSocialOrders(me):'');
   if(k==='print')return back+vPrintStage(me);
   const list=Object.values(S.orders).filter(o=>avail(o,k)>0).sort(natSort);
   const waiting=list.reduce((s,o)=>s+avail(o,k),0);
@@ -1389,34 +1438,180 @@ function vWTasks(){
 }
 
 /* ── موظف إدخال الطلبات: أجر لكل طلب مجهز ── */
-function vEntry(me){
-  const r=range('day',new Date());const tl=logsOf(me.id).filter(l=>l.stage==='entry'&&inR(l,r));
-  const n=tl.reduce((s,l)=>s+l.qty,0),a=tl.reduce((s,l)=>s+l.amount,0),rate=rateFor(me,'entry');
-  return `<div class="hd"><div><h1>إدخال الطلبات</h1><div class="sub">سجّل كل طلب بعد تجهيزه</div></div>
-    <div class="row-end"><b style="color:var(--c-entry)">${fmt(rate)}</b><small>د.ع للطلب</small></div></div>
-  <section class="att" style="--c:var(--c-entry)"><span>الطلبات المجهزة اليوم</span><b>${fmt(n)}</b><small>${money(a)}</small>
-    <button class="btn stage block" style="margin-top:14px" onclick="entrySheet()">تسجيل طلب مجهز</button></section>
-  <div class="sec"><div class="hd"><h2>طلبات اليوم</h2></div>${logList(tl,false)}</div>`;
+/* ═════════ طلبات الزبائن: التواصل الاجتماعي يُدخل ← موظف الإدخال يُخرج للتوصيل ═════════ */
+const COT={pkg:'بكج',single:'مفرد',mix:'بكج + مفرد'};
+const enPhone=v=>digits(v).replace(/\D/g,'');
+function copyTxt(t,msg){const done=()=>toast(msg||'نُسخ');
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done).catch(()=>fb());else fb();
+  function fb(){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:-1000px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast('تعذر النسخ',true)}ta.remove()}}
+const coList=()=>Object.values(S.corders||{});
+const coPk=c=>Object.entries(c.pkgs||{}).filter(([,n])=>+n>0).sort((a,b)=>gIdx(a[0])-gIdx(b[0]));
+const coSg=c=>Object.values(c.singles||{}).filter(x=>+x.qty>0);
+function coLines(c){return [...coPk(c).map(([g0,n])=>`بكج ${g0} × ${fmt(n)}`),...coSg(c).map(x=>`${x.title} (${x.grade}) × ${fmt(x.qty)}`)]}
+function coText(c){return [`الاسم: ${c.name}`,`الهاتف: ${c.phone}`,`الطلب: ${coLines(c).join('، ')}`,c.price?`السعر مع التوصيل: ${fmt(c.price)}`:'',c.address?`العنوان: ${c.address}`:'',c.notes?`ملاحظات: ${c.notes}`:''].filter(Boolean).join('\n')}
+function coForm(id){
+  const c=id?S.corders[id]:null;window._cot=c?.type||'pkg';
+  const gOpts=sel=>`<option value="">الصف</option>`+GRADES.map(g0=>`<option ${g0===sel?'selected':''}>${g0}</option>`).join('');
+  window._gOpts=gOpts;
+  sheet(`<h2>${c?'تعديل طلب الزبون':'طلب زبون جديد'}</h2><p class="sub" style="margin-bottom:12px">يصل فوراً إلى موظف إدخال الطلبات</p>
+  <div class="f"><label>نوع الطلب</label><div class="opts three3">${Object.entries(COT).map(([k,l])=>`<button class="opt ${window._cot===k?'on':''}" style="--c:var(--c-entry)" onclick="pickCot('${k}',this)">${l}</button>`).join('')}</div></div>
+  <div class="f"><label for="coName">اسم الزبون</label><input class="in" id="coName" value="${esc(c?.name||'')}"></div>
+  <div class="f"><label for="coPhone">رقم الهاتف <small class="muted">(أرقام إنكليزية)</small></label><input class="in" id="coPhone" type="tel" inputmode="numeric" dir="ltr" placeholder="07xxxxxxxxx" value="${esc(c?.phone||'')}" oninput="const p=this.selectionStart;this.value=enPhone(this.value)"></div>
+  <div class="f" id="coPkW"><label>البكجات <small class="muted">(الصف والعدد)</small></label><div id="coPk"></div><button class="btn sm block" onclick="addCoPk()">+ أضف صف</button></div>
+  <div class="f" id="coSgW"><label>الكتب المفردة <small class="muted">(الصف، المادة، العدد)</small></label><div id="coSg"></div><button class="btn sm block" onclick="addCoSg()">+ أضف كتاب</button></div>
+  <div class="f"><label for="coPrice">السعر مع التوصيل (دينار)</label><input class="in" id="coPrice" inputmode="numeric" value="${c?.price||''}"></div>
+  <div class="f"><label for="coAddr">العنوان</label><input class="in" id="coAddr" value="${esc(c?.address||'')}" placeholder="المحافظة — المنطقة — أقرب نقطة دالة"></div>
+  <div class="f"><label for="coNotes">ملاحظات</label><input class="in" id="coNotes" value="${esc(c?.notes||'')}" placeholder="اختياري"></div>
+  <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn pri" id="coBtn" onclick="saveCo('${id||''}')">${c?'حفظ':'إرسال الطلب'}</button></div>`);
+  (c?coPk(c):[]).forEach(([g0,n])=>addCoPk(g0,n));(c?coSg(c):[]).forEach(x=>addCoSg(x.grade,x.title,x.qty));
+  if(!c){addCoPk();addCoSg()}pickCot(window._cot);
 }
-function entrySheet(){
-  const rate=rateFor(S.me,'entry');
-  sheet(`<h2>تسجيل طلب مجهز</h2><p class="sub" style="margin-bottom:14px">الأجر ${money(rate)} لكل طلب</p>
-  <div class="f"><label for="cQty">عدد الطلبات المجهزة</label>
-    <div class="stepper"><button onclick="stepQ(-1,9999,${rate})" aria-label="إنقاص">−</button><input class="in" id="cQty" inputmode="numeric" value="1" oninput="calcQ(9999,${rate})"><button onclick="stepQ(1,9999,${rate})" aria-label="زيادة">+</button></div></div>
-  <div class="f"><label for="eNote">اسم الزبون أو رقم الطلب</label><input class="in" id="eNote" placeholder="اختياري"></div>
-  <div class="calc"><span>أجرك</span><b id="cAmt">${money(rate)}</b></div>
-  <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn stage" style="--c:var(--c-entry)" id="cBtn" onclick="saveEntry()">تسجيل</button></div>`);
+function pickCot(k,el){window._cot=k;if(el){el.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.remove('on'));el.classList.add('on')}
+  $('#coPkW').hidden=k==='single';$('#coSgW').hidden=k==='pkg'}
+function addCoPk(g0,n){const d=document.createElement('div');d.className='cor';d.innerHTML=`<select class="in cg">${window._gOpts(g0)}</select><input class="in cq" inputmode="numeric" placeholder="العدد" value="${n||''}"><button class="mx-x" onclick="this.parentNode.remove()">×</button>`;$('#coPk').appendChild(d)}
+function addCoSg(g0,t,q){const d=document.createElement('div');d.className='cor cor3';const lid='cl'+Math.random().toString(36).slice(2,7);
+  d.innerHTML=`<select class="in cg" onchange="this.parentNode.querySelector('datalist').innerHTML=subjOf(this.value).map(x=>'<option value=&quot;'+esc(x.n)+'&quot;>').join('')">${window._gOpts(g0)}</select><input class="in ct" list="${lid}" placeholder="المادة" value="${esc(t||'')}"><datalist id="${lid}">${g0?subjOf(g0).map(x=>`<option value="${esc(x.n)}">`).join(''):''}</datalist><input class="in cq" inputmode="numeric" placeholder="العدد" value="${q||''}"><button class="mx-x" onclick="this.parentNode.remove()">×</button>`;$('#coSg').appendChild(d)}
+async function saveCo(id){
+  const t=window._cot,name=$('#coName').value.trim(),phone=enPhone($('#coPhone').value),price=Math.floor(toNum($('#coPrice').value)),address=$('#coAddr').value.trim(),notes=$('#coNotes').value.trim();
+  if(!name)return toast('اكتب اسم الزبون',true);
+  if(!/^07\d{9}$/.test(phone))return toast('رقم الهاتف يجب أن يكون 11 رقماً ويبدأ بـ 07',true);
+  const pkgs={},singles={};let bad='';
+  if(t!=='single')document.querySelectorAll('#coPk .cor').forEach(r=>{const g0=r.querySelector('.cg').value,n=Math.floor(toNum(r.querySelector('.cq').value));if(!g0&&!n)return;if(!g0||!(n>0)){bad='أكمل الصف وعدد البكجات';return}pkgs[g0]=(pkgs[g0]||0)+n});
+  if(t!=='pkg')document.querySelectorAll('#coSg .cor').forEach(r=>{const g0=r.querySelector('.cg').value,ti=r.querySelector('.ct').value.trim().replace(/\s+/g,' '),q=Math.floor(toNum(r.querySelector('.cq').value));if(!g0&&!ti&&!q)return;if(!g0||!ti||!(q>0)){bad='أكمل الصف واسم المادة والعدد لكل كتاب';return}const k=gKey(g0)+'__'+prKey(ti);singles[k]={grade:g0,title:ti,qty:((singles[k]||{}).qty||0)+q}});
+  if(bad)return toast(bad,true);
+  if(t!=='single'&&!Object.keys(pkgs).length)return toast('أضف صفاً واحداً على الأقل للبكجات',true);
+  if(t!=='pkg'&&!Object.keys(singles).length)return toast('أضف كتاباً واحداً على الأقل',true);
+  if(!(price>0))return toast('اكتب السعر مع التوصيل',true);if(!address)return toast('اكتب العنوان',true);
+  const adm=S.sess.role==='admin',data={type:t,name,phone,pkgs:t==='single'?null:pkgs,singles:t==='pkg'?null:singles,price,address,notes:notes||null};
+  $('#coBtn').disabled=true;
+  try{
+    if(id){if(S.corders[id]?.out){$('#coBtn').disabled=false;return toast('خرج هذا الطلب للتوصيل، لا يمكن تعديله',true)}await R.child('corders/'+id).update(data)}
+    else{const k=R.child('corders').push().key;await R.child('corders/'+k).set({...data,id:k,ts:Date.now(),day:dk(Date.now()),out:false,by:adm?'admin':S.me.id,byName:adm?'المدير':S.me.name})}
+    closeSheet();toast(id?'حُفظ الطلب':'أُرسل الطلب إلى موظف الإدخال');
+  }catch(e){$('#coBtn').disabled=false;toast('تعذر الحفظ: '+e.message,true)}
 }
-async function saveEntry(){
-  const me=S.me,qty=Math.floor(toNum($('#cQty').value));if(qty<=0)return toast('اكتب عدد الطلبات',true);
-  const rate=rateFor(me,'entry'),k=R.child('logs').push().key,now=Date.now(),note=$('#eNote').value.trim();
-  $('#cBtn').disabled=true;
-  try{await R.child('logs/'+k).set({id:k,stage:'entry',title:note||(qty>1?qty+' طلبات مجهزة':'طلب مجهز'),grade:'إدخال طلبات',workerId:me.id,workerName:me.name,qty,rate,amount:qty*rate,ts:now,day:dk(now)});
-    closeSheet();toast(`سُجّل ${fmt(qty)} طلب — ${money(qty*rate)}`)}
-  catch(e){$('#cBtn').disabled=false;toast('تعذر الحفظ. تأكد من الاتصال',true)}
+function delCo(id){const c=S.corders[id];if(!c)return;if(c.out)return toast('خرج هذا الطلب للتوصيل، ألغِ الإخراج أولاً',true);
+  ask('مسح الطلب',`هل تريد مسح طلب <b>${esc(c.name)}</b>؟`,'نعم، امسح',async()=>{await R.child('corders/'+id).remove();toast('تم المسح')},true,'لا')}
+/* ✓ = خرج لشركة التوصيل: ينقص المخزون، ويُحسب أجر الطلب لموظف الإدخال */
+function shipCo(id){const c=S.corders[id];if(!c||c.out)return;
+  const sh=coShortage(c);
+  ask('خرج للتوصيل؟',`طلب <b>${esc(c.name)}</b> — ${esc(coLines(c).join('، '))}<br>بعد التأكيد ينقص من المخزون${S.sess.role!=='admin'?` ويُحسب لك ${money(rateFor(S.me,'entry'))}`:''}.${sh.length?`<br><b style="color:var(--danger)">تنبيه: المخزون غير كافٍ لـ ${esc(sh.join('، '))}</b>`:''}`,'نعم، خرج ✓',async()=>{
+    const adm=S.sess.role==='admin',me=S.me,now=Date.now(),snap={};
+    coPk(c).forEach(([g0])=>{snap[gKey(g0)]=subjOf(g0).map(x=>x.n)});
+    let ok=false;
+    try{const res=await R.child('corders/'+id).transaction(x=>{if(!x)return x;if(x.out)return;ok=true;x.out=true;x.outTs=now;x.outBy=adm?'admin':me.id;x.outByName=adm?'المدير':me.name;x.snap=snap;return x});
+      if(!res.committed||!ok)return toast('خرج هذا الطلب مسبقاً',true);
+      if(!adm&&(me.stages||[]).includes('entry')){const rate=rateFor(me,'entry'),lk=R.child('logs').push().key;
+        await R.update({['logs/'+lk]:{id:lk,stage:'entry',corderId:id,title:c.name,grade:'طلب زبون — '+COT[c.type],workerId:me.id,workerName:me.name,qty:1,rate,amount:rate,ts:now,day:dk(now)},[`corders/${id}/logId`]:lk})}
+      toast('✓ خرج للتوصيل');
+    }catch(e){toast('تعذر الحفظ. تأكد من الاتصال',true)}},false,'لا');
+}
+function unshipCo(id){const c=S.corders[id];if(!c||!c.out)return;
+  ask('إلغاء الإخراج',`هل تريد إرجاع طلب <b>${esc(c.name)}</b> إلى "بانتظار الإخراج"؟<br>يرجع المخزون${c.logId?` وينقص أجر الطلب من ${esc(c.outByName||'')}`:''}.`,'نعم، أرجعه',async()=>{
+    const l=c.logId&&(S.logs[c.logId]);if(l&&l.sid)return toast('تم التحاسب على هذا الطلب، راجع المدير',true);
+    const up={[`corders/${id}/out`]:false,[`corders/${id}/outTs`]:null,[`corders/${id}/outBy`]:null,[`corders/${id}/outByName`]:null,[`corders/${id}/snap`]:null,[`corders/${id}/logId`]:null};
+    if(c.logId)up['logs/'+c.logId]=null;
+    try{await R.update(up);toast('رجع الطلب إلى بانتظار الإخراج')}catch(e){toast('تعذر الحفظ: '+e.message,true)}},true,'لا');
+}
+function coCard(c,mode){
+  const canEdit=!c.out&&(S.sess.role==='admin'||mode==='entry'||c.by===S.me?.id),canShip=mode==='entry'||S.sess.role==='admin';
+  const sh=!c.out?coShortage(c):[];
+  return `<div class="co ${c.out?'out':''}">
+    <div class="co-h"><div><b class="co-n">${esc(c.name)}</b> <span class="cot">${COT[c.type]}</span></div><div class="co-p">${money(c.price)}</div></div>
+    <div class="co-ph"><span dir="ltr">${esc(c.phone)}</span><button class="btn sm" onclick="copyTxt('${c.phone}','نُسخ الرقم')">نسخ الرقم</button></div>
+    <ul class="co-l">${coPk(c).map(([g0,n])=>`<li><span class="gt pkg">بكج</span> ${esc(g0)} <b>× ${fmt(n)}</b></li>`).join('')}${coSg(c).map(x=>`<li><span class="gt mix">مفرد</span> ${esc(x.title)} <span class="muted">${esc(x.grade)}</span> <b>× ${fmt(x.qty)}</b></li>`).join('')}</ul>
+    ${c.address?`<div class="co-a">📍 ${esc(c.address)}</div>`:''}${c.notes?`<div class="co-a">📝 ${esc(c.notes)}</div>`:''}
+    ${sh.length?`<div class="co-w">المخزون غير كافٍ: ${esc(sh.join('، '))}</div>`:''}
+    <div class="row-s" style="margin-top:6px"><span>أدخله ${esc(c.byName||'')}</span><span>${dk(c.ts)===dk(Date.now())?'اليوم':DAY_AR[new Date(c.ts).getDay()]+' '+dm(c.ts)} ${hm(c.ts)}</span>${c.out?`<span style="color:var(--ok);font-weight:700">✓ خرج ${hm(c.outTs)} — ${esc(c.outByName||'')}</span>`:''}</div>
+    <div class="co-act"><button class="btn sm" onclick="copyTxt(coText(S.corders['${c.id}']),'نُسخ الطلب كاملاً')">نسخ الطلب</button>
+      ${canEdit?`<button class="btn sm" onclick="coForm('${c.id}')">تعديل</button><button class="btn sm danger" onclick="delCo('${c.id}')">مسح</button>`:''}
+      ${canShip?(c.out?`<button class="btn sm" onclick="unshipCo('${c.id}')">إلغاء الإخراج</button>`:`<button class="btn ship" onclick="shipCo('${c.id}')">✓ خرج للتوصيل</button>`):''}</div></div>`;
+}
+function coStats(r){const l=coList().filter(c=>c.ts>=r.s&&c.ts<r.e),o=coList().filter(c=>c.out&&c.outTs>=r.s&&c.outTs<r.e);
+  return{n:l.length,out:o.length,wait:coList().filter(c=>!c.out).length,amt:l.reduce((s,c)=>s+(+c.price||0),0),outAmt:o.reduce((s,c)=>s+(+c.price||0),0)}}
+
+/* ═════════ المخزون: من طباعة البكجات (بكج ومفرد) ناقص ما خرج للزبائن ═════════ */
+function stockData(){
+  const P={},key=(g0,t)=>gKey(g0)+'__'+prKey(t);
+  const S0=(g0,t)=>{const k=key(g0,t);return P[k]=P[k]||{grade:g0,title:t,ready:0,press:0,glue:0,cut:0,spiral:0,run:0,wait:0,out:0,res:0}};
+  Object.values(S.orders).forEach(o=>{if(o.src!=='pkg')return;const x=S0(o.grade,o.title);x.ready+=finished(o);x.run+=jobsQty(o);x.wait+=unstarted(o);
+    ['press','glue','cut','spiral'].forEach(k=>x[k]+=Math.max(0,avail(o,k)))});
+  Object.values(S.bundles||{}).filter(b=>!b.closed&&b.src==='pkg').forEach(b=>bGradeList(b).forEach(e=>bSubs(b,e.g).forEach(it=>{if(!S.orders[bOid(b.id,e.g,it.k)])S0(e.g,it.n).wait+=+it.qty})));
+  coList().forEach(c=>{const f=c.out?'out':'res';
+    coPk(c).forEach(([g0,n])=>{const names=(c.out&&c.snap&&c.snap[gKey(g0)])||subjOf(g0).map(x=>x.n);names.forEach(t=>S0(g0,t)[f]+=+n)});
+    coSg(c).forEach(x=>S0(x.grade,x.title)[f]+=+x.qty)});
+  Object.values(P).forEach(x=>{x.avail=x.ready-x.out;x.way=x.press+x.glue+x.cut+x.spiral});
+  return P;
+}
+function gradeStock(P,g0){const subs=subjOf(g0).map(x=>P[gKey(g0)+'__'+prKey(x.n)]||{avail:0});return subs.length?Math.max(0,Math.min(...subs.map(x=>x.avail))):0}
+function coShortage(c){const P=stockData(),out=[];
+  coPk(c).forEach(([g0,n])=>{const subs=subjOf(g0);if(!subs.length||subs.some(x=>((P[gKey(g0)+'__'+prKey(x.n)]||{}).avail||0)<n))out.push('بكج '+g0)});
+  coSg(c).forEach(x=>{if(((P[gKey(x.grade)+'__'+prKey(x.title)]||{}).avail||0)<x.qty)out.push(x.title+' '+x.grade)});return out}
+function vStock(){
+  const P=stockData(),rows=Object.values(P),bk=`<button class="btn sm" style="margin-bottom:12px" onclick="`;
+  const used=[...new Set(rows.map(x=>x.grade))];const stg=[...STAGES.map(x=>({n:x.n,g:x.g})),{n:'صفوف أخرى',g:used.filter(g0=>!GRADES.includes(g0))}].filter(x=>x.g.length);
+  const gInfo=g0=>{const pk=gradeStock(P,g0),its=rows.filter(x=>x.grade===g0),loose=its.reduce((s,x)=>s+Math.max(0,x.avail-(subjOf(g0).some(z=>prKey(z.n)===prKey(x.title))?pk:0)),0),
+    dem=coList().filter(c=>!c.out).reduce((s,c)=>s+(+(c.pkgs||{})[g0]||0),0),singles=its.reduce((s,x)=>s+Math.max(0,x.avail),0),way=its.reduce((s,x)=>s+x.way+x.run,0);return{pk,loose,dem,singles,way,n:its.length}};
+  if(!rows.length)return `<div class="panel"><div class="empty"><b>المخزون فارغ</b>المخزون يأتي من طباعة البكجات. اضغط "طلب طباعة للمخزون"</div></div>`;
+  // المستوى 3: مواد الصف
+  if(UI.stkG){const g0=UI.stkG,gi=gInfo(g0),its=rows.filter(x=>x.grade===g0).sort((a,b)=>a.title.localeCompare(b.title,'ar')),inPk=new Set(subjOf(g0).map(z=>prKey(z.n)));
+    return `${bk}UI.stkG=null;render()">${I('back')} ${esc(stg.find(x=>x.g.includes(g0))?.n||'')}</button>
+    <section class="stkhero"><span>${esc(g0)}</span><div class="stkhero-n"><div><b>${fmt(gi.pk)}</b><small>بكج كامل جاهز</small></div><div><b>${fmt(gi.loose)}</b><small>كتاب مفرد زائد</small></div><div><b class="${gi.dem>gi.pk?'neg':''}">${fmt(gi.dem)}</b><small>بكج مطلوب للزبائن</small></div></div></section>
+    <div class="panel">${its.map(x=>{const inp=inPk.has(prKey(x.title))?Math.min(gi.pk,x.avail):0,lo=Math.max(0,x.avail-inp);
+      const pipe=[['في القص',x.cut],['في التصميغ',x.glue],['في الكبس',x.press],['في السبايرول',x.spiral],['قيد الطباعة',x.run,'run'],['لم يُطبع',x.wait,'wait']].filter(z=>z[1]>0);
+      return `<div class="stk-r"><div class="stk-t"><b>${esc(x.title)}</b><span class="stk-big ${x.avail>0?'':'neg'}">${fmt(Math.max(0,x.avail))}<small> جاهز</small></span></div>
+      <div class="stk-p"><span class="sp ok">ضمن البكجات <b>${fmt(inp)}</b></span><span class="sp ok">مفرد زائد <b>${fmt(lo)}</b></span>${x.res?`<span class="sp wait">مطلوب للزبائن <b>${fmt(x.res)}</b></span>`:''}${pipe.map(([l,v,c])=>`<span class="sp ${c||''}">${l} <b>${fmt(v)}</b></span>`).join('')}</div></div>`}).join('')}</div>`}
+  // المستوى 2: صفوف المرحلة
+  if(UI.stk!=null&&stg[UI.stk]){const st=stg[UI.stk],gs=st.g.filter(g0=>rows.some(x=>x.grade===g0));
+    return `${bk}UI.stk=null;render()">${I('back')} كل المراحل</button><div class="hd"><div><h2>${st.n}</h2><div class="sub">اضغط على الصف لترى مواده المفردة</div></div></div>
+    <div class="panel">${gs.length?gs.map(g0=>{const gi=gInfo(g0);return `<button class="row" onclick="UI.stkG='${esc(g0)}';window.scrollTo(0,0);render()"><div class="row-top"><div class="row-main"><div class="row-t">${esc(g0)}</div>
+      <div class="row-s"><span>مفرد زائد ${fmt(gi.loose)}</span>${gi.way?`<span>قيد الإنتاج ${fmt(gi.way)}</span>`:''}${gi.dem?`<span class="${gi.dem>gi.pk?'neg':''}">مطلوب ${fmt(gi.dem)} بكج</span>`:''}</div></div>
+      <div class="row-end"><b class="${gi.pk>0?'okc':'neg'}">${fmt(gi.pk)}</b><small>بكج جاهز</small></div></div></button>`}).join(''):'<div class="empty">لا يوجد مخزون في هذه المرحلة</div>'}</div>`}
+  // المستوى 1: المراحل
+  return `<div class="stkcards">${stg.map((st,i)=>{const gs=st.g.filter(g0=>rows.some(x=>x.grade===g0)),t=gs.map(gInfo);const pk=t.reduce((s,x)=>s+x.pk,0),lo=t.reduce((s,x)=>s+x.loose,0),dem=t.reduce((s,x)=>s+x.dem,0);
+    return `<button class="stkcard" onclick="UI.stk=${i};UI.stkG=null;window.scrollTo(0,0);render()"><b class="stkcard-t">${st.n}</b><span class="stkcard-n">${fmt(pk)}</span><small>بكج جاهز في ${gs.length} صف</small>
+      <div class="stkcard-f"><span>مفرد زائد <b>${fmt(lo)}</b></span>${dem?`<span class="${dem>pk?'neg':''}">مطلوب <b>${fmt(dem)}</b></span>`:''}</div></button>`}).join('')}</div>
+  <div class="note" style="margin-top:12px">البكج الكامل = أقل عدد جاهز بين مواد الصف. المفرد الزائد = ما يزيد عن البكجات الكاملة ويُباع مفرداً.</div>`;
 }
 
-/* ── تواصل اجتماعي / جوكر: أجر يومي بتسجيل الحضور ── */
+/* ── طلب طباعة النقص: يحسب ما ينقص المخزون لطلبات الزبائن المنتظرة، ويرسله لموظف الطباعة ── */
+function shortNeeds(){const P=stockData(),need={};
+  Object.values(P).forEach(x=>{const incoming=x.press+x.glue+x.cut+x.spiral+x.run+x.wait,miss=x.res-x.avail-incoming;if(miss>0)(need[x.grade]=need[x.grade]||{})[prKey(x.title)]={n:x.title,qty:miss}});
+  return need}
+function reqShort(){
+  const need=shortNeeds(),gs=Object.keys(need);if(!gs.length)return toast('لا يوجد نقص — المخزون والإنتاج الجاري يكفيان كل الطلبات');
+  const lines=gs.sort((a,b)=>gIdx(a)-gIdx(b)).flatMap(g0=>Object.values(need[g0]).map(x=>`${esc(x.n)} — ${esc(g0)}: <b>${fmt(x.qty)}</b>`));
+  ask('طلب طباعة النقص',`سيصل إلى موظف الطباعة طلب بهذه الكميات (ما لا يكفيه المخزون ولا الإنتاج الجاري):<br><div class="reqlist">${lines.join('<br>')}</div>`,'نعم، أرسل الطلب',async()=>{
+    const me=S.me,adm=S.sess.role==='admin',id=R.child('bundles').push().key;
+    try{await R.child('bundles/'+id).set({id,src:'pkg',srcName:null,grades:{},items:need,over:{},short:true,created:Date.now(),closed:false,by:adm?'admin':me.id,byName:adm?'المدير':me.name});toast('أُرسل طلب طباعة النقص إلى موظف الطباعة')}
+    catch(e){toast('تعذر الحفظ: '+e.message,true)}},false,'لا');
+}
+function stockHead(){const n=Object.keys(shortNeeds()).length;
+  return `<div class="stk-act"><button class="btn pri" onclick="bundleForm(true)">+ طلب طباعة للمخزون</button><button class="btn ${n?'danger':''}" onclick="reqShort()">${n?`اطلب طباعة النقص (${n} صف)`:'لا يوجد نقص'}</button></div>`}
+
+/* ── موظف إدخال الطلبات ── */
+function myReqs(me){const bs=Object.values(S.bundles||{}).filter(b=>b.by===me.id&&!b.closed).sort((a,b)=>b.created-a.created);if(!bs.length)return '';
+  return `<div class="sec" style="margin-top:4px"><div class="hd"><h2>طلباتي للطباعة</h2><span class="sub">تتابع تقدمها هنا</span></div><div class="panel">${bs.map(b=>{const p=bundleProg(b);const its=bGradeList(b);
+    return `<div class="row"><div class="row-top"><div class="row-main"><div class="row-t">${b.short?'نقص المخزون':'طباعة للمخزون'} <span class="sub">${dm(b.created)} ${hm(b.created)}</span></div>
+    <div class="row-s">${its.map(e=>`<span>${esc(e.g)}: ${e.type==='pkg'?fmt(e.n)+' بكج':e.items.filter(x=>x.qty>0).map(x=>esc(x.n)+' '+fmt(x.qty)).join('، ')}</span>`).join('')}</div></div>
+    <div class="row-end"><b>${p.subs?Math.round(p.done/p.subs*100):0}%</b><small>بدأت طباعته</small></div></div></div>`}).join('')}</div></div>`}
+function vEntry(me){
+  const r=range('day',new Date()),st=coStats(r),tl=logsOf(me.id).filter(l=>l.stage==='entry'&&inR(l,r)),earn=tl.reduce((s,l)=>s+l.amount,0);
+  const t=['wait','out','stock','mat'].includes(UI.eTab)?UI.eTab:'wait';
+  const wait=coList().filter(c=>!c.out).sort((a,b)=>a.ts-b.ts),out=coList().filter(c=>c.out&&inR({ts:c.outTs},r)).sort((a,b)=>b.outTs-a.outTs);
+  return `<div class="hd"><div><h1>إدخال الطلبات</h1><div class="sub">ضع ✓ على الطلب عندما يخرج لشركة التوصيل</div></div>
+    <div class="row-end"><b style="color:var(--c-entry)">${fmt(rateFor(me,'entry'))}</b><small>د.ع للطلب</small></div></div>
+  <div class="tiles"><div class="tile"><span>طلبات اليوم</span><b>${fmt(st.n)}</b><small>${money(st.amt)}</small></div><div class="tile"><span>خرجت اليوم</span><b style="color:var(--ok)">${fmt(st.out)}</b><small>أجري ${money(earn)}</small></div><div class="tile"><span>بانتظار الإخراج</span><b style="color:${st.wait?'var(--danger)':'inherit'}">${fmt(st.wait)}</b><small>طلب</small></div></div>
+  <div class="seg-ctl" style="grid-template-columns:repeat(4,1fr);margin:12px 0">${[['wait',`بانتظار (${wait.length})`],['out',`خرجت (${out.length})`],['stock','المخزون'],['mat','مواد البكجات']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="UI.eTab='${k}';render()">${l}</button>`).join('')}</div>
+  ${t==='mat'?subjectsBody():t==='stock'?stockHead()+myReqs(me)+vStock():t==='out'?(out.length?out.map(c=>coCard(c,'entry')).join(''):'<div class="panel"><div class="empty">لم يخرج أي طلب اليوم بعد</div></div>')
+   :(wait.length?wait.map(c=>coCard(c,'entry')).join(''):'<div class="panel"><div class="empty"><b>لا توجد طلبات بانتظارك</b>الطلبات التي يدخلها موظف التواصل الاجتماعي تظهر هنا فوراً</div></div>')}`;
+}
+function vSocialOrders(me){
+  const r=range('day',new Date()),mine=coList().filter(c=>c.by===me.id&&inR({ts:c.ts},r)).sort((a,b)=>b.ts-a.ts);
+  return `<div class="sec"><div class="hd"><div><h2>طلبات الزبائن</h2><div class="sub">أدخلت اليوم ${fmt(mine.length)} طلب — خرج منها ${fmt(mine.filter(c=>c.out).length)}</div></div></div>
+  <button class="btn pri block" style="margin-bottom:12px;min-height:52px;font-size:16px" onclick="coForm()">+ طلب زبون جديد</button>
+  ${mine.length?mine.map(c=>coCard(c,'social')).join(''):'<div class="panel"><div class="empty">لم تُدخل أي طلب اليوم بعد</div></div>'}</div>`;
+}
 function vAttend(me,k){
   const r=range('day',new Date());const tl=logsOf(me.id).filter(l=>l.stage===k&&inR(l,r));const rate=rateFor(me,k);
   const wr=range('week',new Date());const wd=logsOf(me.id).filter(l=>l.stage===k&&inR(l,wr)).length;
@@ -1593,7 +1788,7 @@ function bundleWait(){let books=0,pk=0,noSub=0;const bs=openBundles();
 function bCounts(b){const gl=bGradeList(b);return{pk:gl.filter(e=>e.type==='pkg').reduce((s,e)=>s+e.n,0),mx:gl.filter(e=>e.type==='mix').reduce((s,e)=>s+e.n,0),nMix:gl.filter(e=>e.type==='mix').length}}
 function bundleRow(b){const p=bundleProg(b),c=bCounts(b);
   return `<button class="row" onclick="UI.bId='${b.id}';UI.bGrade=null;window.scrollTo(0,0);render()"><div class="row-top"><span class="srcdot" style="--sc:${SRC[b.src]?.c||'var(--muted)'}">${b.src==='pkg'?'ب':'م'}</span><div class="row-main"><div class="row-t xrow">${esc(srcLabel(b))}${canDel()?xBtn(`delBundleQuick('${b.id}')`,'مسح '+srcLabel(b)):''}</div>
-  <div class="row-s"><span>${p.gs} صف</span>${c.pk?`<span>${fmt(c.pk)} بكج</span>`:''}${c.mx?`<span>${fmt(c.mx)} كتاب متفرق</span>`:''}<span>${p.subs?`طُبعت ${p.done} من ${p.subs} مادة`:'<b style="color:var(--danger)">لم تُضف المواد بعد</b>'}</span>${b.closed?'<span style="color:var(--ok)">مغلق</span>':p.complete?'<span style="color:var(--ok)">مكتمل</span>':''}</div></div>
+  <div class="row-s">${b.byName&&b.by!=='admin'?`<span class="byx">طلبه ${esc(b.byName)}</span>`:''}${b.short?'<span class="byx" style="color:var(--danger)">نقص المخزون</span>':''}<span>${p.gs} صف</span>${c.pk?`<span>${fmt(c.pk)} بكج</span>`:''}${c.mx?`<span>${fmt(c.mx)} كتاب متفرق</span>`:''}<span>${p.subs?`طُبعت ${p.done} من ${p.subs} مادة`:'<b style="color:var(--danger)">لم تُضف المواد بعد</b>'}</span>${b.closed?'<span style="color:var(--ok)">مغلق</span>':p.complete?'<span style="color:var(--ok)">مكتمل</span>':''}</div></div>
   <div class="row-end"><b>${p.subs?Math.round(p.done/p.subs*100):0}%</b><small>${dm(b.created)}</small></div></div></button>`}
 function vBundlePage(admin){
   const b=S.bundles[UI.bId];if(!b){UI.bId=null;UI.bGrade=null;return admin?vOrders():vPrintStage(S.me)}
@@ -1601,7 +1796,7 @@ function vBundlePage(admin){
   const p=bundleProg(b),gs=bGradeList(b),c=bCounts(b);
   return `<div class="hd"><button class="btn sm" onclick="UI.bId=null;render()">${I('back')} رجوع</button>
     <div style="display:flex;gap:6px">${admin?`<button class="btn sm" onclick="srcPdf('${encodeURIComponent(srcKey(b))}')">تنزيل PDF</button>`:''}${canDel()?`<button class="btn sm danger" onclick="delBundleQuick('${b.id}')">مسح</button>`:''}</div></div>
-  <section class="srchero" style="--sc:${SRC[b.src]?.c||'var(--muted)'}"><span class="k">طلب حسب الصفوف — ${dm(b.created)}/${new Date(b.created).getFullYear()}</span><h1>${esc(srcLabel(b))}</h1>
+  <section class="srchero" style="--sc:${SRC[b.src]?.c||'var(--muted)'}"><span class="k">${b.short?'طلب طباعة نقص المخزون':'طلب حسب الصفوف'}${b.byName?' — طلبه '+esc(b.byName):''} — ${dm(b.created)}/${new Date(b.created).getFullYear()}</span><h1>${esc(srcLabel(b))}</h1>
     <div class="srcnums"><div><b>${p.gs}</b><span>صف</span></div><div><b>${fmt(c.pk)}${c.mx?` + ${fmt(c.mx)}`:''}</b><span>بكج${c.mx?' + متفرق':''}</span></div><div><b>${p.done}/${p.subs}</b><span>مادة طُبعت</span></div></div>
     <div class="meter"><i style="width:${p.subs?Math.round(p.done/p.subs*100):0}%"></i></div><small>${p.complete?'اكتملت طباعة كل المواد':'اضغط على الصف لترى مواده وتبدأ الطباعة'}</small></section>
   ${STAGES.map(st=>{const rows=gs.filter(e=>st.g.includes(e.g));if(!rows.length)return '';
@@ -1640,14 +1835,14 @@ async function addSubject(g,inputId){
 function delSubject(g,k){ask('حذف المادة',`ستُحذف "${esc((S.subjects[gKey(g)]||{})[k])}" من قائمة مواد ${esc(g)} لكل الطلبات القادمة.`,'حذف',async()=>{await R.update({[`subjects/${gKey(g)}/${k}`]:null,[`subjMeta/${gKey(g)}/${k}`]:null});toast('حُذفت المادة')},true)}
 const subMeta=(g0,k)=>(S.subjMeta[gKey(g0)]||{})[k];
 /* ── مواد الصفوف: كل ما أضافه موظفو الطباعة أو المدير ── */
-function vSubjects(){
-  const tot=GRADES.reduce((s,g0)=>s+subjOf(g0).length,0),wk=Date.now()-7*864e5;
-  return `${ordersHead()}
-  <div class="hd"><div><h2>مواد الصفوف</h2><div class="sub">${tot} مادة — اسم من أضافها تحت كل مادة</div></div></div>
+function vSubjects(){return ordersHead()+subjectsBody()}
+function subjectsBody(){
+  const tot=GRADES.reduce((s,g0)=>s+subjOf(g0).length,0),wk=Date.now()-7*864e5,adm=S.sess.role==='admin';
+  return `<div class="hd"><div><h2>مواد الصفوف</h2><div class="sub">${tot} مادة — يعتمد عليها البرنامج في كل بكج، ويراها المدير وموظف الطباعة</div></div></div>
   ${STAGES.map(st=>`<div class="sec"><div class="hd"><h2>${st.n}</h2></div>${st.g.map(g0=>{const subs=subjOf(g0);const id='ns_'+gKey(g0).replace(/\s/g,'_');
     return `<div class="gblock"><div class="ghd"><b>${esc(g0)}</b><span>${subs.length} مادة</span></div><div class="subjs">
       ${subs.map(x=>{const m=subMeta(g0,x.k);const nw=m&&m.ts>wk&&m.by!=='admin';return `<div class="subj ${nw?'new':''}"><b>${esc(x.n)}</b><small>${m?(m.by==='admin'?'المدير':esc(m.byName||''))+' · '+dm(m.ts):'—'}</small>
-        ${!Object.values(S.orders).some(z=>z.bundleId&&z.grade===g0&&z.title===x.n)?`<button aria-label="حذف" onclick="delSubject('${esc(g0)}','${x.k}')">×</button>`:''}</div>`}).join('')||'<span class="sub" style="padding:4px 2px">لا توجد مواد بعد</span>'}</div>
+        ${(adm||(m&&m.by===S.me?.id))&&!Object.values(S.orders).some(z=>z.bundleId&&z.grade===g0&&z.title===x.n)?`<button aria-label="حذف" onclick="delSubject('${esc(g0)}','${x.k}')">×</button>`:''}</div>`}).join('')||'<span class="sub" style="padding:4px 2px">لا توجد مواد بعد</span>'}</div>
       <div class="addsub" style="padding:0 10px 10px"><input class="in" id="${id}" placeholder="إضافة مادة لـ ${esc(g0)}" onkeydown="if(event.key==='Enter')addSubject('${esc(g0)}','${id}')"><button class="btn sm pri" onclick="addSubject('${esc(g0)}','${id}')">إضافة</button></div></div>`}).join('')}</div>`).join('')}`;
 }
 /* ── ما أضافه موظفو الطباعة مؤخراً (يظهر للمدير في الرئيسية) ── */
@@ -1655,6 +1850,7 @@ function staffAdds(){
   const wk=Date.now()-7*864e5,out=[];
   Object.values(S.orders).forEach(o=>{if(o.by&&o.by!=='admin'&&!o.bundleId&&(o.created||0)>wk)out.push({ts:o.created,t:'order',o})});
   Object.values(S.orders).forEach(o=>Object.values(o.qtyLog||{}).forEach(q=>{if(q.by!=='admin'&&q.ts>wk)out.push({ts:q.ts,t:'qty',o,q})}));
+  Object.values(S.bundles||{}).forEach(b=>{if(b.by&&b.by!=='admin'&&(b.created||0)>wk)out.push({ts:b.created,t:'bundle',b})});
   Object.entries(S.subjMeta).forEach(([gk,m])=>Object.entries(m||{}).forEach(([k,x])=>{if(x&&x.by&&x.by!=='admin'&&x.ts>wk)out.push({ts:x.ts,t:'subj',x})}));
   return out.sort((a,b)=>b.ts-a.ts);
 }
@@ -1720,11 +1916,16 @@ function closeBundle(id){ask('إغلاق الطلب','سيختفي هذا الط
 function delBundle(id){const b=S.bundles[id];const started=Object.values(S.orders).filter(o=>o.bundleId===id).length;
   ask('حذف طلب الرزم',`سيُحذف طلب ${esc(srcLabel(b))}.${started?` المواد التي بدأت طباعتها (${started}) تبقى في الطلبات.`:''}`,'حذف',async()=>{await R.child('bundles/'+id).remove();UI.bId=null;toast('حُذف الطلب')},true)}
 /* ── نموذج المدير: إدخال حسب الصفوف ── */
-function bundleForm(){
-  window._bsrc='school';let gi=0;
-  sheet(`<h2>طلب حسب الصفوف</h2><p class="sub" style="margin-bottom:14px">لكل صف اختر: <b>بكج</b> (كل المواد بنفس العدد) أو <b>متفرقة</b> (مواد محددة بأعداد مختلفة)</p>
-  <div class="f"><label>الجهة</label><div class="opts"><button class="opt on" style="--c:${SRC.school.c}" onclick="pickB('school',this)">مدرسة</button><button class="opt" style="--c:${SRC.pkg.c}" onclick="pickB('pkg',this)">بكجات</button></div>
-    <div id="bNameWrap" style="margin-top:8px"><input class="in" id="bName" placeholder="اكتب اسم المدرسة" list="bNamesL"><datalist id="bNamesL">${srcNames('school').map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div></div>
+function bundleForm(pkgOnly){
+  window._bsrc=pkgOnly?'pkg':'school';window._pm='grades';let gi=0;
+  sheet(`<h2>${pkgOnly?'طباعة بكجات للمخزون':'طلب حسب الصفوف'}</h2><p class="sub" style="margin-bottom:14px">${pkgOnly?'ما يُطبع هنا يدخل مخزون البكجات بعد اكتماله، ويراه موظف الإدخال':'لكل صف اختر: <b>بكج</b> (كل المواد بنفس العدد) أو <b>متفرقة</b> (مواد محددة بأعداد مختلفة)'}</p>
+  <div class="f" ${pkgOnly?'hidden':''}><label>الجهة</label><div class="opts"><button class="opt on" style="--c:${SRC.school.c}" onclick="pickB('school',this)">مدرسة</button><button class="opt" style="--c:${SRC.pkg.c}" onclick="pickB('pkg',this)">بكجات</button></div>
+    <div id="bNameWrap" style="margin-top:8px" ${pkgOnly?'hidden':''}><input class="in" id="bName" placeholder="اكتب اسم المدرسة" list="bNamesL"><datalist id="bNamesL">${srcNames('school').map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div></div>
+  <div class="f" id="pkgMode" ${pkgOnly?'':'hidden'}><label>طريقة الطباعة</label><div class="opts">
+    <button class="opt on" style="--c:var(--c-glue)" onclick="setPM('grades',this)">أعداد لكل صف<small style="font-weight:400;opacity:.8">كل مادة بعدد الصف</small></button>
+    <button class="opt" style="--c:var(--c-press)" onclick="setPM('single',this)">مفرد<small style="font-weight:400;opacity:.8">الصف، المادة، العدد</small></button></div></div>
+  <div id="modeSingle" hidden><div id="flatRows"></div><button class="btn block" onclick="addFlat()">+ أضف مادة</button></div>
+  <div id="modeGrades">
   ${STAGES.map((st,i)=>`<div class="stg ${i===0?'open':''}" id="stg${i}"><button class="stg-h" onclick="togStg2(${i})"><b>${st.n}</b><span id="stgSum${i}">لم تُدخل</span></button>
     <div class="stg-b" oninput="sumStg(${i})">${st.g.map(g0=>{const id='dl'+(gi++);return `<div class="grow2" data-g="${g0}" data-t="" data-s="${i}">
       <div class="grow2-h"><span>${g0}</span><div class="seg2"><button onclick="setGT(this,'pkg')">بكج</button><button onclick="setGT(this,'mix')">متفرقة</button></div></div>
@@ -1732,10 +1933,16 @@ function bundleForm(){
       <div class="gt-mix" hidden data-dl="${id}"><datalist id="${id}">${subjOf(g0).map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist><div class="mixrows"></div><button class="btn sm block" onclick="addMix(this.parentNode)">+ أضف مادة</button></div>
     </div>`}).join('')}
     <button class="btn block" style="margin-top:8px" onclick="saveStg(${i})">حفظ ${st.n}</button></div></div>`).join('')}
+  </div>
   <div class="calc"><span>المجموع</span><b id="bTot">—</b></div>
   <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn pri" id="bBtn" onclick="saveBundle()">رفع</button></div>`);
 }
-function pickB(k,el){window._bsrc=k;el.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.remove('on'));el.classList.add('on');$('#bNameWrap').hidden=k==='pkg'}
+function pickB(k,el){window._bsrc=k;el.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.remove('on'));el.classList.add('on');$('#bNameWrap').hidden=k==='pkg';$('#pkgMode').hidden=k!=='pkg';if(k!=='pkg')setPM('grades')}
+function setPM(m,el){window._pm=m;if(el){el.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.remove('on'));el.classList.add('on')}
+  $('#modeSingle').hidden=m!=='single';$('#modeGrades').hidden=m==='single';if(m==='single'&&!document.querySelector('#flatRows .frow'))addFlat()}
+function addFlat(){const d=document.createElement('div');d.className='cor cor3 frow';const lid='fl'+Math.random().toString(36).slice(2,7);
+  d.innerHTML=`<select class="in fg" onchange="this.parentNode.querySelector('datalist').innerHTML=subjOf(this.value).map(x=>'<option value=&quot;'+esc(x.n)+'&quot;>').join('')"><option value="">الصف</option>${GRADES.map(g0=>`<option>${g0}</option>`).join('')}</select><input class="in fn" list="${lid}" placeholder="المادة"><datalist id="${lid}"></datalist><input class="in fq" inputmode="numeric" placeholder="العدد"><button class="mx-x" onclick="this.parentNode.remove()">×</button>`;
+  $('#flatRows').appendChild(d);}
 function togStg2(i){const el=$('#stg'+i);el.classList.toggle('open')}
 function setGT(btn,t){const row=btn.closest('.grow2');const same=row.dataset.t===t;row.dataset.t=same?'':t;
   row.querySelectorAll('.seg2 button').forEach(x=>x.classList.toggle('on',!same&&x===btn));
@@ -1765,17 +1972,23 @@ function saveStg(i){sumStg(i);$('#stg'+i).classList.remove('open');$('#stg'+i).c
 async function saveBundle(){
   const src=window._bsrc,srcName=src==='school'?$('#bName').value.trim().replace(/\s+/g,' '):null;
   if(src==='school'&&!srcName)return toast('اكتب اسم المدرسة',true);
-  const grades={},items={},subUp={},over={};
+  const grades={},items={},subUp={},over={};const adm=S.sess.role==='admin',byM=adm?{by:'admin',byName:'المدير'}:{by:S.me.id,byName:S.me.name};
+  if(src==='pkg'&&window._pm==='single'){let bad='';
+    document.querySelectorAll('#flatRows .frow').forEach(r=>{const g0=r.querySelector('.fg').value,n=r.querySelector('.fn').value.trim().replace(/\s+/g,' '),q=Math.floor(toNum(r.querySelector('.fq').value));
+      if(!g0&&!n&&!q)return;if(!g0||!n||!(q>0)){bad='أكمل الصف والمادة والعدد';return}const k=prKey(n);items[g0]=items[g0]||{};items[g0][k]={n,qty:((items[g0][k]||{}).qty||0)+q};
+      if(!subjOf(g0).some(x=>x.k===k)){subUp[`subjects/${gKey(g0)}/${k}`]=n;subUp[`subjMeta/${gKey(g0)}/${k}`]={...byM,grade:g0,name:n,ts:Date.now()}}});
+    if(bad)return toast(bad,true);
+  }else
   for(const row of document.querySelectorAll('.grow2')){
     if(row.dataset.t==='mix'){const bad=[...row.querySelectorAll('.mixr')].some(r=>{const n=r.querySelector('.mn').value.trim(),q=toNum(r.querySelector('.mq').value);return (n&&!(q>0))||(!n&&q>0)});
       if(bad)return toast(`أكمل اسم المادة وعددها في ${row.dataset.g}`,true)}
     const r=readGrow(row);if(!r)continue;const g0=row.dataset.g;
     if(r.t==='pkg'){grades[g0]=r.n;if(Object.keys(r.over).length){over[gKey(g0)]=r.over}}
-    else{items[g0]={};r.it.forEach(x=>{const k=prKey(x.n);items[g0][k]={n:x.n,qty:((items[g0][k]||{}).qty||0)+x.q};subUp[`subjects/${gKey(g0)}/${k}`]=x.n;if(!subMeta(g0,k))subUp[`subjMeta/${gKey(g0)}/${k}`]={by:'admin',byName:'المدير',grade:g0,name:x.n,ts:Date.now()}})}
+    else{items[g0]={};r.it.forEach(x=>{const k=prKey(x.n);items[g0][k]={n:x.n,qty:((items[g0][k]||{}).qty||0)+x.q};subUp[`subjects/${gKey(g0)}/${k}`]=x.n;if(!subMeta(g0,k))subUp[`subjMeta/${gKey(g0)}/${k}`]={...byM,grade:g0,name:x.n,ts:Date.now()}})}
   }
   if(!Object.keys(grades).length&&!Object.keys(items).length)return toast('أدخل بكج أو مواد متفرقة لصف واحد على الأقل',true);
   const id=R.child('bundles').push().key;$('#bBtn').disabled=true;
-  try{await R.update({...subUp,['bundles/'+id]:{id,src,srcName,grades,items,over,created:Date.now(),closed:false}});closeSheet();toast('رُفع الطلب وظهر عند موظفي الطباعة')}
+  try{await R.update({...subUp,['bundles/'+id]:{id,src,srcName,grades,items,over,created:Date.now(),closed:false,...byM}});closeSheet();toast('رُفع الطلب وظهر عند موظفي الطباعة')}
   catch(e){$('#bBtn').disabled=false;toast('تعذر الحفظ: '+e.message,true)}
 }
 function vPrintStage(me){
@@ -1788,7 +2001,7 @@ function vPrintStage(me){
   const ob=openBundles(),bw=bundleWait();
   return `${printTabs()}${ob.length?`<div class="hd"><div><h1>طلبات المدارس والبكجات</h1><div class="sub">${bw.books?`${fmt(bw.books)} كتاب بانتظار الطباعة · `:''}${bw.pk?`${fmt(bw.pk)} بكج · `:''}اضغط على الطلب لترى الصفوف والمواد</div></div></div>
   ${bw.noSub?`<div class="note warn" style="margin:-4px 0 10px">${bw.noSub} صف بكج لم تُضف مواده بعد. ادخل على الطلب ثم الصف، واضغط "إضافة مادة" ليظهر عدد الكتب</div>`:''}<div class="panel" style="margin-bottom:18px">${ob.map(bundleRow).join('')}</div>`:''}
-  <button class="btn pri block" style="margin-bottom:14px" onclick="orderForm()">+ إضافة كتاب للطباعة</button>
+  <div style="display:flex;gap:8px;margin-bottom:14px"><button class="btn pri" style="flex:1" onclick="orderForm()">+ إضافة كتاب للطباعة</button><button class="btn" style="flex:1" onclick="bundleForm(true)">+ طباعة بكجات للمخزون</button></div>
   <div class="hd"><div><h1>بانتظار الطباعة</h1><div class="sub">${list.length?`${fmt(total)} بانتظار الطباعة في ${list.length} طلب`:'لا يوجد شيء بانتظارك الآن'}</div></div>
   <div class="row-end"><b style="color:var(--c-print)">${fmt(rateFor(me,'print'))}</b><small>د.ع للواحد</small></div></div>
   <div class="panel">${list.length?grouped(list,o=>{const js=jobsOf(o);return `<div class="task" style="--c:var(--c-print)">
