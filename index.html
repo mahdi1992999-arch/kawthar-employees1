@@ -416,6 +416,7 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .wphero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#14213d,color-mix(in srgb,var(--c) 55%,#14213d));color:#fff;border-radius:18px;padding:16px;margin:6px 0 14px}.wphero h1{margin:0;color:#fff;font-size:21px}.wphero small{opacity:.8;font-size:12.5px}
 .wrlist{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wrl{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:3px;border-inline-start:3px solid var(--c)}.wrl b{font-size:18px}.wrl small{font-size:11px;color:var(--muted)}.wrl i{font-style:normal;font-size:11px;color:var(--muted)}.wrl i.cust{color:var(--gold);font-weight:700}
 .wrrow{display:flex;gap:6px}.wrrow .in{flex:1}
+.dzone{margin-top:22px;padding:12px;border:1.5px dashed var(--danger,#b42318);border-radius:14px;background:color-mix(in srgb,var(--danger,#b42318) 5%,var(--surface))}.dzone h2{font-size:15px;margin:0 0 4px;color:var(--danger,#b42318)}.dzone .sub{margin-bottom:10px}.frc{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}.frc input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--danger,#b42318)}.frc b{display:block;font-size:14px}.frc small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .qact{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .qact button{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
 .qact i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:19px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
@@ -1495,10 +1496,37 @@ function settingsSheet(){
   <h2 style="font-size:15px;margin:20px 0 6px">مسح الأعداد</h2>
   <p class="sub" style="margin-bottom:8px">يمسح كل الكتب وأعداد الطباعة والكبس والتصميغ والقص والرزم والسبايرول، ويبدأ الخط من الصفر.</p>
   <button class="btn danger block" onclick="resetCounts()">مسح الأعداد</button>
+  <div class="dzone"><h2>🔒 بدء الإنتاج من جديد</h2>
+  <p class="sub">يحذف كل ما تمت طباعته وكل الأجور والتحاسب، ليصبح البرنامج جاهزاً للبدء. يحتاج كلمة مرور المدير.</p>
+  <button class="btn danger block" onclick="fullResetSheet()">حذف كل الإنتاج والأجور…</button></div>
   <h2 style="font-size:15px;margin:20px 0 6px">المظهر</h2>
   <div class="opts">${[['','تلقائي'],['light','فاتح'],['dark','داكن']].map(([v,l])=>`<button class="opt ${(LS.g('kwTheme')||'')===v?'on':''}" onclick="setTheme('${v}')">${l}</button>`).join('')}</div>
   <div class="acts"><button class="btn" onclick="closeSheet()">إغلاق</button></div>`);
 }
+/* حذف كل الإنتاج والأجور — للمدير فقط، بكلمة المرور */
+function fullResetSheet(){if(S.sess?.role!=='admin')return;closeSheet();
+  setTimeout(()=>sheet(`<h2>🔒 تأكيد هوية المدير</h2><p class="sub" style="margin-bottom:12px">اكتب كلمة مرور المدير للمتابعة</p>
+  <div class="f"><input class="in" id="frPass" type="password" inputmode="numeric" autocomplete="off" placeholder="كلمة المرور"></div>
+  <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn pri" id="frBtn" onclick="frCheck()">متابعة</button></div>`),80)}
+async function frCheck(){const b=$('#frBtn');b.disabled=true;
+  try{const ad=(await R.child('config/admin').once('value')).val()||DEFAULT_ADMIN;
+    if(digits($('#frPass').value.trim())!==String(ad.pass)){b.disabled=false;return toast('كلمة المرور غير صحيحة',true)}}catch(e){b.disabled=false;return toast('تعذر التحقق: '+e.message,true)}
+  const nO=Object.keys(S.orders).length,nL=LOGS.length,nS=Object.keys(S.sets||{}).length,nC=coList().length;
+  sheet(`<h2>ماذا تريد أن تحذف؟</h2><p class="sub" style="margin-bottom:12px">اختر ما يُحذف. لا يمكن التراجع بعد الحذف.</p>
+  <label class="frc"><input type="checkbox" id="frP" checked><span><b>الإنتاج — كل ما تمت طباعته</b><small>${fmt(nO)} كتاب على الخط مع أعداد الطباعة والكبس والتصميغ والقص والسبايرول، أوامر الطباعة، طلبات الرزم، حالات النقص، المدارس المكتملة. المخزون يرجع صفراً.</small></span></label>
+  <label class="frc"><input type="checkbox" id="frW" checked><span><b>الأجور والتحاسب</b><small>${fmt(nL)} سجل أجور و${fmt(nS)} دفعة تحاسب — كل الموظفين يبدؤون من صفر.</small></span></label>
+  <label class="frc"><input type="checkbox" id="frC"><span><b>طلبات الزبائن أيضاً</b><small>${fmt(nC)} طلب ودفعاتها، ويرجع الترقيم إلى 00001.</small></span></label>
+  <div class="note" style="margin-top:10px">يبقى كما هو: الموظفون وأرقامهم السرية، الأسعار والأسعار الخاصة، الطابعات، مواد الصفوف، قوائم الأساتذة والمدارس.</div>
+  <div class="f" style="margin-top:12px"><label for="frTxt">للتأكيد اكتب كلمة <b>حذف</b></label><input class="in" id="frTxt" autocomplete="off"></div>
+  <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn danger" id="frGo" onclick="frDo()">احذف الآن</button></div>`)}
+async function frDo(){if(($('#frTxt').value||'').trim()!=='حذف')return toast('اكتب كلمة "حذف" للتأكيد',true);
+  const P=$('#frP').checked,Wg=$('#frW').checked,C=$('#frC').checked;if(!P&&!Wg&&!C)return toast('اختر شيئاً للحذف',true);
+  const up={};if(P)Object.assign(up,{orders:null,bundles:null,pbusy:null,shorts:null,srcdone:null});
+  if(Wg)Object.assign(up,{logs:null,settlements:null});
+  if(C)Object.assign(up,{corders:null,cbatches:null,ccounter:0,ccodes:null,libreg:null,libcodes:null});
+  const b=$('#frGo');b.disabled=true;b.textContent='جارٍ الحذف…';
+  try{await R.update(up);closeSheet();UI.viewWorker=null;UI.viewSrc=null;UI.bId=null;go('dash');toast('✓ تم الحذف — البرنامج جاهز للبدء بالإنتاج')}
+  catch(e){b.disabled=false;b.textContent='احذف الآن';toast('تعذر الحذف: '+e.message,true)}}
 function setTheme(v){LS.s('kwTheme',v);applyTheme();settingsSheet()}
 function applyTheme(){const v=LS.g('kwTheme');if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme}
 async function saveAdmin(){const u=digits($('#sUser').value.trim()),p=digits($('#sPass').value.trim());
