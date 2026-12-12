@@ -610,6 +610,7 @@ const hm=d=>{const x=new Date(d);let h=x.getHours(),m=String(x.getMinutes()).pad
 const LS={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ic={
   home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
+  cart:'<path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/>',
   list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
   chart:'<path d="M5 20V11M11 20V4M17 20v-6M2 20h20"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-6 6.5-6s5.9 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .7 3.3 2.9 3.6 6"/>',
@@ -844,12 +845,12 @@ function draw(){
     ${admin?`<button class="ibtn" aria-label="الإعدادات" onclick="settingsSheet()">${I('gear')}</button>`:''}
     <button class="ibtn" aria-label="مشاركة البرنامج" onclick="shareApp()">${I('share')}</button>
     <button class="ibtn" aria-label="خروج" onclick="ask('تسجيل الخروج','هل تريد الخروج من الحساب؟','خروج',logout)">${I('out')}</button>`;
-  const tabs=admin?[['dash','الرئيسية','home'],['orders','الطلبات','list'],['reports','التقارير','chart'],['team','الموظفون','users'],['rates','الأسعار','tag']]
+  const tabs=admin?[['dash','الرئيسية','home'],['cust','الزبائن','cart'],['orders','الطلبات','list'],['reports','التقارير','chart'],['team','الموظفون','users'],['rates','الأسعار','tag']]
                   :[['tasks','مهامي','check'],['today','أجري اليوم','wallet'],['reports','تقاريري','chart']];
   const cur=admin?UI.tab:UI.wTab;
   $('#nav').innerHTML=tabs.map(([k,l,i])=>`<button class="${cur===k&&!UI.viewWorker&&!UI.viewSrc&&!UI.bId?'on':''}" onclick="go('${k}')">${I(i)}<span>${l}</span></button>`).join('');
   let h;
-  if(admin)h=UI.bId?vBundlePage(true):UI.viewSrc?vSrcPage():UI.viewWorker?vWorkerPage():({dash:vDash,orders:vOrders,reports:vReports,team:vTeam,rates:vRates})[UI.tab]();
+  if(admin)h=UI.bId?vBundlePage(true):UI.viewSrc?vSrcPage():UI.viewWorker?vWorkerPage():({dash:vDash,cust:vAdminCo,orders:vOrders,reports:vReports,team:vTeam,rates:vRates})[UI.tab]();
   else h=!S.me?'<div class="empty">جارٍ تحميل حسابك…</div>':payBanner()+shortBanner()+({tasks:vWTasks,today:vWToday,reports:vWReports})[UI.wTab]();
   const m=$('#main');const y=window.scrollY;window._coFocus=document.activeElement&&document.activeElement.id==='coQ';m.innerHTML=h;
   if(UI.q&&$('#oSearch')){$('#oSearch').value=UI.q;filterRows(UI.q)}
@@ -898,7 +899,7 @@ function vDash(){
   const top=Object.entries(byW).sort((a,b)=>b[1].amt-a[1].amt);
   const co=coStats(r),un=curBatch().filter(c=>!c.reg).length+oldUnreg().length,shN=Object.keys(shortNeeds()).length,wk=Date.now()-7*864e5,shR=Object.values(S.shorts).filter(x=>x.ts>wk&&!x.cancelled).length,hr=today.getHours();
   libInit();const lnA=libNew();
-  const att=[un?['danger',`${un} طلب زبون لم يُدخل في برنامج التوصيل`,"UI.oFilter='corders';UI.coTab='cur';go('orders')"]:null,lnA?['danger',`${lnA} طلب مكتبة جديد لم يُدخل في برنامج التوصيل`,"UI.oFilter='corders';UI.coTab='lib';go('orders')"]:null,
+  const att=[un?['danger',`${un} طلب زبون لم يُدخل في برنامج التوصيل`,"UI.coTab='cur';go('cust')"]:null,lnA?['danger',`${lnA} طلب مكتبة جديد لم يُدخل في برنامج التوصيل`,"UI.coTab='lib';go('cust')"]:null,
     shN?['danger',`مخزون البكجات لا يكفي طلبات الزبائن في ${shN} صف`,"UI.oFilter='stock';UI.stk=null;UI.stkG=null;go('orders')"]:null,
     shR?['gold',`${shR} حالة نقص في الإنتاج هذا الأسبوع`,"shortsSheet()"]:null,
     allJobs().length?['info',`${allJobs().length} دفعة قيد الطباعة الآن`,"UI.oFilter='jobs';go('orders')"]:null].filter(Boolean);
@@ -913,7 +914,7 @@ function vDash(){
   <div class="kpis">
     <div class="kpi" style="--c:var(--c-print)"><span>طُبع اليوم</span><b>${fmt(t.st.print.qty)}</b><small>كتاب وملزمة</small></div>
     <div class="kpi" style="--c:var(--c-cut)"><span>اكتمل اليوم</span><b>${fmt(t.st.cut.qty+t.st.spiral.qty)}</b><small>جاهز</small></div>
-    <button class="kpi" style="--c:var(--c-entry)" onclick="UI.oFilter='corders';UI.coTab='cur';go('orders')"><span>طلبات الزبائن اليوم</span><b>${fmt(co.n)}</b><small>${money(co.amt)}</small></button>
+    <button class="kpi" style="--c:var(--c-entry)" onclick="UI.coTab='cur';go('cust')"><span>طلبات الزبائن اليوم</span><b>${fmt(co.n)}</b><small>${money(co.amt)}</small></button>
     <div class="kpi" style="--c:var(--gold)"><span>أجور اليوم</span><b>${fmt(t.amt)}</b><small>دينار</small></div>
   </div>
   ${lowBanner()}
@@ -977,12 +978,12 @@ function vOrders(){
   if(UI.oFilter==='bundles')return vAdminBundles();
   if(UI.oFilter==='subjects')return vSubjects();
   if(UI.oFilter==='prints')return ordersHead()+vPrints();
-  if(UI.oFilter==='corders')return ordersHead()+vAdminCo();
+  if(UI.oFilter==='corders')UI.oFilter='active';
   if(UI.oFilter==='stock')return ordersHead()+`<div class="hd"><div><h2>مخزون البكجات والكتب</h2><div class="sub">جاهز للبيع، وأين وصل الباقي</div></div></div>`+stockHead()+vStock();
   const all=Object.values(S.orders);const act=all.filter(o=>!isDone(o)).sort(ordSort);const done=all.filter(isDone).sort((a,b)=>(b.doneTs||0)-(a.doneTs||0));
   const list=(UI.oFilter==='active'?act:UI.oFilter==='done'?done:[...act,...done]).slice().sort(natSort);
   return `<div class="hd"><h1>الطلبات</h1><div style="display:flex;gap:6px"><button class="btn" onclick="bundleForm()">حسب الصفوف</button><button class="btn pri" onclick="orderForm()">طلب جديد</button></div></div>
-  <div class="chips">${[['corders','طلبات الزبائن',coList().filter(c=>!c.out).length||''],['stock','المخزون',''],['prints','المطبوعات',''],['active','على الخط',act.length],['done','منجزة',done.length],['all','الكل',all.length],['jobs','أوامر الطباعة',allJobs().length],['bundles','طلبات الرزم',Object.keys(S.bundles).length],['src','حسب الجهة',new Set(all.map(srcKey)).size],['subjects','مواد الصفوف',GRADES.reduce((s,g0)=>s+subjOf(g0).length,0)]].map(([k,l,n])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}render()">${l}${n!==''?`<span class="c">${n}</span>`:''}</button>`).join('')}</div>
+  <div class="chips">${[['stock','المخزون',''],['prints','المطبوعات',''],['active','على الخط',act.length],['done','منجزة',done.length],['all','الكل',all.length],['jobs','أوامر الطباعة',allJobs().length],['bundles','طلبات الرزم',Object.keys(S.bundles).length],['src','حسب الجهة',new Set(all.map(srcKey)).size],['subjects','مواد الصفوف',GRADES.reduce((s,g0)=>s+subjOf(g0).length,0)]].map(([k,l,n])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}render()">${l}${n!==''?`<span class="c">${n}</span>`:''}</button>`).join('')}</div>
   <input class="in search" id="oSearch" type="search" placeholder="ابحث باسم الكتاب أو الصف" oninput="UI.q=this.value;filterRows(this.value)">
   ${UI.oFilter==='done'&&done.length?`<div style="text-align:left;margin:-2px 0 8px"><button class="btn sm danger" onclick="delDoneOrders()">حذف كل الطلبات المنجزة</button></div>`:''}
   <div class="panel" id="oList">${list.length?grouped(list,orderRow,true):`<div class="empty">${UI.oFilter==='done'?'لم يكتمل أي طلب بعد':'لا توجد طلبات. اضغط "طلب جديد" للبدء'}</div>`}</div>`;
@@ -1006,7 +1007,7 @@ function vSources(){
   const list=all.filter(e=>f==='all'||e.src===f).sort((a,b)=>natSort({src:a.src,srcName:a.srcName,grade:'',title:''},{src:b.src,srcName:b.srcName,grade:'',title:''}));
   const cnt=t=>all.filter(e=>t==='all'||e.src===t).length;
   return `<div class="hd"><h1>الطلبات</h1><div style="display:flex;gap:6px"><button class="btn" onclick="bundleForm()">حسب الصفوف</button><button class="btn pri" onclick="orderForm()">طلب جديد</button></div></div>
-  <div class="chips">${[['corders','طلبات الزبائن'],['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}${k==='stock'?'UI.stv=null;UI.stk=null;UI.stkG=null;':''}render()">${l}</button>`).join('')}</div>
+  <div class="chips">${[['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}${k==='stock'?'UI.stv=null;UI.stk=null;UI.stkG=null;':''}render()">${l}</button>`).join('')}</div>
   <div class="seg-ctl" style="grid-template-columns:repeat(5,1fr)">${[['all','الكل'],['school','مدارس'],['teacher','ملازم'],['pkg','بكجات'],['notebook','دفاتر']].map(([k,l])=>`<button class="${f===k?'on':''}" onclick="UI.srcF='${k}';render()">${l} <span class="muted">${cnt(k)}</span></button>`).join('')}</div>
   <input class="in search" style="margin-top:10px" id="oSearch" type="search" placeholder="ابحث باسم المدرسة أو الأستاذ" oninput="UI.q=this.value;filterRows(this.value)">
   <div class="panel" id="oList">${list.length?list.map(e=>`<button class="row" data-q="${esc(srcLabel(e).toLowerCase())}" onclick="openSrc('${encodeURIComponent(e.key)}')">
@@ -1016,11 +1017,11 @@ function vSources(){
   :`<div class="empty"><b>لا توجد جهات بعد</b>عند إضافة طلب واختيار المدرسة أو الأستاذ أو البكجات يظهر هنا</div>`}</div>`;
 }
 function ordersHead(){return `<div class="hd"><h1>الطلبات</h1><div style="display:flex;gap:6px"><button class="btn" onclick="bundleForm()">حسب الصفوف</button><button class="btn pri" onclick="orderForm()">طلب جديد</button></div></div>
-  <div class="chips">${[['corders','طلبات الزبائن'],['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}${k==='stock'?'UI.stv=null;UI.stk=null;UI.stkG=null;':''}render()">${l}</button>`).join('')}</div>`}
+  <div class="chips">${[['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}${k==='stock'?'UI.stv=null;UI.stk=null;UI.stkG=null;':''}render()">${l}</button>`).join('')}</div>`}
 function vAdminCo(){
   const u=UI.per.unit,r=range(u,UI.per.anchor),st=coStats(r),t=['cur','lib','hist','all'].includes(UI.coTab)?UI.coTab:'cur';libInit();const ln=libNew();
   const byS={};coList().filter(c=>c.ts>=r.s&&c.ts<r.e).forEach(c=>{(byS[c.byName||'—']=byS[c.byName||'—']||{n:0,a:0}).n++;byS[c.byName||'—'].a+=+c.price||0});
-  return `<div class="hd"><div><h2>طلبات الزبائن</h2><div class="sub">يضيفها التواصل الاجتماعي، ويسجّلها موظف الإدخال</div></div><button class="btn sm pri" onclick="coForm()">+ طلب زبون</button></div>
+  return `<div class="hd"><div><h1>طلبات الزبائن</h1><div class="sub">يضيفها التواصل الاجتماعي والمدير، ويُدخلها موظف الإدخال</div></div><button class="btn pri" onclick="coForm()">+ إضافة طلب</button></div>
   ${coSearchBox('admin')}<div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
   ${periodBar()}
   <div class="tiles" style="margin-top:12px"><div class="tile"><span>طلبات ${u==='day'?'اليوم':'الفترة'}</span><b>${fmt(st.n)}</b><small>${money(st.amt)}</small></div><div class="tile"><span>خرجت للتوصيل</span><b style="color:var(--ok)">${fmt(st.out)}</b><small>${money(st.outAmt)}</small></div><div class="tile"><span>الدفعة الحالية</span><b>${fmt(st.cur)}</b><small><span class="neg">${fmt(st.unreg)} لم يُدخل</span></small></div></div>
@@ -1032,7 +1033,7 @@ function vAdminCo(){
 function vAdminBundles(){
   const bs=Object.values(S.bundles).sort((a,b)=>(b.created||0)-(a.created||0));
   return `<div class="hd"><h1>الطلبات</h1><div style="display:flex;gap:6px"><button class="btn" onclick="bundleForm()">حسب الصفوف</button><button class="btn pri" onclick="orderForm()">طلب جديد</button></div></div>
-  <div class="chips">${[['corders','طلبات الزبائن'],['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}${k==='stock'?'UI.stv=null;UI.stk=null;UI.stkG=null;':''}render()">${l}</button>`).join('')}</div>
+  <div class="chips">${[['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}${k==='stock'?'UI.stv=null;UI.stk=null;UI.stkG=null;':''}render()">${l}</button>`).join('')}</div>
   <div class="panel">${bs.length?bs.map(bundleRow).join(''):`<div class="empty"><b>لا توجد طلبات رزم</b>اضغط "حسب الصفوف" لإدخال طلب مدرسة أو بكجات بعدد الرزم لكل صف</div>`}</div>`;
 }
 function vAdminJobs(){
@@ -1040,7 +1041,7 @@ function vAdminJobs(){
   const r=range('day',new Date()),tl=LOGS.filter(l=>l.stage==='print'&&inR(l,r));
   const byP={};tl.forEach(l=>{const k=l.printer||'غير محدد';byP[k]=(byP[k]||0)+l.qty});const pr=Object.entries(byP).filter(([,v])=>v).sort((a,b)=>b[1]-a[1]);const tot=pr.reduce((s,[,v])=>s+v,0);
   return `<div class="hd"><h1>الطلبات</h1><div style="display:flex;gap:6px"><button class="btn" onclick="bundleForm()">حسب الصفوف</button><button class="btn pri" onclick="orderForm()">طلب جديد</button></div></div>
-  <div class="chips">${[['corders','طلبات الزبائن'],['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}${k==='stock'?'UI.stv=null;UI.stk=null;UI.stkG=null;':''}render()">${l}</button>`).join('')}</div>
+  <div class="chips">${[['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}${k==='stock'?'UI.stv=null;UI.stk=null;UI.stkG=null;':''}render()">${l}</button>`).join('')}</div>
   <div class="tiles"><div class="tile"><span>بانتظار الطباعة</span><b>${fmt(wait.reduce((s,o)=>s+unstarted(o),0))}</b><small>${wait.length} طلب</small></div>
     <div class="tile"><span>قيد الطباعة</span><b style="color:var(--c-print)">${fmt(js.reduce((s,j)=>s+j.qty,0))}</b><small>${js.length} دفعة</small></div>
     <div class="tile"><span>طُبع اليوم</span><b>${fmt(tot)}</b><small>على ${pr.length} طابعة</small></div></div>
