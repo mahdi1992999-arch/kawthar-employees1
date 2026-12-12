@@ -417,6 +417,7 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .wrlist{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wrl{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:3px;border-inline-start:3px solid var(--c)}.wrl b{font-size:18px}.wrl small{font-size:11px;color:var(--muted)}.wrl i{font-style:normal;font-size:11px;color:var(--muted)}.wrl i.cust{color:var(--gold);font-weight:700}
 .wrrow{display:flex;gap:6px}.wrrow .in{flex:1}
 .dzone{margin-top:22px;padding:12px;border:1.5px dashed var(--danger,#b42318);border-radius:14px;background:color-mix(in srgb,var(--danger,#b42318) 5%,var(--surface))}.dzone h2{font-size:15px;margin:0 0 4px;color:var(--danger,#b42318)}.dzone .sub{margin-bottom:10px}.frc{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}.frc input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--danger,#b42318)}.frc b{display:block;font-size:14px}.frc small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.ptag{--c:#6b7280;font-weight:700}.paperwarn{border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:15px;background:#f1f5f9;border:1.5px solid #64748b}.paperwarn.p-g{background:#ecfeff;border-color:#0e7490;color:#0e7490}.paperwarn.p-m{background:#f5f3ff;border-color:#7c3aed;color:#6d28d9}.ptag.p-g{--c:#0e7490}.ptag.p-m{--c:#7c3aed}.ptag.p-n{--c:#57534e}
 .qact{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .qact button{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
 .qact i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:19px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
@@ -885,12 +886,15 @@ function go(k){UI.wSrc=null;UI.sTab='wait';UI.viewWorker=null;UI.viewSrc=null;UI
 function progBar(o){
   return `<div class="prog">${routeStages(o).map(k=>`<span class="seg" style="--c:var(--c-${k})" title="${ST[k].n}"><i style="width:${Math.min(100,g(o,k)/o.qty*100)}%"></i></span>`).join('')}</div>`;
 }
+/* نوع الورق للملازم */
+const PAPER={n:'ورق عادي',g:'زيتي لماع',m:'زيتي طافي'};
+const paperTag=o=>o&&o.paper&&PAPER[o.paper]?`<span class="tag ptag p-${o.paper}">📄 ${PAPER[o.paper]}</span>`:'';
 function routeTag(o){const r=o.route||fixedRoute(o.src);return r==='spiral'?`<span class="tag" style="--c:var(--c-spiral)">سبايرول</span>`:r==='normal'?`<span class="tag" style="--c:var(--c-press)">تصميغ</span>`:`<span class="tag">التجليد يحدده موظف الطباعة</span>`}
 function orderRow(o){
   const f=finished(o);
   return `<button class="row" data-q="${esc((o.title+' '+o.grade+' '+srcLabel(o)).toLowerCase())}" onclick="openOrder('${o.id}')">
     <div class="row-top"><div class="row-main">${srcTag(o)}<div class="row-t xrow">${o.urgent?'<span class="flag">مستعجل</span>':''}${esc(o.title)}${S.sess.role==='admin'?xBtn(`delItem('${o.id}')`,'مسح '+o.title):''}</div>
-    <div class="row-s"><span>${esc(o.grade)}</span>${routeTag(o)}${o.printer?`<span>الطابعة: ${esc(o.printer)}</span>`:''}${o.byName?`<span>أضافه ${esc(o.byName)}</span>`:''}</div></div>
+    <div class="row-s"><span>${esc(o.grade)}</span>${routeTag(o)}${paperTag(o)}${o.printer?`<span>الطابعة: ${esc(o.printer)}</span>`:''}${o.byName?`<span>أضافه ${esc(o.byName)}</span>`:''}</div></div>
     <div class="row-end"><b>${fmt(f)}</b><small>منجز من ${fmt(o.qty)}</small></div></div>${progBar(o)}${whoLine(o)}</button>`;
 }
 function periodBar(){
@@ -1161,7 +1165,7 @@ function vSrcPage(){
 function orderForm(id){
   const pre=!id&&window._pre?window._pre:null;window._pre=null;
   const o=id?S.orders[id]:pre;const canRoute=!id||(g(o,'press')===0&&g(o,'spiral')===0);
-  window._route=o?.route||'';window._src=o?.src||'';
+  window._route=o?.route||'';window._src=o?.src||'';window._paper=o?.paper||'';
   sheet(`<h2>${o?'تعديل الطلب':'طلب جديد'}</h2><p class="sub" style="margin-bottom:14px">${o?'':'يظهر الطلب فوراً عند موظفي الطباعة'}</p>
   <div class="f"><label>الجهة</label><div class="opts three">
     ${Object.entries(SRC).map(([k,v])=>`<button class="opt ${window._src===k?'on':''}" style="--c:${v.c}" onclick="pickSrc('${k}',this)">${v.n==='مدارس'?'مدرسة':v.n}</button>`).join('')}</div>
@@ -1170,13 +1174,14 @@ function orderForm(id){
   <div class="f"><label for="oTitle" id="titleLbl">${isNb(o)?'اسم الدفتر':'اسم الكتاب أو المادة'}</label><input class="in" id="oTitle" value="${esc(id?o?.title||'':'')}" placeholder="${isNb(o)?'مثال: دفتر رسم، دفتر مربعات':'مثال: ملزمة الرياضيات'}"><div class="pchips" id="subChips"></div></div>
   <div class="f" id="pagesWrap" ${isNb(o)?'':'hidden'}><label for="oPages">عدد صفحات الدفتر</label><input class="in" id="oPages" inputmode="numeric" value="${o?.pages||''}" placeholder="مثال: 60"></div>
   <div class="f"><label for="oQty" id="qtyLbl">${isNb(o)?'العدد المطلوب للطباعة':'العدد المطلوب'}</label><input class="in" id="oQty" inputmode="numeric" value="${id&&o?o.qty:''}" placeholder="0">${o&&g(o,'print')?`<div class="hint">طُبع منه ${fmt(g(o,'print'))}، لا يمكن أن يقل العدد عن ذلك</div>`:''}</div>
+  <div class="f" id="paperBox" ${window._src==='teacher'?'':'hidden'}><label>نوع الورق <b style="color:var(--danger)">*</b></label><div class="opts three3">${Object.entries(PAPER).map(([k,l])=>`<button class="opt ${window._paper===k?'on':''}" style="--c:var(--c-print)" onclick="window._paper='${k}';this.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',b===this))">${l}</button>`).join('')}</div></div>
   <div class="f" id="routeFixed" ${fixedRoute(window._src)&&canRoute?'':'hidden'}><label>نوع التجليد</label><div class="note"><span class="tag" style="--c:var(--c-press)">تصميغ</span> <span class="sub">— تلقائي للمدارس والبكجات والدفاتر</span></div></div>
   <div class="f" id="routeBox" ${fixedRoute(window._src)&&canRoute?'hidden':''}><label>نوع التجليد</label>
     ${canRoute?`<div class="opts" id="routeOpts">
       <button class="opt ${!window._route?'on':''}" onclick="pickRoute('',this)">يحدده موظف الطباعة</button>
       <button class="opt ${window._route==='normal'?'on':''}" style="--c:var(--c-press)" onclick="pickRoute('normal',this)">كبس وتصميغ وقص</button>
       <button class="opt ${window._route==='spiral'?'on':''}" style="--c:var(--c-spiral)" onclick="pickRoute('spiral',this)">سبايرول</button></div>`
-    :`<div class="note">${routeTag(o)} <span class="sub">— بدأ العمل على هذا المسار، لا يمكن تغييره الآن</span></div>`}</div>
+    :`<div class="note">${routeTag(o)}${paperTag(o)} <span class="sub">— بدأ العمل على هذا المسار، لا يمكن تغييره الآن</span></div>`}</div>
   <div class="f"><label class="toggle"><span>طلب مستعجل (يظهر أول القائمة)</span><input type="checkbox" id="oUrg" ${o?.urgent?'checked':''}></label></div>
   <div class="f"><label for="oNotes">ملاحظات للموظفين</label><textarea class="in" id="oNotes" placeholder="اختياري">${esc(o?.notes||'')}</textarea></div>
   ${id?'':`<button class="btn block again" id="againBtn" onclick="saveOrder('',1)">${isNb(o)?'إضافة + دفتر آخر':'إضافة + مادة أخرى لنفس '+(o?.src==='teacher'?'الأستاذ':'الصف')}</button>`}
@@ -1204,7 +1209,7 @@ function ofChips(){const src=window._src;const sc=$('#srcChips'),gc=$('#grChips'
   const hv=ex.filter(o=>o.grade===gr);
   tc.innerHTML=(hv.length?`<small>موجودة في ${esc(gr)}:</small>`+hv.map(o=>`<span class="pchip done">✓ ${esc(o.title)}</span>`).join(''):'')+(cat.length?`<small>مواد ${esc(gr)} — اضغط للاختيار:</small>`+cat.map(n=>`<button type="button" class="pchip" data-v="${esc(n)}" onclick="$('#oTitle').value=this.dataset.v;this.parentNode.querySelectorAll('.pchip').forEach(b=>b.classList.toggle('on',b===this))">${esc(n)}</button>`).join(''):'')}
 function pickSrc(k,el){window._src=k;el.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.remove('on'));el.classList.add('on');
-  const nb=k==='notebook';$('#gradeWrap').hidden=nb||k==='teacher';const ab=$('#againBtn');if(ab)ab.textContent=nb?'إضافة + دفتر آخر':'إضافة + مادة أخرى لنفس '+(k==='teacher'?'الأستاذ':'الصف');if($('#routeOpts')){$('#routeBox').hidden=!!fixedRoute(k);$('#routeFixed').hidden=!fixedRoute(k)}$('#pagesWrap').hidden=!nb;$('#titleLbl').textContent=nb?'اسم الدفتر':'اسم الكتاب أو المادة';
+  const nb=k==='notebook';$('#gradeWrap').hidden=nb||k==='teacher';const pb=$('#paperBox');if(pb)pb.hidden=k!=='teacher';const ab=$('#againBtn');if(ab)ab.textContent=nb?'إضافة + دفتر آخر':'إضافة + مادة أخرى لنفس '+(k==='teacher'?'الأستاذ':'الصف');if($('#routeOpts')){$('#routeBox').hidden=!!fixedRoute(k);$('#routeFixed').hidden=!fixedRoute(k)}$('#pagesWrap').hidden=!nb;$('#titleLbl').textContent=nb?'اسم الدفتر':'اسم الكتاب أو المادة';
   $('#oTitle').placeholder=nb?'مثال: دفتر رسم، دفتر مربعات':'مثال: ملزمة الرياضيات';$('#qtyLbl').textContent=nb?'العدد المطلوب للطباعة':'العدد المطلوب';
   const w=$('#srcNameWrap'),i=$('#oSrcName');w.hidden=!SRC[k].ask;i.placeholder=SRC[k].ask?'اكتب '+SRC[k].ask:'';$('#srcNamesL').innerHTML=srcNames(k).map(x=>`<option value="${esc(x)}">`).join('');ofChips()}
 function pickRoute(r,el){window._route=r;el.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.remove('on'));el.classList.add('on')}
@@ -1215,8 +1220,9 @@ async function saveOrder(id,again){
   if(!src)return toast('اختر الجهة: بكجات أو مدرسة أو ملازم',true);if(SRC[src].ask&&!srcName)return toast('اكتب '+SRC[src].ask,true);
   if(nb&&!title)return toast('اكتب اسم الدفتر',true);if(nb&&!(pages>0))return toast('اكتب عدد صفحات الدفتر',true);
   if(!grade)return toast('اختر الصف',true);if(!title)return toast('اكتب اسم الكتاب',true);if(qty<=0)return toast('اكتب العدد المطلوب',true);
+  if(src==='teacher'&&!PAPER[window._paper])return toast('اختر نوع الورق: عادي أو زيتي لماع أو زيتي طافي',true);
   const isAdm=S.sess.role==='admin',printer=(id&&S.orders[id]?.printer)||'';
-  const data={src,srcName,pages,grade,title,qty,printer:printer||null,urgent:$('#oUrg').checked,notes:$('#oNotes').value.trim()};
+  const data={src,srcName,pages,grade,title,qty,paper:src==='teacher'?window._paper:null,printer:printer||null,urgent:$('#oUrg').checked,notes:$('#oNotes').value.trim()};
   try{
     if(id){
       const o=S.orders[id];if(qty<g(o,'print')+jobsQty(o))return toast('العدد أقل من المطبوع وقيد الطباعة ('+(g(o,'print')+jobsQty(o))+')',true);
@@ -1231,7 +1237,7 @@ async function saveOrder(id,again){
       const by=S.sess.role==='admin'?{by:'admin',byName:null}:{by:S.me.id,byName:S.me.name};
       await R.child('orders/'+k).set({...data,...by,id:k,route:fixedRoute(src)||window._route||null,created:Date.now()});
       if(isSrcDone(srcKey(data)))R.child('srcdone/'+sdKey(srcKey(data))).remove().catch(()=>{});toast('أُضيف الكتاب وظهر في قائمة الطباعة');
-      if(again){window._pre={src,srcName,grade:nb?'':grade,pages:nb?pages:null,printer:printer||'',route:window._route||''};closeSheet();setTimeout(()=>orderForm(),120);return}
+      if(again){window._pre={src,srcName,paper:data.paper,grade:nb?'':grade,pages:nb?pages:null,printer:printer||'',route:window._route||''};closeSheet();setTimeout(()=>orderForm(),120);return}
     }
     closeSheet();
   }catch(e){toast('تعذر الحفظ: '+e.message,true)}
@@ -1246,7 +1252,7 @@ function openOrder(id){
   logs.forEach(l=>{const k=l.workerId+'|'+l.stage;(byW[k]=byW[k]||{w:l.workerId,name:l.workerName,stage:l.stage,qty:0});byW[k].qty+=l.qty});
   const stg=o.route?routeStages(o):['print'];
   sheet(`${srcTag(o)}<h2>${o.urgent?'<span class="flag">مستعجل</span>':''}${esc(o.title)}</h2>
-  <div class="row-s" style="margin-bottom:12px"><span>${esc(o.grade)}</span>${routeTag(o)}${o.printer?`<span>الطابعة: <b>${esc(o.printer)}</b></span>`:''}<span>أُضيف ${dm(o.created)}${o.byName?' بواسطة '+esc(o.byName):''}</span>${o.doneTs?`<span style="color:var(--ok);font-weight:600">اكتمل ${dm(o.doneTs)}</span>`:''}</div>
+  <div class="row-s" style="margin-bottom:12px"><span>${esc(o.grade)}</span>${routeTag(o)}${paperTag(o)}${o.printer?`<span>الطابعة: <b>${esc(o.printer)}</b></span>`:''}<span>أُضيف ${dm(o.created)}${o.byName?' بواسطة '+esc(o.byName):''}</span>${o.doneTs?`<span style="color:var(--ok);font-weight:600">اكتمل ${dm(o.doneTs)}</span>`:''}</div>
   ${o.notes?`<div class="note warn" style="margin-bottom:12px">${esc(o.notes)}</div>`:''}
   <div class="panel"><table class="tbl"><thead><tr><th>المرحلة</th><th class="n">أُنجز</th><th class="n">بانتظارها</th></tr></thead><tbody>
   ${jobsQty(o)?`<tr><td><span class="tag" style="--c:var(--c-print)">قيد الطباعة</span></td><td class="n"><b>${fmt(jobsQty(o))}</b></td><td class="n">—</td></tr>`:''}
@@ -1672,7 +1678,7 @@ function vWTasks(){
   <div class="row-end"><b style="color:var(--c-${k})">${fmt(rateFor(me,k))}</b><small>د.ع للكتاب</small></div></div>
   ${list.length?stageFolders(k,list,o=>`<div class="task" style="--c:var(--c-${k})">
     <div class="row-t">${o.urgent?'<span class="flag">مستعجل</span>':''}${esc(o.title)} <span class="gr">${esc(o.grade)}</span></div>
-    <div class="row-s">${k==='print'?routeTag(o):''}<span>المطلوب ${fmt(o.qty)}</span>${k==='print'&&o.printer?`<span>الطابعة: ${esc(o.printer)}</span>`:''}${k==='print'&&g(o,'print')?`<span>طُبع ${fmt(g(o,'print'))}</span>`:''}</div>
+    <div class="row-s">${k==='print'?routeTag(o):''}${paperTag(o)}<span>المطلوب ${fmt(o.qty)}</span>${k==='print'&&o.printer?`<span>الطابعة: ${esc(o.printer)}</span>`:''}${k==='print'&&g(o,'print')?`<span>طُبع ${fmt(g(o,'print'))}</span>`:''}</div>
     ${o.notes?`<div class="note warn">${esc(o.notes)}</div>`:''}
     ${PREV[k]&&batchesOf(o,PREV[k]).length?`<div class="batches"><span>وصل من ${ST[PREV[k]].n}:</span>${batchesOf(o,PREV[k]).map(b=>`<span class="bchip">${esc(b.name)} <b>${fmt(b.n)}</b></span>`).join('')}</div>`:''}
     <div class="ready"><b>${fmt(avail(o,k))}</b><span class="sub">${k==='print'?'متبقٍ للطباعة':'جاهز لك الآن'}</span><span style="flex:1"></span>${k==='print'&&o.by===me.id&&!g(o,'print')?`<button class="link" onclick="orderForm('${o.id}')">تعديل</button><button class="link" style="color:var(--danger);margin-right:12px" onclick="delOrder('${o.id}')">حذف</button>`:''}${k==='print'&&myPrinted(o.id,me.id)>0?`<button class="link" onclick="editPrinted('${o.id}')">تعديل المطبوع</button><button class="link" style="margin-right:12px" onclick="openOrder('${o.id}')">التفاصيل</button>`:''}</div>
@@ -2674,7 +2680,7 @@ function vPrintStage(me){
   <div class="row-end"><b style="color:var(--c-print)">${fmt(rateFor(me,'print'))}</b><small>د.ع للواحد</small></div></div>
   <div class="panel">${list.length?grouped(list,o=>{const js=jobsOf(o);return `<div class="task" style="--c:var(--c-print)">
     <div class="row-t xrow">${o.urgent?'<span class="flag">مستعجل</span>':''}${esc(o.title)} <span class="gr">${esc(o.grade)}</span>${xBtn(`delItem('${o.id}')`,'مسح '+o.title)}</div>
-    <div class="row-s">${routeTag(o)}<span>المطلوب ${fmt(o.qty)}</span>${g(o,'print')?`<span>طُبع ${fmt(g(o,'print'))}</span>`:''}${js.length?`<span style="color:var(--c-print);font-weight:600">قيد الطباعة ${fmt(jobsQty(o))}</span>`:''}</div>
+    <div class="row-s">${routeTag(o)}${paperTag(o)}<span>المطلوب ${fmt(o.qty)}</span>${g(o,'print')?`<span>طُبع ${fmt(g(o,'print'))}</span>`:''}${js.length?`<span style="color:var(--c-print);font-weight:600">قيد الطباعة ${fmt(jobsQty(o))}</span>`:''}</div>
     ${o.notes?`<div class="note warn">${esc(o.notes)}</div>`:''}
     ${js.length?`<div class="batches">${js.map(j=>`<span class="bchip">${esc(j.printer)} <b>${fmt(j.qty)}</b></span>`).join('')}</div>`:''}
     <div class="ready"><b>${fmt(unstarted(o))}</b><span class="sub">متبقٍ للطباعة</span><span style="flex:1"></span><button class="link" style="margin-left:12px" onclick="qtySheet('${o.id}')">تعديل العدد</button>${o.by===me.id&&!g(o,'print')&&!js.length?`<button class="link" onclick="orderForm('${o.id}')">تعديل</button><button class="link" style="color:var(--danger);margin-right:12px" onclick="delOrder('${o.id}')">حذف</button>`:''}${g(o,'print')||js.length?`<button class="link" style="margin-right:12px" onclick="openOrder('${o.id}')">التفاصيل</button>`:''}</div>
@@ -2686,6 +2692,7 @@ function startSheet(id){
   const o=S.orders[id];if(!o)return;const rem=unstarted(o);if(rem<=0)return toast('لا يوجد عدد متبقٍ لهذا الكتاب',true);
   window._pr=null;window._route=o.route||fixedRoute(o.src)||'';window._rem=rem;const prs=printers();
   sheet(`<h2>ابدأ الطباعة</h2><p class="sub" style="margin-bottom:12px">${esc(srcLabel(o))} — ${esc(o.grade)} — ${esc(o.title)}</p>
+  ${o.paper&&PAPER[o.paper]?`<div class="paperwarn p-${o.paper}">📄 نوع الورق: <b>${PAPER[o.paper]}</b></div>`:''}
   <div class="bignum"><span>العدد الكلي المتبقي للطباعة</span><b>${fmt(rem)}</b><small>${unitW(o)} — من أصل ${fmt(o.qty)}${g(o,'print')?` · طُبع ${fmt(g(o,'print'))}`:''}${jobsQty(o)?` · قيد الطباعة ${fmt(jobsQty(o))}`:''}</small></div>
   ${!o.route&&fixedRoute(o.src)?`<div class="note" style="margin:0 0 12px">بعد الطباعة يذهب إلى <b>الكبس والتصميغ</b> تلقائياً</div>`:''}
   ${!o.route&&!fixedRoute(o.src)?`<div class="f"><label>بعد الطباعة يذهب إلى ${o.src==='teacher'?'<small class="muted">(ملزمة)</small>':''}</label><div class="opts">
@@ -2821,7 +2828,7 @@ function vPrinted(me){
   return `${printTabs()}<div class="hd"><div><h1>تمت طباعته</h1><div class="sub">راجع المطبوع وعدّله إذا لم تكتمل الطباعة</div></div></div>
   <div class="panel">${list.length?grouped(list,o=>{const mine=myPrinted(o.id,me.id);return `<div class="task" style="--c:var(--c-print)">
     <div class="row-t">${esc(o.title)} <span class="gr">${esc(o.grade)}</span></div>
-    <div class="row-s">${routeTag(o)}${o.printer?`<span>الطابعة: ${esc(o.printer)}</span>`:''}${last(o)?`<span>${dm(last(o))}</span>`:''}</div>
+    <div class="row-s">${routeTag(o)}${paperTag(o)}${o.printer?`<span>الطابعة: ${esc(o.printer)}</span>`:''}${last(o)?`<span>${dm(last(o))}</span>`:''}</div>
     <div class="ready"><b>${fmt(g(o,'print'))}</b><span class="sub">مطبوع من ${fmt(o.qty)}${mine&&mine!==g(o,'print')?` — طباعتك ${fmt(mine)}`:''}</span></div>
     <div style="display:flex;gap:8px"><button class="btn sm" style="flex:1" onclick="openOrder('${o.id}')">التفاصيل</button>${mine>0?`<button class="btn sm" style="flex:1" onclick="editPrinted('${o.id}')">تعديل العدد المطبوع</button>`:''}</div></div>`})
   :`<div class="empty"><b>لا يوجد شيء بعد</b>الكتب التي تكتمل طباعتها تظهر هنا</div>`}</div>
