@@ -406,6 +406,16 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .dhero span,.whero span{font-size:13px;color:#D9AE66;font-weight:600}.dhero h1,.whero h1{font-size:22px;margin:2px 0}.dhero small,.whero small{font-size:12.5px;color:#AEB9CC}
 .dhero .mark{width:54px;height:54px;color:#D9AE66;opacity:.9;flex:none}
 .whero{flex-wrap:wrap;margin-bottom:14px}.whero-n{display:flex;gap:8px}.whero-n div{background:rgba(255,255,255,.08);border-radius:12px;padding:8px 12px;text-align:center}.whero-n b{display:block;font-size:16px;color:#fff}.whero-n small{font-size:11px}
+.pmode{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--c-print);background:color-mix(in srgb,var(--c-print) 9%,var(--surface));font:inherit;color:inherit;text-align:start;cursor:pointer}.pmode i{font-style:normal;font-size:24px}.pmode span{flex:1;display:flex;flex-direction:column}.pmode b{font-size:15px;color:var(--c-print)}.pmode small{font-size:12px;color:var(--muted)}.pmode em{font-style:normal;font-size:20px;color:var(--c-print)}.pmhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--c-print) 10%,var(--surface))}.pmhd span{font-weight:700;color:var(--c-print);font-size:13.5px}
+.tmhero{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:linear-gradient(135deg,#14213d,#1d3461);color:#fff;border-radius:18px;padding:14px 10px;box-shadow:0 8px 22px -12px #14213d}.tmhero div{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}.tmhero b{font-size:16px}.tmhero span{font-size:11px;opacity:.75}
+.tmgrid{display:flex;flex-direction:column;gap:10px}.tmc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;box-shadow:0 2px 10px -6px rgba(0,0,0,.18);border-top:3px solid var(--c)}.tmc.off{opacity:.55}
+.tmc-h{display:flex;align-items:center;gap:10px}.av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;font-weight:800;font-size:16px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surface))}.av.big{width:58px;height:58px;font-size:21px;border-radius:18px;background:rgba(255,255,255,.14);color:#fff}
+.tmc-n{flex:1;min-width:0}.tmc-n b{display:block;font-size:16px}.tmc-n small{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}.dt{width:8px;height:8px;border-radius:50%;background:var(--line);display:inline-block}.dt.on{background:var(--ok)}.dt.off{background:var(--danger)}
+.tmrate{flex:none;font-weight:700}.tmr{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}.rchip{display:inline-flex;align-items:center;gap:5px;border-radius:10px;padding:4px 9px;background:color-mix(in srgb,var(--c) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 30%,transparent);font-size:12.5px}.rchip em{font-style:normal;color:var(--c);font-weight:700}.rchip b{font-size:13.5px}.rchip i{font-style:normal;font-size:10px;background:var(--gold);color:#fff;border-radius:6px;padding:0 5px}.rchip.cust{border-color:var(--gold)}
+.tms{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px dashed var(--line);padding-top:10px}.tms div{display:flex;flex-direction:column;align-items:center}.tms b{font-size:15px}.tms small{font-size:11px;color:var(--muted)}
+.wphero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#14213d,color-mix(in srgb,var(--c) 55%,#14213d));color:#fff;border-radius:18px;padding:16px;margin:6px 0 14px}.wphero h1{margin:0;color:#fff;font-size:21px}.wphero small{opacity:.8;font-size:12.5px}
+.wrlist{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wrl{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:3px;border-inline-start:3px solid var(--c)}.wrl b{font-size:18px}.wrl small{font-size:11px;color:var(--muted)}.wrl i{font-style:normal;font-size:11px;color:var(--muted)}.wrl i.cust{color:var(--gold);font-weight:700}
+.wrrow{display:flex;gap:6px}.wrrow .in{flex:1}
 .qact{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .qact button{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
 .qact i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:19px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
@@ -627,7 +637,7 @@ const I=(n,cls='i')=>`<svg class="${cls}" viewBox="0 0 24 24">${ic[n]}</svg>`;
 
 function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=msg;$('#toastRoot').innerHTML='';$('#toastRoot').appendChild(t);setTimeout(()=>t.remove(),2800)}
 /* ═ زر الرجوع في الهاتف: يغلق النافذة المفتوحة أو يرجع للصفحة السابقة ═ */
-const NAVK=['tab','wTab','wStage','wSrc','oFilter','eTab','coTab','sTab','sTab2','pTab','stv','stk','stkG','pk','pv','bId','bGrade','viewWorker','viewSrc','repStage','srcF'];
+const NAVK=['tmF','tab','wTab','wStage','wSrc','oFilter','eTab','coTab','sTab','sTab2','pTab','stv','stk','stkG','pk','pv','bId','bGrade','viewWorker','viewSrc','repStage','srcF'];
 const navSnap=()=>{const o={};NAVK.forEach(k=>o[k]=UI[k]===undefined?null:UI[k]);return o};
 let navCur=null,sheetPushed=false,ignorePop=0;
 function navTrack(){if(!S.sess){navCur=null;return}const sn=navSnap(),sig=JSON.stringify(sn);
@@ -860,7 +870,7 @@ function draw(){
   const cur=admin?UI.tab:UI.wTab;
   $('#nav').innerHTML=tabs.map(([k,l,i])=>`<button class="${cur===k&&(k==='src'||!UI.viewWorker&&!UI.viewSrc&&!UI.bId)?'on':''}" onclick="go('${k}')">${I(i)}<span>${l}</span></button>`).join('');
   let h;
-  if(admin)h=UI.bId?vBundlePage(true):UI.viewSrc?vSrcPage():UI.viewWorker?vWorkerPage():({dash:vDash,cust:vAdminCo,orders:vOrders,reports:vReports,team:vTeam,rates:vRates})[UI.tab]();
+  if(admin)h=UI.bId?vBundlePage(true):UI.viewSrc?vSrcPage():UI.viewWorker?vWorkerPage():({dash:vDash,printw:vAdminPrint,cust:vAdminCo,orders:vOrders,reports:vReports,team:vTeam,rates:vRates})[UI.tab]();
   else h=!S.me?'<div class="empty">جارٍ تحميل حسابك…</div>':payBanner()+shortInbox()+shortBanner()+(UI.wTab==='src'?(UI.viewSrc?vSrcPage():vSourcesW()):({tasks:vWTasks,today:vWToday,reports:vWReports})[UI.wTab]());
   const m=$('#main');const y=window.scrollY;window._coFocus=document.activeElement&&document.activeElement.id==='coQ';m.innerHTML=h;
   if(UI.q&&$('#oSearch')){$('#oSearch').value=UI.q;filterRows(UI.q)}
@@ -921,6 +931,7 @@ function vDash(){
     <button onclick="coForm()"><i style="--c:var(--c-entry)">☎</i><span>طلب زبون</span></button>
     <button onclick="UI.oFilter='stock';UI.stk=null;UI.stkG=null;go('orders')"><i style="--c:var(--c-cut)">▣</i><span>المخزون</span></button>
   </div>
+  <button class="pmode" onclick="UI.pTab='wait';go('printw')"><i>🖨</i><span><b>العمل كموظف طباعة</b><small>نفس شاشة موظف الطباعة: ابدأ الطباعة، الطابعات، جارٍ الطباعة${allJobs().length?` · ${allJobs().length} دفعة تطبع الآن`:''}</small></span><em>←</em></button>
   <div class="kpis">
     <div class="kpi" style="--c:var(--c-print)"><span>طُبع اليوم</span><b>${fmt(t.st.print.qty)}</b><small>كتاب وملزمة</small></div>
     <div class="kpi" style="--c:var(--c-cut)"><span>اكتمل اليوم</span><b>${fmt(t.st.cut.qty+t.st.spiral.qty)}</b><small>جاهز</small></div>
@@ -1013,6 +1024,10 @@ function srcData(){
   Object.values(m).forEach(e=>{const its=Object.values(e.items);e.ordered=its.reduce((s,x)=>s+x.ordered,0);e.printed=its.reduce((s,x)=>s+x.printed,0);e.fin=its.reduce((s,x)=>s+x.fin,0);e.n=its.length});
   return m;
 }
+/* المدير يعمل بنفس شاشة موظف الطباعة (بدون أجر) */
+const ADM_ME={id:'admin',name:'المدير',stages:['print'],rates:{print:0},active:true};
+function vAdminPrint(){if(!S.me||S.me.id!=='admin')S.me=ADM_ME;
+  return `<div class="pmhd"><button class="btn sm" onclick="go('dash')">${I('back')} الرئيسية</button><span>🖨 وضع موظف الطباعة</span></div>`+shortInbox()+vPrintStage(ADM_ME)}
 function vSourcesW(){return `<div class="hd"><div><h1>المدارس والجهات</h1><div class="sub">كل مدرسة وصفوفها ومواد كل صف — تتحدث فوراً عند إضافة صف أو مادة</div></div>${(S.me?.stages||[]).includes('print')?`<button class="btn pri" onclick="orderForm()">+ طلب جديد</button>`:''}</div>`+srcListBody(false)}
 function vSources(){return `<div class="hd"><h1>الطلبات</h1><div style="display:flex;gap:6px"><button class="btn" onclick="bundleForm()">حسب الصفوف</button><button class="btn pri" onclick="orderForm()">طلب جديد</button></div></div>
   <div class="chips">${[['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}${k==='stock'?'UI.stv=null;UI.stk=null;UI.stkG=null;':''}render()">${l}</button>`).join('')}</div>`+srcListBody(true)}
@@ -1153,7 +1168,6 @@ function orderForm(id){
   <div class="f" id="gradeWrap" ${isNb(o)||o?.src==='teacher'?'hidden':''}><label for="oGrade">الصف</label><input class="in" id="oGrade" list="grades" value="${esc(o?.grade||'')}" placeholder="اختر أو اكتب الصف" oninput="ofChips()"><datalist id="grades">${GRADES.map(x=>`<option value="${x}">`).join('')}</datalist><div class="pchips" id="grChips"></div></div>
   <div class="f"><label for="oTitle" id="titleLbl">${isNb(o)?'اسم الدفتر':'اسم الكتاب أو المادة'}</label><input class="in" id="oTitle" value="${esc(id?o?.title||'':'')}" placeholder="${isNb(o)?'مثال: دفتر رسم، دفتر مربعات':'مثال: ملزمة الرياضيات'}"><div class="pchips" id="subChips"></div></div>
   <div class="f" id="pagesWrap" ${isNb(o)?'':'hidden'}><label for="oPages">عدد صفحات الدفتر</label><input class="in" id="oPages" inputmode="numeric" value="${o?.pages||''}" placeholder="مثال: 60"></div>
-  ${S.sess.role!=='admin'?printerField('oPrinter',o?.printer,true):''}
   <div class="f"><label for="oQty" id="qtyLbl">${isNb(o)?'العدد المطلوب للطباعة':'العدد المطلوب'}</label><input class="in" id="oQty" inputmode="numeric" value="${id&&o?o.qty:''}" placeholder="0">${o&&g(o,'print')?`<div class="hint">طُبع منه ${fmt(g(o,'print'))}، لا يمكن أن يقل العدد عن ذلك</div>`:''}</div>
   <div class="f" id="routeFixed" ${fixedRoute(window._src)&&canRoute?'':'hidden'}><label>نوع التجليد</label><div class="note"><span class="tag" style="--c:var(--c-press)">تصميغ</span> <span class="sub">— تلقائي للمدارس والبكجات والدفاتر</span></div></div>
   <div class="f" id="routeBox" ${fixedRoute(window._src)&&canRoute?'hidden':''}><label>نوع التجليد</label>
@@ -1166,7 +1180,7 @@ function orderForm(id){
   <div class="f"><label for="oNotes">ملاحظات للموظفين</label><textarea class="in" id="oNotes" placeholder="اختياري">${esc(o?.notes||'')}</textarea></div>
   ${id?'':`<button class="btn block again" id="againBtn" onclick="saveOrder('',1)">${isNb(o)?'إضافة + دفتر آخر':'إضافة + مادة أخرى لنفس '+(o?.src==='teacher'?'الأستاذ':'الصف')}</button>`}
   <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn pri" onclick="saveOrder('${id||''}')">${id?'حفظ التعديل':'إضافة الطلب'}</button></div>`);
-  if(pre){if(pre.printer&&$('#oPrinter'))$('#oPrinter').value=pre.printer;setTimeout(()=>{const t=$('#oTitle');if(t)t.focus()},250)}
+  if(pre){setTimeout(()=>{const t=$('#oTitle');if(t)t.focus()},250)}
   ofChips();
 }
 /* مساعدة الإدخال: الجهات والصفوف والمواد الموجودة تظهر كأزرار — لا حاجة لإعادة الكتابة */
@@ -1200,8 +1214,7 @@ async function saveOrder(id,again){
   if(!src)return toast('اختر الجهة: بكجات أو مدرسة أو ملازم',true);if(SRC[src].ask&&!srcName)return toast('اكتب '+SRC[src].ask,true);
   if(nb&&!title)return toast('اكتب اسم الدفتر',true);if(nb&&!(pages>0))return toast('اكتب عدد صفحات الدفتر',true);
   if(!grade)return toast('اختر الصف',true);if(!title)return toast('اكتب اسم الكتاب',true);if(qty<=0)return toast('اكتب العدد المطلوب',true);
-  const isAdm=S.sess.role==='admin',printer=isAdm?((id&&S.orders[id]?.printer)||''):$('#oPrinter').value.trim();
-  if(!printer&&!isAdm)return toast('اكتب اسم الطابعة',true);
+  const isAdm=S.sess.role==='admin',printer=(id&&S.orders[id]?.printer)||'';
   const data={src,srcName,pages,grade,title,qty,printer:printer||null,urgent:$('#oUrg').checked,notes:$('#oNotes').value.trim()};
   try{
     if(id){
@@ -1317,18 +1330,46 @@ function vReports(){
 
 /* ═════════ ADMIN: TEAM ═════════ */
 function unpaidOf(id){return LOGS.filter(l=>l.workerId===id&&!l.sid).reduce((s,l)=>s+l.amount,0)}
+/* ═════════ لوحة الموظفين ═════════ */
+const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('');
+const rUnit=k=>k==='entry'?'للطلب':isAtt(k)?'لليوم':'للكتاب';
+const isCust=(w,k)=>w&&w.rates&&w.rates[k]!==undefined&&w.rates[k]!==null&&w.rates[k]!=='';
 function vTeam(){
-  const ws=Object.values(S.workers).sort((a,b)=>(b.active!==false)-(a.active!==false)||a.name.localeCompare(b.name,'ar'));
-  const r=range('day',new Date());
-  return `<div class="hd"><h1>الموظفون</h1><button class="btn pri" onclick="workerForm()">إضافة موظف</button></div>
-  <div class="panel">${ws.length?ws.map(w=>{const tl=LOGS.filter(l=>l.workerId===w.id&&inR(l,r));const t=sumBy(tl);const up=unpaidOf(w.id);
-    return `<button class="row" onclick="openWorker('${w.id}')" ${w.active===false?'style="opacity:.55"':''}><div class="row-top"><div class="row-main">
-      <div class="row-t">${esc(w.name)}${w.active===false?' <span class="sub">(موقوف)</span>':''}</div>
-      <div class="row-s">${(w.stages||[]).length?(w.stages).map(k=>`<span class="tag" style="--c:var(--c-${k})">${ST[k].n}</span>`).join(''):'<span style="color:var(--danger)">لم تُحدد مرحلته</span>'}</div></div>
-      <div class="row-end"><b>${fmt(t.qty)}</b><small>اليوم</small></div></div>
-      ${up>0?`<div class="sub" style="margin-top:6px">غير محاسب: <b style="color:var(--danger)">${money(up)}</b></div>`:''}</button>`}).join('')
-    :`<div class="empty"><b>لا يوجد موظفون بعد</b>أضف الموظفين وحدد مرحلة كل واحد، أو استورد الموظفين من النسخة القديمة من الإعدادات</div>`}</div>`;
+  const all=Object.values(S.workers).sort((a,b)=>(b.active!==false)-(a.active!==false)||a.name.localeCompare(b.name,'ar'));
+  const r=range('day',new Date()),f=UI.tmF||'all';
+  const st=w=>{const tl=LOGS.filter(l=>l.workerId===w.id&&inR(l,r));const t=sumBy(tl);return {t,n:tl.length,up:unpaidOf(w.id)}};
+  const stats={};all.forEach(w=>stats[w.id]=st(w));
+  const act=all.filter(w=>w.active!==false),today=act.filter(w=>stats[w.id].n),wage=all.reduce((a,w)=>a+stats[w.id].t.amt,0),unp=all.reduce((a,w)=>a+Math.max(0,stats[w.id].up),0);
+  const ws=all.filter(w=>f==='all'?true:f==='off'?w.active===false:(w.stages||[]).includes(f));
+  const used=ALL.filter(k=>all.some(w=>(w.stages||[]).includes(k)));
+  return `<div class="hd"><div><h1>الموظفون</h1><div class="sub">اضغط على الموظف لتقاريره، أو على "الأسعار" لتحديد سعره الخاص</div></div><button class="btn pri" onclick="workerForm()">+ إضافة موظف</button></div>
+  <section class="tmhero">
+    <div><b>${fmt(act.length)}</b><span>موظف فعّال</span></div>
+    <div><b style="color:#7ee2a8">${fmt(today.length)}</b><span>يعمل اليوم</span></div>
+    <div><b>${money(wage)}</b><span>أجور اليوم</span></div>
+    <div><b style="color:#ffb4a8">${money(unp)}</b><span>غير محاسب</span></div>
+  </section>
+  <div class="chips" style="margin:12px 0">${[['all','الكل',all.length],...used.map(k=>[k,ST[k].n,all.filter(w=>(w.stages||[]).includes(k)).length]),...(all.some(w=>w.active===false)?[['off','موقوف',all.filter(w=>w.active===false).length]]:[])].map(([k,l,n])=>`<button class="chip ${f===k?'on':''}" onclick="UI.tmF='${k}';render()">${l} <span class="muted">${n}</span></button>`).join('')}</div>
+  ${ws.length?`<div class="tmgrid">${ws.map(w=>{const x=stats[w.id],k0=(w.stages||[])[0]||'print',off=w.active===false;
+    return `<div class="tmc ${off?'off':''}" style="--c:var(--c-${k0})" onclick="openWorker('${w.id}')">
+      <div class="tmc-h"><span class="av">${esc(ini(w.name))}</span><div class="tmc-n"><b>${esc(w.name)}</b>
+        <small>${off?'<i class="dt off"></i>موقوف':x.n?'<i class="dt on"></i>يعمل اليوم':'<i class="dt"></i>لم يسجّل اليوم'}</small></div>
+        <button class="btn sm tmrate" onclick="event.stopPropagation();workerRates('${w.id}')">💲 الأسعار</button></div>
+      <div class="tmr">${(w.stages||[]).length?(w.stages).map(k=>`<span class="rchip ${isCust(w,k)?'cust':''}" style="--c:var(--c-${k})"><em>${ST[k].n}</em><b>${fmt(rateFor(w,k))}</b>${isCust(w,k)?'<i>خاص</i>':''}</span>`).join(''):'<span style="color:var(--danger);font-size:13px">لم تُحدد صلاحياته</span>'}</div>
+      <div class="tms"><div><b>${fmt(x.t.qty)}</b><small>اليوم</small></div><div><b>${money(x.t.amt)}</b><small>أجر اليوم</small></div><div><b style="color:${x.up>0?'var(--danger)':'var(--ok)'}">${money(Math.max(0,x.up))}</b><small>غير محاسب</small></div></div></div>`}).join('')}</div>`
+  :`<div class="panel"><div class="empty"><b>${all.length?'لا يوجد موظفون في هذا القسم':'لا يوجد موظفون بعد'}</b>${all.length?'':'أضف الموظفين وحدد صلاحيات كل واحد'}</div></div>`}`;
 }
+/* سعر خاص لكل موظف في كل قسم — فارغ = السعر العام */
+function workerRates(id){const w=W(id);if(!w)return;const ks=w.stages||[];
+  if(!ks.length)return toast('حدد صلاحيات الموظف أولاً',true);
+  sheet(`<h2>أسعار ${esc(w.name)}</h2><p class="sub" style="margin-bottom:14px">اكتب سعراً خاصاً لهذا الموظف، أو اتركه فارغاً ليأخذ السعر العام</p>
+  ${ks.map(k=>`<div class="f wrf" style="--c:var(--c-${k})"><label for="wr_${k}"><span class="tag" style="--c:var(--c-${k})">${ST[k].n}</span> <small class="muted">${isAtt(k)?'الأجر اليومي':k==='entry'?'سعر الطلب الواحد':'سعر الكتاب الواحد'} — العام: ${fmt(S.rates[k]??DEFAULT_RATES[k])} د.ع</small></label>
+    <div class="wrrow"><input class="in" id="wr_${k}" data-k="${k}" inputmode="numeric" value="${isCust(w,k)?w.rates[k]:''}" placeholder="${fmt(S.rates[k]??DEFAULT_RATES[k])} (العام)"><button class="btn sm" onclick="$('#wr_${k}').value=''">العام</button></div></div>`).join('')}
+  <div class="note">السعر الجديد يُطبَّق على العمل القادم فقط. ما سُجّل سابقاً يبقى بسعره.</div>
+  <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn pri" onclick="saveWorkerRates('${id}')">حفظ الأسعار</button></div>`)}
+async function saveWorkerRates(id){const up={};let bad='';
+  document.querySelectorAll('[id^=wr_]').forEach(i=>{const v=i.value.trim();if(v!==''&&!(toNum(v)>=0))bad='سعر غير صحيح';up[`workers/${id}/rates/${i.dataset.k}`]=v===''?null:toNum(v)});
+  if(bad)return toast(bad,true);try{await R.update(up);closeSheet();toast('حُفظت أسعار '+W(id).name)}catch(e){toast('تعذر الحفظ: '+e.message,true)}}
 function openWorker(id){UI.viewWorker=id;window.scrollTo(0,0);render()}
 function vWorkerPage(){
   const w=W(UI.viewWorker);if(!w){UI.viewWorker=null;return vTeam()}
@@ -1336,8 +1377,9 @@ function vWorkerPage(){
   const msg=encodeURIComponent(`مرحباً ${w.name}\nبيانات دخولك إلى برنامج إنتاج مطبعة الكوثر:\nرقم الهاتف: ${w.phone}\nالرقم السري: ${w.pin}`);
   return `<div class="hd"><button class="btn sm" onclick="UI.viewWorker=null;render()">${I('back')} رجوع</button>
     <div style="display:flex;gap:6px"><button class="btn sm" onclick="workerForm('${w.id}')">تعديل</button><button class="btn sm danger" onclick="delWorker('${w.id}')">حذف</button></div></div>
-  <h1>${esc(w.name)}${w.active===false?' <span class="sub">(موقوف)</span>':''}</h1>
-  <div class="row-s" style="margin-bottom:12px">${(w.stages||[]).map(k=>`<span class="tag" style="--c:var(--c-${k})">${ST[k].n} ${money(rateFor(w,k))}</span>`).join('')||'<span style="color:var(--danger)">لم تُحدد مرحلته</span>'}</div>
+  <section class="wphero" style="--c:var(--c-${(w.stages||[])[0]||'print'})"><span class="av big">${esc(ini(w.name))}</span><div><h1>${esc(w.name)}${w.active===false?' <span class="sub">(موقوف)</span>':''}</h1><small>${(w.stages||[]).map(k=>ST[k].n).join(' · ')||'لم تُحدد صلاحياته'}</small></div></section>
+  <div class="sec" style="margin-top:4px"><div class="hd"><h2>أسعار ${esc(w.name.split(' ')[0])}</h2><button class="btn sm pri" onclick="workerRates('${w.id}')">💲 تعديل الأسعار</button></div>
+    <div class="wrlist">${(w.stages||[]).map(k=>`<div class="wrl" style="--c:var(--c-${k})"><span class="tag" style="--c:var(--c-${k})">${ST[k].n}</span><b>${money(rateFor(w,k))}</b><small>${rUnit(k)}</small>${isCust(w,k)?'<i class="cust">سعر خاص</i>':'<i>السعر العام</i>'}</div>`).join('')||'<div class="empty">لم تُحدد صلاحياته</div>'}</div></div>
   <div class="cred">
     <div><span>رقم الهاتف</span><b dir="ltr">${esc(w.phone)}</b></div>
     <div><span>الرقم السري</span><b id="pinV" data-pin="${esc(w.pin)}">••••••</b></div>
