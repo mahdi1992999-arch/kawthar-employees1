@@ -20,6 +20,16 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <style>
+.topreset{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff7ed;border:2px solid #fdba74;border-radius:16px;padding:10px 12px;margin:10px 0}
+.topreset span{display:block;font-size:12px;color:var(--muted)}.topreset b{display:block;font-size:15px}.topreset small{display:block;font-size:11.5px;color:var(--muted)}
+.topreset .trb{display:flex;gap:8px;flex-shrink:0}.topreset .btn.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}.topreset .btn{min-height:50px;padding:0 16px;font-size:16px;font-weight:800;border-radius:14px}
+.resetb.sm2{min-height:44px;font-size:15px;padding:0 16px}
+
+.rsopt{display:block;width:100%;text-align:right;border:2px solid #fcd34d;background:#fffbeb;border-radius:14px;padding:12px 14px;margin-bottom:8px;font:inherit;cursor:pointer}.rsopt b{display:block;font-size:16px;margin-bottom:3px}.rsopt span{font-size:13px;color:var(--muted)}.rsopt span b{display:inline;font-size:13px;color:var(--text,#111)}
+.rsopt.fin{border-color:#fca5a5;background:#fef2f2}.rsbtns{display:flex;gap:6px;align-items:center}.bkind{font-size:11px;background:#fef3c7;color:#92400e;border-radius:8px;padding:1px 6px;margin-inline-start:4px}
+
+.esub3 button{font-size:12.5px;line-height:1.35;padding:8px 4px}
+
 .dupw{background:#fee2e2;border:2px solid #dc2626;color:#991b1b;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13.5px;line-height:1.7}
 
 .co.chg{background:#fee2e2!important;border-color:#ef4444!important;border-inline-start-color:#dc2626!important}
@@ -1177,7 +1187,7 @@ function vAdminCo(){
   <div class="tiles" style="margin-top:12px"><div class="tile"><span>طلبات ${u==='day'?'اليوم':'الفترة'}</span><b>${fmt(st.n)}</b><small>${money(st.amt)}</small></div><div class="tile"><span>خرجت للتوصيل</span><b style="color:var(--ok)">${fmt(st.out)}</b><small>${money(st.outAmt)}</small></div><div class="tile"><span>الدفعة الحالية</span><b>${fmt(st.cur)}</b><small><span class="neg">${fmt(st.unreg)} لم يُدخل</span></small></div></div>
   ${Object.keys(byS).length?`<div class="row-s" style="margin:8px 2px">${Object.entries(byS).map(([n,x])=>`<span class="bchip">${esc(n)} <b>${x.n}</b></span>`).join('')}</div>`:''}
   <div class="seg-ctl" style="grid-template-columns:repeat(4,1fr);margin:10px 0">${[['cur','الدفعة الحالية'],['lib',`المكتبة${ln?` <i class="nbdg">${ln}</i>`:''}`],['hist','الدفعات'],['all','📦 كل الطلبات']].map(([k,lb])=>`<button class="${t===k?'on':''}" onclick="UI.coTab='${k}';render()">${lb}</button>`).join('')}</div>
-  ${t==='lib'?vLib():t==='hist'?statsBlock(outItems(),'stUA','الطلبات المُدخلة والمُصفّرة','زبائن + مكتبة، حسب وقت التصفير')+'<div class="hd" style="margin-top:16px"><h2>الدفعات</h2></div>'+coBatches('admin'):t==='cur'?`<div class="dvbar rst"><span>الدفعة الحالية — التوصيل <b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</span><button class="btn danger resetb sm2" onclick="resetBatch()">تصفير</button></div>`+coPD('admin',pendAll(),doneAll())
+  ${t==='lib'?vLib():t==='hist'?statsBlock(outItems(),'stUA','الطلبات المُدخلة والمُصفّرة','زبائن + مكتبة، حسب وقت التصفير')+'<div class="hd" style="margin-top:16px"><h2>الدفعات</h2></div>'+coBatches('admin'):t==='cur'?`<div class="dvbar rst"><span>الدفعة الحالية — التوصيل <b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</span><span class="rsbtns">${lastReset()&&canLate()?`<button class="btn sm2" onclick="undoReset()" title="الرجوع بالتصفير">↩️ رجوع</button>`:''}<button class="btn danger resetb sm2" onclick="resetBatch()">تصفير</button></span></div>`+coPD('admin',pendAll(),doneAll())
    :vAllOrders('admin')}</div>`;
 }
 function vAdminBundles(){
@@ -1961,7 +1971,7 @@ function coDiff(o,n){const d=[],J=v=>JSON.stringify(v||null),it=x=>J([x.pkgs,x.s
 function chgFields(old,data){const d=coDiff(old,data);if(!d.length)return null;const adm=S.sess.role==='admin';
   const all=[...new Set([...(old.changed&&Array.isArray(old.chg)?old.chg:[]),...d])];
   return {changed:true,chg:all,chgOldPrice:old.changed&&old.chgOldPrice!=null?old.chgOldPrice:(d.includes('price')?(+old.price||0):null),chgTs:Date.now(),chgByName:adm?'المدير':S.me.name}}
-const isChg=c=>!!(c&&c.changed&&!c.out);
+const isChg=c=>!!(c&&c.changed&&(!c.out||batchToday(c)));
 const chgFirst=a=>a.slice().sort((x,y)=>(isChg(y.c||y)?1:0)-(isChg(x.c||x)?1:0));
 function chgMsg(c){const l=Array.isArray(c.chg)&&c.chg.length?c.chg:['items'];return l.map(k=>k==='price'&&c.chgOldPrice!=null?`${CHG_LBL.price} (${fmt(c.chgOldPrice)} ← ${fmt(c.price)})`:CHG_LBL[k]||'تعديل').join('، ')}
 async function saveMlz(id){const ty=window._cot,R0=RCK[ty];if(!canMlz())return toast('طلبات الملازم والمدارس يضيفها المدير أو موظف الإدخال فقط',true);
@@ -1974,7 +1984,7 @@ async function saveMlz(id){const ty=window._cot,R0=RCK[ty];if(!canMlz())return t
   const price=amts.reduce((a,b)=>a+b,0),adm=S.sess.role==='admin',tk=prKey(name),data={type:ty,name,phone,phone2,gov,city,addr2,address,rc,amts,per:null,price,teacher:tk,notes:notes||null,pkgs:null,singles:null,nbs:null,acc:null,link:null};
   $('#coBtn').disabled=true;
   try{const up={[R0.lst+'/'+tk]:{k:tk,name,phone,phone2,gov,city,addr2,address,ts:Date.now()}};
-    if(id){const old=S.corders[id];if(old?.out){$('#coBtn').disabled=false;return toast('خرج هذا الطلب للتوصيل بعد التصفير، لا يمكن تعديله',true)}
+    if(id){const old=S.corders[id];if(old?.out&&!(batchToday(old)&&canLate())){$('#coBtn').disabled=false;return toast(batchToday(old)?'الطلبات بعد التصفير يعدّلها موظف الإدخال أو المدير فقط':'خرج هذا الطلب للتوصيل، لا يمكن تعديله',true)}
       const cf=chgFields(old,data);if(!cf){$('#coBtn').disabled=false;closeSheet();return toast('ما تغيّر شي بالطلب')}
       Object.entries({...data,...cf,editTs:Date.now(),editByName:adm?'المدير':S.me.name}).forEach(([k,v])=>up[`corders/${id}/${k}`]=v);await R.update(up)}
     else{const k=R.child('corders').push().key,code=await newCode();window._lastCode=code;up['corders/'+k]={...data,id:k,code,ts:srvNow(),day:dk(srvNow()),out:false,by:adm?'admin':S.me.id,byName:adm?'المدير':S.me.name};await R.update(up)}
@@ -2009,7 +2019,7 @@ async function saveCo(id){
   const adm=S.sess.role==='admin',data={type:t,link,acc,plat,name,phone,phone2,gov,city,addr2,pkgs:np?pkgs:null,singles:ns?singles:null,nbs:nn?nbs:null,price,address,notes:notes||null,teacher:null,rc:null,per:null};
   $('#coBtn').disabled=true;
   try{
-    if(id){const old=S.corders[id];if(old?.out){$('#coBtn').disabled=false;return toast('خرج هذا الطلب للتوصيل بعد التصفير، لا يمكن تعديله',true)}
+    if(id){const old=S.corders[id];if(old?.out&&!(batchToday(old)&&canLate())){$('#coBtn').disabled=false;return toast(batchToday(old)?'الطلبات بعد التصفير يعدّلها موظف الإدخال أو المدير فقط':'خرج هذا الطلب للتوصيل، لا يمكن تعديله',true)}
       const cf=chgFields(old,data);if(!cf){$('#coBtn').disabled=false;closeSheet();return toast('ما تغيّر شي بالطلب')}
       await R.child('corders/'+id).update({...data,...cf,editTs:Date.now(),editByName:adm?'المدير':S.me.name})}
     else{const k=R.child('corders').push().key,code=await newCode();window._lastCode=code;await R.child('corders/'+k).set({...data,id:k,code,ts:srvNow(),day:dk(srvNow()),out:false,by:adm?'admin':S.me.id,byName:adm?'المدير':S.me.name})}
@@ -2043,8 +2053,13 @@ function wipeCo(){const n=coList().length;closeSheet();
     try{await R.update({corders:null,cbatches:null,ccounter:0,ccodes:null,libreg:null,libcodes:null});UI.coQ='';toast('تم المسح — الطلب القادم رقمه 00001')}catch(e){toast('تعذر المسح: '+e.message,true)}},true,'لا')}
 /* موعد التوصيل: طلبات الدفعة تُوصل في اليوم التالي لتصفيرها. قبل تصفير اليوم ← غداً، وبعده ← بعد غد */
 const lastReset=()=>Math.max(0,...Object.values(S.cbatches||{}).map(b=>b.ts||0));
-function curDeliv(){const t=sod(new Date());return addD(t,dk(lastReset())===dk(Date.now())?2:1)}
-function delivOf(c){if(c.out&&S.cbatches[c.batch])return addD(sod(new Date(S.cbatches[c.batch].ts)),1);return curDeliv()}
+/* تصفير أول = مندوب ثاني ياخذ الطلبات، التوصيل يبقى نفسه. تصفير نهائي = الطلبات الجديدة توصيلها بعد غد */
+const lastFinal=()=>Math.max(0,...Object.values(S.cbatches||{}).filter(b=>b.kind!=='first').map(b=>b.ts||0));
+function curDeliv(){const t=sod(new Date());return addD(t,dk(lastFinal())===dk(Date.now())?2:1)}
+function batchDeliv(b){return b&&b.deliv?sod(new Date(b.deliv)):addD(sod(new Date(b?b.ts:Date.now())),1)}
+const batchToday=c=>!!(c&&c.out&&S.cbatches&&S.cbatches[c.batch]&&dk(S.cbatches[c.batch].ts)===dk(Date.now()));
+const canLate=()=>S.sess&&(S.sess.role==='admin'||!!(S.me&&(S.me.stages||[]).includes('entry')));
+function delivOf(c){if(c.out&&S.cbatches[c.batch])return batchDeliv(S.cbatches[c.batch]);return curDeliv()}
 function delivLbl(d){const diff=Math.round((sod(d)-sod(new Date()))/864e5);return `${DAY_AR[d.getDay()]} ${dm(d)}${diff===1?' (غداً)':diff===2?' (بعد غد)':diff===0?' (اليوم)':''}`}
 const oldUnreg=()=>coList().filter(c=>c.out&&!c.reg);
 /* يُبلّغ موقع المكتبة بوقت التصفير: حجوزات المكتبة بعده يتأخر موعد وصولها يوماً */
@@ -2054,22 +2069,41 @@ async function libPushReset(t){libInit();
   catch(e){setTimeout(()=>toast(e.code==='permission-denied'?'لم يصل التصفير لموقع المكتبة: حساب المكتبة المربوط لا يملك صلاحية مواعيد التوصيل — اربطه بحساب المشرف':'لم يصل التصفير لموقع المكتبة: '+(e.message||''),true),2500)}}
 function resetBatch(){
   const cur=curBatch(),lc=libCurReg();if(dk(lastReset())===dk(Date.now())&&!cur.length&&!lc.length)return toast('تم التصفير اليوم، ولا توجد طلبات جديدة بعده',true);
-  const unreg=cur.filter(c=>!c.reg),amt=cur.reduce((s,c)=>s+(+c.price||0),0)+lc.reduce((s,x)=>s+(+x.total||0),0);
-  const nd=addD(sod(new Date()),1),nn=addD(sod(new Date()),2);
-  ask('تصفير الطلبات',`${cur.length+lc.length?`الطلبات الحالية (<b>${cur.length+lc.length}</b> طلب${lc.length?` منها ${lc.length} مكتبة`:''} — ${money(amt)}) تُغلق عن التعديل، وتوصيلها <b>${delivLbl(nd)}</b>.`:'لا توجد طلبات حالياً.'}<br>أي طلب يُضاف بعد التصفير توصيله <b>${delivLbl(nn)}</b>، ويراه موظفو التواصل الاجتماعي.${unreg.length?`<br><span style="color:var(--gold);font-weight:700">${unreg.length} طلب لم يُدخل بعد — تبقى عند موظف الإدخال ليسجّلها: ${esc(unreg.map(c=>c.name).join('، '))}</span>`:''}`,'نعم، صفّر',async()=>{
-    const adm=S.sess.role==='admin',me=S.me,now=Date.now(),bid=R.child('cbatches').push().key,up={};
-    cur.forEach(c=>{const snap={};coPk(c).forEach(([g0])=>{snap[gKey(g0)]=subjOf(g0).map(x=>x.n)});
-      Object.assign(up,{[`corders/${c.id}/out`]:true,[`corders/${c.id}/outTs`]:now,[`corders/${c.id}/batch`]:bid,[`corders/${c.id}/snap`]:snap,[`corders/${c.id}/outBy`]:adm?'admin':me.id,[`corders/${c.id}/outByName`]:adm?'المدير':me.name})});
-    lc.forEach(x=>Object.assign(up,{[`libreg/${x.id}/out`]:true,[`libreg/${x.id}/outTs`]:now,[`libreg/${x.id}/batch`]:bid}));
-    up['cbatches/'+bid]={id:bid,ts:now,count:cur.length+lc.length,lib:lc.length,amount:amt,unreg:unreg.length,by:adm?'admin':me.id,byName:adm?'المدير':me.name};
-    try{await R.update(up);toast(`تم التصفير — الطلبات الجديدة توصيلها ${delivLbl(addD(sod(new Date()),2))}`);libPushReset(now)}catch(e){toast('تعذر التصفير: '+e.message,true)}},true,'لا');
-}
+  const unreg=cur.filter(c=>!c.reg),amt=cur.reduce((s,c)=>s+(+c.price||0),0)+lc.reduce((s,x)=>s+(+x.total||0),0),adm=S.sess.role==='admin';
+  const d0=curDeliv(),nn=addD(sod(new Date()),2),n=cur.length+lc.length;
+  window._rsUnreg=unreg.length;
+  sheet(`<h2>تصفير الطلبات</h2><p class="sub" style="margin:6px 0 12px">${n?`الطلبات الحالية <b>${n}</b> طلب${lc.length?` (منها ${lc.length} مكتبة)`:''}${adm?' — '+money(amt):''} تخرج وتوصيلها <b>${delivLbl(d0)}</b>.`:'لا توجد طلبات حالياً.'}${unreg.length?`<br><span style="color:var(--gold);font-weight:700">${unreg.length} طلب لم يُدخل بعد — تبقى عند موظف الإدخال: ${esc(unreg.map(c=>c.name).join('، '))}</span>`:''}</p>
+   <button class="rsopt" onclick="doReset('first')"><b>① تصفير أول</b><span>مندوب ثاني ياخذ الطلبات — <b>التوصيل يبقى ${delivLbl(curDeliv())}</b> للطلبات الجديدة بعده</span></button>
+   <button class="rsopt fin" onclick="doReset('final')"><b>② تصفير نهائي</b><span>الطلبات الجديدة بعده توصيلها <b>${delivLbl(nn)}</b></span></button>
+   <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button></div>`)}
+async function doReset(kind){closeSheet();
+  const cur=curBatch(),lc=libCurReg(),unreg=cur.filter(c=>!c.reg),amt=cur.reduce((s,c)=>s+(+c.price||0),0)+lc.reduce((s,x)=>s+(+x.total||0),0);
+  const adm=S.sess.role==='admin',me=S.me,now=Date.now(),bid=R.child('cbatches').push().key,up={},deliv=+curDeliv();
+  cur.forEach(c=>{const snap={};coPk(c).forEach(([g0])=>{snap[gKey(g0)]=subjOf(g0).map(x=>x.n)});
+    Object.assign(up,{[`corders/${c.id}/out`]:true,[`corders/${c.id}/outTs`]:now,[`corders/${c.id}/batch`]:bid,[`corders/${c.id}/snap`]:snap,[`corders/${c.id}/outBy`]:adm?'admin':me.id,[`corders/${c.id}/outByName`]:adm?'المدير':me.name})});
+  lc.forEach(x=>Object.assign(up,{[`libreg/${x.id}/out`]:true,[`libreg/${x.id}/outTs`]:now,[`libreg/${x.id}/batch`]:bid}));
+  up['cbatches/'+bid]={id:bid,ts:now,kind,deliv,count:cur.length+lc.length,lib:lc.length,amount:amt,unreg:unreg.length,by:adm?'admin':me.id,byName:adm?'المدير':me.name};
+  try{await R.update(up);
+    if(kind==='final'){toast(`تم التصفير النهائي — الطلبات الجديدة توصيلها ${delivLbl(addD(sod(new Date()),2))}`);libPushReset(now)}
+    else toast(`تم التصفير الأول — التوصيل يبقى ${delivLbl(curDeliv())}`)}
+  catch(e){toast('تعذر التصفير: '+e.message,true)}}
+/* الرجوع بالتصفير: آخر تصفير يرجع، وطلباته ترجع للدفعة الحالية وتكمل عليها */
+function undoReset(){if(!canLate())return toast('الرجوع بالتصفير لموظف الإدخال أو المدير فقط',true);
+  const b=Object.values(S.cbatches||{}).sort((a,b)=>b.ts-a.ts)[0];if(!b)return toast('ما كو تصفير',true);
+  const cs=coList().filter(c=>c.batch===b.id),ls=Object.values(LIB.reg||{}).filter(x=>x.batch===b.id);
+  ask('الرجوع بالتصفير',`آخر تصفير (${b.kind==='first'?'تصفير أول':'تصفير نهائي'}) — ${DAY_AR[new Date(b.ts).getDay()]} ${dm(b.ts)} ${hm(b.ts)}${b.byName?' بواسطة '+esc(b.byName):''}.<br>طلباته (<b>${cs.length+ls.length}</b> طلب) ترجع للدفعة الحالية وتقدر تكمل عليها.`,'نعم، ارجع',async()=>{
+    const up={['cbatches/'+b.id]:null};
+    cs.forEach(c=>Object.assign(up,{[`corders/${c.id}/out`]:false,[`corders/${c.id}/outTs`]:null,[`corders/${c.id}/batch`]:null,[`corders/${c.id}/snap`]:null,[`corders/${c.id}/outBy`]:null,[`corders/${c.id}/outByName`]:null}));
+    ls.forEach(x=>Object.assign(up,{[`libreg/${x.id}/out`]:false,[`libreg/${x.id}/outTs`]:null,[`libreg/${x.id}/batch`]:null}));
+    try{await R.update(up);toast('↩️ رجع التصفير — الطلبات رجعت للدفعة الحالية');
+      if(b.kind!=='first'){delete S.cbatches[b.id];libPushReset(lastFinal()||0)}}
+    catch(e){toast('تعذر الرجوع: '+e.message,true)}},true,'لا')}
 function unshipCo(id){const c=S.corders[id];if(!c||!c.out)return;
   ask('إرجاع الطلب',`هل تريد إرجاع طلب <b>${esc(c.name)}</b> إلى الدفعة الحالية؟ يرجع المخزون ويصبح قابلاً للتعديل.`,'نعم، أرجعه',async()=>{
     try{await R.update({[`corders/${id}/out`]:false,[`corders/${id}/outTs`]:null,[`corders/${id}/batch`]:null,[`corders/${id}/snap`]:null});toast('رجع إلى الدفعة الحالية')}catch(e){toast('تعذر الحفظ: '+e.message,true)}},true,'لا');
 }
 function coCard(c,mode){
-  const adm=S.sess.role==='admin',isEntry=mode==='entry'||adm,canEdit=!c.out&&(adm||mode==='entry'||mode==='social');
+  const adm=S.sess.role==='admin',isEntry=mode==='entry'||adm,canEdit=(!c.out&&(adm||mode==='entry'||mode==='social'))||(batchToday(c)&&(adm||mode==='entry')&&canLate());
   const sh=!c.out?coShortage(c):[];
   const st=c.out&&c.reg?`<span class="cst out">✓ مُدخل · أُغلق بالتصفير</span>`:c.out?`<span class="cst no">أُغلق بالتصفير — لم يُدخل بعد</span>`:c.reg?`<span class="cst ok">✓ تم الإدخال${c.regByName?' — '+esc(c.regByName):''} ${hm(c.regTs)}</span>`:`<span class="cst no">لم يُدخل بعد</span>`;
   return `<div class="co ${c.out?'out':c.reg?'reg':'unreg'}${isChg(c)?' chg':''}">
@@ -2226,11 +2260,11 @@ function coSearchHtml(q,mode){const r=findCo(q),lr=(mode==='entry'||mode==='admi
   return `<div class="cores-h"><b>${n?`${n} نتيجة`:'لا توجد نتيجة'}</b>${n?'<span>في كل الدفعات</span>':''}<button class="link" onclick="UI.coQ='';document.getElementById('coQ').value='';coSearchRun('${mode}')">إغلاق البحث</button></div>${r.slice(0,30).map(c=>coCard(c,mode)).join('')}${lr.slice(0,20).map(e=>e.k==='n'?libCard(e.o):libRegCard(e.x)).join('')}${n?'<div class="cores-end"></div>':''}`}
 function coSearchRun(mode){const el=document.getElementById('coRes');if(el)el.innerHTML=coSearchHtml(UI.coQ||'',mode);const rest=document.getElementById('coRest');if(rest)rest.hidden=!!arN(UI.coQ||'')}
 function coGrouped(list,mode){if(!list.length)return '';const g={};list.forEach(c=>{(g[c.byName||'—']=g[c.byName||'—']||[]).push(c)});
-  return Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([n,cs])=>`<div class="cogrp"><div class="cogrp-h"><b>${esc(n)}</b><span>${cs.length} طلب · ${money(cs.reduce((s,c)=>s+(+c.price||0),0))}${cs.some(c=>!c.out)?` · <span class="neg">${cs.filter(c=>!c.reg&&!c.out).length} لم يُدخل</span>`:''}</span></div>
+  return Object.entries(g).sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([n,cs])=>`<div class="cogrp"><div class="cogrp-h"><b>${esc(n)}</b><span>${cs.length} طلب${S.sess.role==='admin'?' · '+money(cs.reduce((s,c)=>s+(+c.price||0),0)):''}${cs.some(c=>!c.out)?` · <span class="neg">${cs.filter(c=>!c.reg&&!c.out).length} لم يُدخل</span>`:''}</span></div>
     ${chgFirst(cs.sort((a,b)=>b.ts-a.ts)).map((c,i)=>CW(i,coCard(c,mode))).join('')}</div>`).join('')}
 function coBatches(mode){const bs=Object.values(S.cbatches||{}).sort((a,b)=>b.ts-a.ts).slice(0,15);
   if(!bs.length)return '<div class="panel"><div class="empty">لا توجد دفعات سابقة. الدفعة تُغلق عندما يضغط موظف الإدخال "تصفير"</div></div>';
-  return bs.map(b=>{const cs=coList().filter(c=>c.batch===b.id),ls=Object.values(LIB.reg||{}).filter(x=>x.batch===b.id);return `<details class="bat"><summary><div><b>توصيل ${delivLbl(addD(sod(new Date(b.ts)),1))}</b><span>صُفّرت ${DAY_AR[new Date(b.ts).getDay()]} ${dm(b.ts)} ${hm(b.ts)} — ${esc(b.byName||'')}${cs.some(c=>!c.reg)?` · <b class="neg" style="display:inline;font-size:12px">${cs.filter(c=>!c.reg).length} لم يُدخل</b>`:''}</span></div><div class="bat-n"><b>${fmt(cs.length+ls.length)}</b><small>${money(cs.reduce((s,c)=>s+(+c.price||0),0)+ls.reduce((s,x)=>s+(+x.total||0),0))}</small></div></summary>${coGrouped(cs,mode)}${ls.length?`<div class="cogrp"><div class="cogrp-h"><b>طلبات المكتبة</b><span>${ls.length} طلب</span></div>${ls.map(libRegCard).join('')}</div>`:''}${!cs.length&&!ls.length?'<div class="empty">—</div>':''}</details>`}).join('')}
+  return bs.map(b=>{const cs=coList().filter(c=>c.batch===b.id),ls=Object.values(LIB.reg||{}).filter(x=>x.batch===b.id);return `<details class="bat"><summary><div><b>توصيل ${delivLbl(batchDeliv(b))}${b.kind==='first'?' <small class="bkind">تصفير أول</small>':''}</b><span>صُفّرت ${DAY_AR[new Date(b.ts).getDay()]} ${dm(b.ts)} ${hm(b.ts)} — ${esc(b.byName||'')}${cs.some(c=>!c.reg)?` · <b class="neg" style="display:inline;font-size:12px">${cs.filter(c=>!c.reg).length} لم يُدخل</b>`:''}</span></div><div class="bat-n"><b>${fmt(cs.length+ls.length)}</b><small>${S.sess.role==='admin'?money(cs.reduce((s,c)=>s+(+c.price||0),0)+ls.reduce((s,x)=>s+(+x.total||0),0)):'طلب'}</small></div></summary>${coGrouped(cs,mode)}${ls.length?`<div class="cogrp"><div class="cogrp-h"><b>طلبات المكتبة</b><span>${ls.length} طلب</span></div>${ls.map(libRegCard).join('')}</div>`:''}${!cs.length&&!ls.length?'<div class="empty">—</div>':''}</details>`}).join('')}
 
 /* ── موظف إدخال الطلبات ── */
 function myReqs(me){const bs=Object.values(S.bundles||{}).filter(b=>b.by===me.id&&!b.closed).sort((a,b)=>b.created-a.created);if(!bs.length)return '';
@@ -2392,7 +2426,7 @@ function statsBlock(items,key,title,sub){const u=UI[key]||'day',now=new Date(),c
 function lastBatchView(mode){const b=Object.values(S.cbatches||{}).sort((a,b)=>b.ts-a.ts)[0];
   if(!b)return '<div class="panel"><div class="empty">لا توجد دفعات بعد. الدفعة تُغلق عندما تضغط "تصفير"</div></div>';
   const cs=coList().filter(c=>c.batch===b.id&&c.reg),ls=Object.values(LIB.reg||{}).filter(x=>x.batch===b.id),amt=cs.reduce((s,c)=>s+(+c.price||0),0)+ls.reduce((s,x)=>s+(+x.total||0),0);
-  return `<div class="dvhero"><span>آخر تصفير — ${DAY_AR[new Date(b.ts).getDay()]} ${dm(b.ts)} الساعة ${hm(b.ts)}${b.byName?' · '+esc(b.byName):''}</span><b>${fmt(cs.length+ls.length)} طلب · ${money(amt)}</b><small>توصيلها ${delivLbl(addD(sod(new Date(b.ts)),1))} — تختفي من هنا عند التصفير القادم</small></div>
+  return `<div class="dvhero"><span>آخر تصفير — ${DAY_AR[new Date(b.ts).getDay()]} ${dm(b.ts)} الساعة ${hm(b.ts)}${b.byName?' · '+esc(b.byName):''}</span><b>${fmt(cs.length+ls.length)} طلب${S.sess.role==='admin'?' · '+money(amt):''}</b><small>توصيلها ${delivLbl(batchDeliv(b))}${b.kind==='first'?' (تصفير أول)':''} — تختفي من هنا عند التصفير القادم</small></div>
     ${coGrouped(cs,mode)}${ls.length?`<div class="cogrp"><div class="cogrp-h"><b>طلبات المكتبة</b><span>${ls.length} طلب</span></div>${ls.map(libRegCard).join('')}</div>`:''}${!cs.length&&!ls.length?'<div class="panel"><div class="empty">لا توجد طلبات في هذه الدفعة</div></div>':''}`}
 /* ═════ نسخ للتوصيل: وصف الطلب بدون رقمه — كاملاً إذا ≤200 حرف، وإلا يُختصر تدريجياً ═════ */
 const DL_MAX=200;
@@ -2433,28 +2467,31 @@ function dlCopy(id,lib){const c=lib?(LIB.orders[id]||(LIB.reg[id]&&libFull(LIB.r
 const CW=(i,h)=>`<div class="cw k${i%3}">${h}</div>`;
 function prevBatch(){const bs=Object.values(S.cbatches||{}).sort((a,b)=>b.ts-a.ts);return bs[0]||null}
 function batchDone(b){if(!b)return [];return coList().filter(c=>c.batch===b.id&&c.reg).map(c=>({k:'co',t:c.regTs||c.ts,c})).concat(Object.values(LIB.reg||{}).filter(x=>x.batch===b.id).map(x=>({k:'lib',t:x.ts,x}))).sort((a,b)=>b.t-a.t)}
-function coPD(mode,pend,done){pend=chgFirst(pend);done=chgFirst(done);const sub=UI.eSub==='done'?'done':'pend',lr=lastReset(),pb=prevBatch(),bs=Object.values(S.cbatches||{}).sort((a,b)=>b.ts-a.ts),pb2=bs[1]||null;
-  const per=UI.dPer==='prev'&&pb?'prev':'cur',pdone=per==='prev'?batchDone(pb):done;
+function coPD(mode,pend,done){pend=chgFirst(pend);done=chgFirst(done);const lr=lastReset(),pb=prevBatch(),bs=Object.values(S.cbatches||{}).sort((a,b)=>b.ts-a.ts),pb2=bs[1]||null;
+  const sub=UI.eSub==='prev'&&pb?'prev':UI.eSub==='done'?'done':'pend',prev=pb?batchDone(pb):[];
   const when=t=>t?`${dk(t)===dk(Date.now())?'اليوم':dk(t)===dk(Date.now()-864e5)?'أمس':DAY_AR[new Date(t).getDay()]+' '+dm(t)} ${hm(t)}`:'';
   const card=(x,i)=>CW(i,x.k==='co'?coCard(x.c,mode):x.o?libCard(x.o):libRegCard(x.x));
-  return `<div class="seg-ctl esub" style="grid-template-columns:1fr 1fr;margin:12px 0 8px"><button class="${sub==='pend'?'on':''}" onclick="UI.eSub='pend';render()">لم تُدخل${pend.length?` <i class="nbdg">${pend.length}</i>`:''}</button><button class="${sub==='done'?'on':''}" onclick="UI.eSub='done';render()">✓ الطلبات المدخلة <i class="nbdg" style="background:var(--ok)">${done.length}</i></button></div>`
+  const tb=(k,lb,n,c)=>`<button class="${sub===k?'on':''}" onclick="UI.eSub='${k}';render()">${lb} <i class="nbdg" style="background:${c}">${n}</i></button>`;
+  return `<div class="seg-ctl esub esub3" style="grid-template-columns:repeat(${pb?3:2},1fr);margin:12px 0 8px">${tb('pend','لم تُدخل',pend.length,'var(--danger)')}${tb('done','✓ المدخلة بعد التصفير',done.length,'var(--ok)')}${pb?tb('prev','المدخلة قبل التصفير',prev.length,'#64748b'):''}</div>`
   +(sub==='pend'
     ?`<div class="osec"><b>طلبات لم تُدخل</b><i>${pend.length}</i></div>`
      +(pend.length?pend.map((x,i)=>(x.k==='co'&&x.c.out?`<div class="oldtag">من دفعة مُصفّرة</div>`:'')+card(x,i)).join(''):'<div class="panel"><div class="empty"><b>لا توجد طلبات جديدة</b>طلبات التواصل الاجتماعي والمكتبة تظهر هنا فوراً</div></div>')
-    :(pb?`<div class="dper"><button class="${per==='prev'?'on':''}" onclick="UI.dPer='prev';render()"><b>المُدخلة قبل آخر تصفير</b><small>${pb2?'من '+when(pb2.ts)+' ':''}لحد ${when(pb.ts)}</small></button><button class="${per==='cur'?'on':''}" onclick="UI.dPer='cur';render()"><b>المُدخلة بعد آخر تصفير</b><small>من ${when(pb.ts)} لحد الآن</small></button></div>`:'')
-     +`<div class="osec ok"><b>${per==='prev'?'المُدخلة قبل آخر تصفير':'الطلبات المدخلة'}</b><i>${pdone.length}</i></div><div class="sub" style="margin:-4px 2px 8px">${per==='prev'?`خرجت للتوصيل بتصفير ${when(pb.ts)}${pb.byName?' — '+esc(pb.byName):''}`:lr?`من آخر تصفير (${when(lr)}) لحد الآن`:'كل الطلبات المدخلة لحد الآن'}</div>`
-     +(pdone.length?pdone.map(card).join(''):`<div class="panel"><div class="empty">${per==='prev'?'ما كو طلبات مدخلة بهذي الدفعة':'لم يُدخل أي طلب بعد آخر تصفير'}</div></div>`)
-     +(per==='cur'&&(curBatch().length||done.length)?`<button class="btn danger block resetb" style="margin-top:12px" onclick="resetBatch()">تصفير (${curBatch().length+libCurReg().length} طلب)</button>`:''))}
+    :sub==='prev'
+    ?`<div class="osec"><b>المدخلة قبل آخر تصفير</b><i>${prev.length}</i></div><div class="sub" style="margin:-4px 2px 8px">${pb2?'من '+when(pb2.ts)+' ':''}لحد ${when(pb.ts)} — خرجت للتوصيل بتصفير ${when(pb.ts)}${pb.byName?' ('+esc(pb.byName)+')':''}</div>`
+     +(prev.length?prev.map(card).join(''):'<div class="panel"><div class="empty">ما كو طلبات مدخلة بهذي الدفعة</div></div>')
+    :`<div class="osec ok"><b>المدخلة بعد آخر تصفير</b><i>${done.length}</i></div><div class="sub" style="margin:-4px 2px 8px">${lr?`من ${when(lr)} لحد الآن`:'كل الطلبات المدخلة لحد الآن'}</div>`
+     +(done.length?done.map(card).join(''):'<div class="panel"><div class="empty">لم يُدخل أي طلب بعد آخر تصفير</div></div>')
+     +(curBatch().length||done.length?`<button class="btn danger block resetb" style="margin-top:12px" onclick="resetBatch()">تصفير (${curBatch().length+libCurReg().length} طلب)</button>`:''))}
 
 /* ═════════ كل الطلبات: اليوم / الأسبوع / الشهر / السنة / الكل — للمدير والتواصل والإدخال ═════════ */
-function vAllOrders(mode){const u=['day','week','month','year','all'].includes(UI.aoU)?UI.aoU:'week',now=new Date(),withLib=mode!=='social';
+function vAllOrders(mode){const adm=mode==='admin',PER=adm?['day','week','month','year','all']:['day','week'],u=PER.includes(UI.aoU)?UI.aoU:'week',now=new Date(),withLib=mode!=='social';
   const items=coList().map(c=>({k:'co',t:c.ts||0,c,amt:+c.price||0})).concat(withLib?Object.values(LIB.reg||{}).map(x=>({k:'lib',t:x.ts||0,x,amt:+x.total||0})):[]);
   const inU=(x,k)=>{if(k==='all')return true;const r=range(k,now);return x.t>=r.s&&x.t<r.e};
-  const tiles=[['day','اليوم'],['week','هذا الأسبوع'],['month','هذا الشهر'],['year','هذه السنة'],['all','الكل']].map(([k,l])=>{const a=items.filter(x=>inU(x,k));
-    return `<button class="tile aot ${u===k?'on':''}" onclick="UI.aoU='${k}';UI.aoN=60;render()"><span>${l}</span><b>${fmt(a.length)}</b><small>${money(a.reduce((s,x)=>s+x.amt,0))}</small></button>`}).join('');
+  const tiles=[['day','اليوم'],['week','هذا الأسبوع'],['month','هذا الشهر'],['year','هذه السنة'],['all','الكل']].filter(([k])=>PER.includes(k)).map(([k,l])=>{const a=items.filter(x=>inU(x,k));
+    return `<button class="tile aot ${u===k?'on':''}" onclick="UI.aoU='${k}';UI.aoN=60;render()"><span>${l}</span><b>${fmt(a.length)}</b><small>${adm?money(a.reduce((s,x)=>s+x.amt,0)):'طلب'}</small></button>`}).join('');
   const list=items.filter(x=>inU(x,u)).sort((a,b)=>b.t-a.t),N=UI.aoN||60;
   return `<div class="hd" style="margin-top:4px"><h2>كل الطلبات</h2><div class="sub">${withLib?'زبائن + مكتبة':'طلبات الزبائن'} — للبحث عن أي طلب استعمل البحث فوگ</div></div>
-  <div class="aotiles">${tiles}</div>
+  <div class="aotiles" style="grid-template-columns:repeat(${adm?3:2},1fr)">${tiles}</div>
   <div class="osec" style="margin-top:10px"><b>${u==='all'?'كل الطلبات':'طلبات '+({day:'اليوم',week:'هذا الأسبوع',month:'هذا الشهر',year:'هذه السنة'})[u]}</b><i>${fmt(list.length)}</i></div>
   ${list.length?list.slice(0,N).map((x,i)=>CW(i,x.k==='co'?coCard(x.c,mode):libRegCard(x.x))).join(''):'<div class="panel"><div class="empty">ما كو طلبات بهذي الفترة</div></div>'}
   ${list.length>N?`<button class="btn block" style="margin-top:6px" onclick="UI.aoN=${N+60};render()">عرض المزيد (${fmt(list.length-N)} باقي)</button>`:''}`}
@@ -2463,9 +2500,10 @@ function vEntry(me){
   if(UI.eTab==='cur')UI.eTab='orders';
   const t=['orders','lib','hist','stock','mat','all'].includes(UI.eTab)?UI.eTab:'orders';libInit();
   const pend=pendAll(),done=doneAll(),ln=libNewList().length;
-  const resetBar=`<div class="dvbar rst"><span>الدفعة الحالية — التوصيل <b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</span><button class="btn danger resetb sm2" onclick="resetBatch()">تصفير</button></div>`;
+  const resetBar=`<div class="dvbar rst"><span>الدفعة الحالية — التوصيل <b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</span><span class="rsbtns">${lastReset()&&canLate()?`<button class="btn sm2" onclick="undoReset()" title="الرجوع بالتصفير">↩️ رجوع</button>`:''}<button class="btn danger resetb sm2" onclick="resetBatch()">تصفير</button></span></div>`;
   return `<div class="hd"><div><h1>إدخال الطلبات</h1><div class="sub">أدخل الطلب في برنامج التوصيل ثم اضغط "تم الإدخال"</div></div>
     <div class="row-end"><b style="color:var(--c-entry)">${fmt(rateFor(me,'entry'))}</b><small>د.ع للطلب</small></div></div>
+  <div class="topreset"><div><span>التوصيل الحالي</span><b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</div><div class="trb">${lastReset()?`<button class="btn" onclick="undoReset()">↩️ رجوع</button>`:''}<button class="btn danger" onclick="resetBatch()">🔄 تصفير</button></div></div>
   <div class="tiles"><div class="tile" style="cursor:pointer" onclick="UI.eTab='orders';UI.eSub='pend';render()"><span>لم تُدخل</span><b style="color:${pend.length?'var(--danger)':'inherit'}">${fmt(pend.length)}</b><small>${ln?`منها مكتبة ${fmt(ln)}`:'طلب'}</small></div><div class="tile" style="cursor:pointer" onclick="UI.eTab='orders';UI.eSub='done';render()"><span>الطلبات المدخلة</span><b style="color:var(--ok)">${fmt(done.length)}</b><small>من آخر تصفير</small></div><div class="tile"><span>أجري اليوم</span><b>${fmt(earn)}</b><small>د.ع</small></div></div>
   ${lowBanner()}<div style="margin-top:12px">${coSearchBox('entry')}</div><div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
   <div class="seg-ctl seg5" style="grid-template-columns:repeat(3,1fr);margin:12px 0">${[['orders',`الطلبات${pend.length?` <i class="nbdg">${pend.length}</i>`:''}`],['lib',`المكتبة${ln?` <i class="nbdg">${ln}</i>`:''}`],['all','📦 كل الطلبات'],['hist','الدفعات'],['stock','المخزون'],['mat','مواد البكجات']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="UI.eTab='${k}';UI.stv=null;UI.stk=null;UI.stkG=null;render()">${l}</button>`).join('')}</div>
