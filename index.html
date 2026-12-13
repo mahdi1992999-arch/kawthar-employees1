@@ -416,6 +416,7 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .wphero{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#14213d,color-mix(in srgb,var(--c) 55%,#14213d));color:#fff;border-radius:18px;padding:16px;margin:6px 0 14px}.wphero h1{margin:0;color:#fff;font-size:21px}.wphero small{opacity:.8;font-size:12.5px}
 .wrlist{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wrl{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:3px;border-inline-start:3px solid var(--c)}.wrl b{font-size:18px}.wrl small{font-size:11px;color:var(--muted)}.wrl i{font-style:normal;font-size:11px;color:var(--muted)}.wrl i.cust{color:var(--gold);font-weight:700}
 .wrrow{display:flex;gap:6px}.wrrow .in{flex:1}
+.usebtn{margin-top:18px;font-weight:700}.ushero{border-radius:16px;padding:14px;color:#fff;background:linear-gradient(135deg,#14532d,#15803d)}.ushero.warn{background:linear-gradient(135deg,#78350f,#d97706)}.ushero.bad{background:linear-gradient(135deg,#7f1d1d,#dc2626)}.ushero span{font-size:12.5px;opacity:.85}.ushero>b{display:block;font-size:26px;margin:2px 0}.ushero small{opacity:.85}.usbar{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.25);margin:10px 0 8px}.usbar i{display:block;height:100%;border-radius:6px;background:#fff}.usbar em{position:absolute;top:-3px;width:3px;height:16px;background:#fde047;border-radius:2px;transform:translateX(-50%)}.usst{font-size:13.5px}
 .dzone{margin-top:22px;padding:12px;border:1.5px dashed var(--danger,#b42318);border-radius:14px;background:color-mix(in srgb,var(--danger,#b42318) 5%,var(--surface))}.dzone h2{font-size:15px;margin:0 0 4px;color:var(--danger,#b42318)}.dzone .sub{margin-bottom:10px}.frc{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}.frc input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--danger,#b42318)}.frc b{display:block;font-size:14px}.frc small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .ptag{--c:#6b7280;font-weight:700}.paperwarn{border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:15px;background:#f1f5f9;border:1.5px solid #64748b}.paperwarn.p-g{background:#ecfeff;border-color:#0e7490;color:#0e7490}.paperwarn.p-m{background:#f5f3ff;border-color:#7c3aed;color:#6d28d9}.ptag.p-g{--c:#0e7490}.ptag.p-m{--c:#7c3aed}.ptag.p-n{--c:#57534e}
 .qact{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
@@ -791,38 +792,139 @@ function perToday(){UI.per.anchor=new Date();render()}
 const isCurrent=()=>{const r=range(UI.per.unit,UI.per.anchor);return Date.now()>=r.s&&Date.now()<r.e};
 
 /* ═════════ FIREBASE SUBSCRIPTIONS ═════════ */
+/* ═════════ مزامنة موفّرة: نسخة محلية على الجهاز + تحميل ما تغيّر فقط ═════════
+   كل سجل في (orders, logs, corders, libreg, shorts) يحمل وقت آخر تعديل (u) بتوقيت السيرفر.
+   عند فتح البرنامج تظهر البيانات فوراً من ذاكرة الجهاز، ثم يُحمَّل فقط ما تغيّر منذ آخر فتح.
+   الحذف يُسجَّل في _del، والمسح الكامل يُسجَّل في _meta/epoch — فتبقى نسخة الجهاز مطابقة تماماً. */
+const SYNC_COLLS=['orders','logs','corders','libreg','shorts'];
+let SRV_OFF=0;db.ref('.info/serverTimeOffset').on('value',s=>{SRV_OFF=+s.val()||0});
+const srvNow=()=>Date.now()+SRV_OFF;
+const SYNC_MARGIN=3*60*1000;
+/* ── تسجيل وقت التعديل تلقائياً عند أي كتابة ── */
+(function(){
+  const P=Object.getPrototypeOf(R);if(!P||P===Object.prototype||typeof P.update!=='function')return;const O={set:P.set,update:P.update,remove:P.remove,transaction:P.transaction,push:P.push};
+  const rootLen=(()=>{try{return decodeURIComponent(R.root.toString()).replace(/\/$/,'').length}catch(e){return 0}})();
+  const relOf=ref=>{let p='';try{p=decodeURIComponent(ref.toString()).slice(rootLen)}catch(e){p=ref._p||''}
+    p=p.replace(/^\/+/,'').replace(/\/+$/,'');if(p===ROOT)return [];if(p.indexOf(ROOT+'/')!==0)return null;return p.slice(ROOT.length+1).split('/').filter(Boolean)};
+  const T=c=>SYNC_COLLS.includes(c);
+  const meta=m=>{if(Object.keys(m).length)O.update.call(R,m).catch(()=>{})};
+  const addMeta=(m,segs,val)=>{const c=segs[0],now=srvNow();
+    if(segs.length===1){if(val===null)m['_meta/epoch/'+c]=now}
+    else if(segs.length===2){if(val===null)m[`_del/${c}/${segs[1]}`]=now}
+    else m[`${c}/${segs[1]}/u`]=now};
+  const stamp=(v)=>v&&typeof v==='object'&&!Array.isArray(v)?{...v,u:srvNow()}:v;
+  P.update=function(vals,cb){const s=relOf(this);if(!s||!vals||typeof vals!=='object')return O.update.call(this,vals,cb);
+    const nv={},m={},now=srvNow();
+    Object.entries(vals).forEach(([k,v])=>{const f=s.concat(k.split('/').filter(Boolean));nv[k]=v;
+      if(!f.length||!T(f[0]))return;
+      if(f.length===2&&v!==null&&typeof v==='object'){nv[k]=stamp(v);return}
+      if(f.length===1&&v!==null&&typeof v==='object'){const o={};Object.entries(v).forEach(([id,r])=>o[id]=stamp(r));nv[k]=o;return}
+      addMeta(m,f,v)});
+    /* ما أمكن يُكتب في نفس العملية (ذرّياً)، والباقي بعدها مباشرة */
+    Object.keys(m).forEach(mk=>{const ms=mk.split('/');let rel=null;
+      if(s.length===0)rel=mk;else if(s.length===2&&ms.length===3&&ms[0]===s[0]&&ms[1]===s[1])rel='u';
+      if(rel&&!Object.keys(nv).some(k=>rel===k||rel.startsWith(k+'/')||k.startsWith(rel+'/'))){nv[rel]=m[mk];delete m[mk]}});
+    return O.update.call(this,nv,cb).then(r=>{meta(m);return r})};
+  P.set=function(v,cb){const s=relOf(this);if(!s||!s.length||!T(s[0]))return O.set.call(this,v,cb);
+    const m={};let nv=v;if(s.length===2&&v!==null&&typeof v==='object')nv=stamp(v);else addMeta(m,s,v);
+    return O.set.call(this,nv,cb).then(r=>{meta(m);return r})};
+  P.remove=function(cb){const s=relOf(this);if(!s||!s.length||!T(s[0]))return O.remove.call(this,cb);
+    const m={};addMeta(m,s,null);return O.remove.call(this,cb).then(r=>{meta(m);return r})};
+  P.push=function(v,cb){const s=relOf(this);if(v===undefined||!s||s.length!==1||!T(s[0]))return O.push.call(this,v,cb);return O.push.call(this,stamp(v),cb)};
+  P.transaction=function(fn,cb,al){const s=relOf(this);if(!s||!s.length||!T(s[0]))return O.transaction.call(this,fn,cb,al);
+    const wf=cur=>{const r=fn(cur);if(s.length===2&&r&&typeof r==='object')r.u=srvNow();return r};
+    return O.transaction.call(this,wf,cb,al).then(res=>{if(res&&res.committed){const m={},v=res.snapshot&&res.snapshot.val();if(s.length===2&&v===null)addMeta(m,s,null);else if(s.length>2)addMeta(m,s,0);meta(m)}return res})};
+})();
+/* ── عدّاد الاستهلاك التقديري: كل جهاز يحسب حجم ما يحمّله ويضيفه لعدّاد مشترك شهري ── */
+const USE={pend:0,mine:0,OVER:1.3,LIMIT:10*1024**3};
+(function(){const Q=Object.getPrototypeOf(Object.getPrototypeOf(R));if(!Q||Q===Object.prototype||typeof Q.on!=='function')return;
+  const sz=s=>{try{const v=s&&s.val&&s.val();return v==null?20:JSON.stringify(v).length+(s.key?s.key.length:0)+20}catch(e){return 0}};
+  const add=n=>{USE.pend+=n;USE.mine+=n};const W=new WeakMap(),oOn=Q.on,oOff=Q.off,oOnce=Q.once;
+  Q.on=function(ev,cb,...a){if(typeof cb!=='function')return oOn.call(this,ev,cb,...a);let w=W.get(cb);if(!w){w=function(s,...r){add(sz(s));return cb.call(this,s,...r)};W.set(cb,w)}oOn.call(this,ev,w,...a);return cb};
+  Q.off=function(ev,cb,...a){return oOff.call(this,ev,cb&&W.get(cb)||cb,...a)};
+  Q.once=function(...a){return oOnce.apply(this,a).then(s=>{add(sz(s));return s})};
+})();
+function useKey(t){const d=new Date(t||srvNow());return {ym:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),dd:String(d.getDate()).padStart(2,'0')}}
+setInterval(()=>{if(!USE.pend||!S.sess||!S.online)return;const n=Math.round(USE.pend*USE.OVER),k=useKey();USE.pend=0;
+  const inc=firebase.database.ServerValue&&firebase.database.ServerValue.increment;
+  (inc?R.update({[`_usage/${k.ym}/${k.dd}`]:inc(n)}):R.child(`_usage/${k.ym}/${k.dd}`).transaction(v=>(+v||0)+n)).catch(()=>{USE.pend+=n/USE.OVER})},60000);
+/* ── تخزين محلي (IndexedDB) ── */
+const IDB={db:null,ok:!!window.indexedDB,
+  open(){if(this.db||!this.ok)return Promise.resolve(this.db);return new Promise(res=>{try{const r=indexedDB.open('kwPressCache',1);
+    r.onupgradeneeded=()=>{const d=r.result;SYNC_COLLS.concat(['meta']).forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};
+    r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>{this.ok=false;res(null)}}catch(e){this.ok=false;res(null)}})},
+  async all(st){const d=await this.open();if(!d)return {};return new Promise(res=>{const o={};try{const t=d.transaction(st).objectStore(st).openCursor();
+    t.onsuccess=e=>{const c=e.target.result;if(c){o[c.key]=c.value;c.continue()}else res(o)};t.onerror=()=>res({})}catch(e){res({})}})},
+  async write(st,puts,dels,clear){const d=await this.open();if(!d)return;return new Promise(res=>{try{const tx=d.transaction(st,'readwrite'),s=tx.objectStore(st);
+    if(clear)s.clear();Object.entries(puts||{}).forEach(([k,v])=>s.put(v,k));(dels||[]).forEach(k=>s.delete(k));tx.oncomplete=tx.onerror=()=>res()}catch(e){res()}})},
+  async getMeta(k){const d=await this.open();if(!d)return null;return new Promise(res=>{try{const r=d.transaction('meta').objectStore('meta').get(k);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)}catch(e){res(null)}})},
+  async setMeta(k,v){return this.write('meta',{[k]:v})}};
+/* ── مزامنة مجموعة واحدة ── */
+function syncColl(c,opt){
+  const scope=opt.scope||'all',st={data:{},maxU:0,epoch:0,pend:{},dels:new Set(),timer:null,alive:true,ready:false};
+  let emitT=null;const emit=()=>{clearTimeout(emitT);emitT=setTimeout(()=>{if(st.alive)opt.emit(st.data)},40)};
+  const save=()=>{clearTimeout(st.timer);st.timer=setTimeout(()=>{const p=st.pend,d=[...st.dels];st.pend={};st.dels=new Set();
+    IDB.write(c,p,d);IDB.setMeta(c,{maxU:st.maxU,epoch:st.epoch,scope,full:st.full||0})},800)};
+  const keep=v=>!opt.filter||opt.filter(v);
+  const put=(k,v)=>{if(v&&typeof v==='object'){if(+v.u>st.maxU)st.maxU=+v.u;if(!keep(v)){if(st.data[k]){delete st.data[k];st.dels.add(k)}return}
+      st.data[k]=v;st.pend[k]=v;st.dels.delete(k)}};
+  const del=k=>{if(st.data[k]!==undefined){delete st.data[k];st.dels.add(k);delete st.pend[k]}};
+  const offs=[];const live=(ref,ev,fn)=>{ref.on(ev,fn);offs.push(()=>ref.off(ev,fn))};
+  SUBS.push(()=>{st.alive=false;offs.forEach(f=>{try{f()}catch(e){}})});
+  const full=async()=>{const t0=srvNow();const snap=await opt.full().once('value');if(!st.alive)return;
+    const v=snap.val()||{};st.data={};st.pend={};st.dels=new Set();st.maxU=0;Object.entries(v).forEach(([k,r])=>put(k,r));
+    st.maxU=Math.max(st.maxU,t0-SYNC_MARGIN);st.full=Date.now();await IDB.write(c,{},[],true);st.pend={...st.data};save();emit()};
+  const startLive=()=>{const from=Math.max(0,st.maxU-SYNC_MARGIN);
+    const q=R.child(c).orderByChild('u').startAt(from);
+    live(q,'child_added',s=>{put(s.key,s.val());save();emit()});
+    live(q,'child_changed',s=>{put(s.key,s.val());save();emit()});
+    live(q,'child_removed',s=>{del(s.key);save();emit()});
+    live(R.child('_del/'+c).orderByValue().startAt(from),'child_added',s=>{del(s.key);save();emit()})};
+  (async()=>{
+    const [cache,m]=await Promise.all([IDB.all(c),IDB.getMeta(c)]);if(!st.alive)return;
+    let ep=0;try{ep=+((await R.child('_meta/epoch/'+c).once('value')).val())||0}catch(e){}
+    const stale=!m||m.scope!==scope||(+m.epoch||0)<ep||!m.maxU||Date.now()-(+m.full||0)>21*864e5;
+    st.epoch=ep;
+    if(!stale){st.data=cache;st.maxU=+m.maxU||0;st.full=+m.full||0;emit()}
+    try{if(stale)await full()}catch(e){console.warn('sync full',c,e)}
+    if(!st.alive)return;startLive();
+    const er=R.child('_meta/epoch/'+c),ef=async sn=>{const e=+sn.val()||0;if(e>st.epoch){st.epoch=e;offs.splice(0).forEach(f=>{try{f()}catch(x){}});
+      try{await full()}catch(x){}if(st.alive)startLive()}};
+    er.on('value',ef);SUBS.push(()=>er.off('value',ef));
+  })();
+}
+
 function on(ref,fn,ev='value'){ref.on(ev,fn);SUBS.push(()=>ref.off(ev,fn))}
 function unsubAll(){SUBS.forEach(f=>{try{f()}catch(e){}});SUBS=[]}
 function setLogs(v){S.logs=v||{};LOGS=Object.values(S.logs).sort((a,b)=>b.ts-a.ts)}
 function subscribe(){
   unsubAll();
   const ses=S.sess;
-  on(R.child('orders'),s=>{S.orders=s.val()||{};Object.values(S.orders).forEach(o=>{o.qty=+o.qty||0});render()});
+  syncColl('orders',{full:()=>R.child('orders'),emit:d=>{S.orders=d;Object.values(d).forEach(o=>{o.qty=+o.qty||0});render()}});
   on(R.child('rates'),s=>{S.rates={...DEFAULT_RATES,...(s.val()||{})};render()});
   on(R.child('printers'),s=>{S.printers=Object.values(s.val()||{});render()});
   on(R.child('pbusy'),s=>{S.pbusy=s.val()||{};render()});
   on(R.child('bundles'),s=>{S.bundles=s.val()||{};render()});
   on(R.child('subjects'),s=>{S.subjects=s.val()||{};render()});
   on(R.child('subjMeta'),s=>{S.subjMeta=s.val()||{};render()});
-  on(R.child('corders'),s=>{S.corders=s.val()||{};render();backfillCodes()});
+  syncColl('corders',{full:()=>R.child('corders'),emit:d=>{S.corders=d;render();backfillCodes()}});
   on(R.child('cbatches'),s=>{S.cbatches=s.val()||{};render()});
   on(R.child('srcdone'),s=>{S.srcdone=s.val()||{};render()});
   if(ses.role==='admin'||(S.me&&(S.me.stages||[]).includes('entry'))){on(R.child('teachers'),s=>{S.teachers=s.val()||{}});on(R.child('schools'),s=>{S.schools=s.val()||{}})}
-  on(R.child('libreg'),s=>{LIB.reg=s.val()||{};render()});
-  on(R.child('libcodes'),s=>{S.libcodes=s.val()||{};render()});
+  syncColl('libreg',{full:()=>R.child('libreg'),emit:d=>{LIB.reg=d;render()}});
   if(ses.role==='admin'){
     on(R.child('workers'),s=>{S.workers=s.val()||{};render()});
-    on(R.child('logs'),s=>{setLogs(s.val());render()});
+    syncColl('logs',{scope:'admin',full:()=>R.child('logs'),emit:d=>{setLogs(d);render()}});
     on(R.child('settlements'),s=>{S.sets=s.val()||{};render()});
-    on(R.child('shorts'),s=>{S.shorts=s.val()||{};render()});
+    syncColl('shorts',{scope:'admin',full:()=>R.child('shorts'),emit:d=>{S.shorts=d;render()}});
   }else{
-    on(R.child('shorts').orderByChild('status').equalTo('open'),s=>{S.shorts=s.val()||{};render()});
+    syncColl('shorts',{scope:'open',full:()=>R.child('shorts').orderByChild('status').equalTo('open'),filter:v=>v.status==='open',emit:d=>{S.shorts=d;render()}});
     on(R.child('workers/'+ses.id),s=>{
       const v=s.val();
       if(!v||v.active===false){toast(v?'تم إيقاف حسابك، راجع المشرف':'الحساب غير موجود',true);logout();return}
       S.me=v;S.workers={[v.id]:v};LS.s('kwPressMe',v);render();
     });
-    on(R.child('logs').orderByChild('workerId').equalTo(ses.id),s=>{setLogs(s.val());render()});
+    syncColl('logs',{scope:'w:'+ses.id,full:()=>R.child('logs').orderByChild('workerId').equalTo(ses.id),filter:v=>v.workerId===ses.id,emit:d=>{setLogs(d);render()}});
     on(R.child('settlements').orderByChild('workerId').equalTo(ses.id),s=>{S.sets=s.val()||{};render()});
   }
 }
@@ -1502,6 +1604,7 @@ function settingsSheet(){
   <h2 style="font-size:15px;margin:20px 0 6px">مسح الأعداد</h2>
   <p class="sub" style="margin-bottom:8px">يمسح كل الكتب وأعداد الطباعة والكبس والتصميغ والقص والرزم والسبايرول، ويبدأ الخط من الصفر.</p>
   <button class="btn danger block" onclick="resetCounts()">مسح الأعداد</button>
+  <button class="btn block usebtn" onclick="usageSheet()">📊 استهلاك Firebase — متى يتوقف البرنامج؟</button>
   <div class="dzone"><h2>🔒 بدء الإنتاج من جديد</h2>
   <p class="sub">يحذف كل ما تمت طباعته وكل الأجور والتحاسب، ليصبح البرنامج جاهزاً للبدء. يحتاج كلمة مرور المدير.</p>
   <button class="btn danger block" onclick="fullResetSheet()">حذف كل الإنتاج والأجور…</button></div>
@@ -1533,6 +1636,27 @@ async function frDo(){if(($('#frTxt').value||'').trim()!=='حذف')return toast(
   const b=$('#frGo');b.disabled=true;b.textContent='جارٍ الحذف…';
   try{await R.update(up);closeSheet();UI.viewWorker=null;UI.viewSrc=null;UI.bId=null;go('dash');toast('✓ تم الحذف — البرنامج جاهز للبدء بالإنتاج')}
   catch(e){b.disabled=false;b.textContent='احذف الآن';toast('تعذر الحذف: '+e.message,true)}}
+const fmtB=b=>b>=1024**3?(b/1024**3).toFixed(2)+' غيغابايت':b>=1024**2?(b/1024**2).toFixed(1)+' ميغابايت':Math.round(b/1024)+' كيلوبايت';
+async function usageSheet(){sheet('<h2>📊 استهلاك Firebase</h2><div class="empty" id="usLoad">جارٍ الحساب…</div>');
+  const now=new Date(srvNow()),k=useKey(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),day=now.getDate();
+  let m={},hist={};try{const sn=await R.child('_usage').once('value');hist=sn.val()||{};m=hist[k.ym]||{}}catch(e){}
+  const vals=Object.entries(m).map(([d,v])=>[+d,+v||0]).sort((a,b)=>a[0]-b[0]),tot=vals.reduce((t,x)=>t+x[1],0)+Math.round(USE.pend*USE.OVER);
+  const today=(m[k.dd]||0),last7=vals.filter(x=>x[0]>day-7&&x[0]<day),avg=last7.length?last7.reduce((t,x)=>t+x[1],0)/last7.length:(day>1?(tot-today)/(day-1)||today:today);
+  const proj=tot+avg*(dim-day+Math.max(0,1-(today/(avg||1)))),pct=Math.min(100,tot/USE.LIMIT*100),ppct=Math.min(100,proj/USE.LIMIT*100);
+  let stop='';if(proj>USE.LIMIT&&avg>0){const dLeft=Math.ceil((USE.LIMIT-tot)/avg),sd=new Date(now);sd.setDate(day+Math.max(0,dLeft));stop=tot>=USE.LIMIT?'⛔ تجاوز الحد — قد يكون البرنامج متوقفاً':`⚠️ إذا استمر بنفس المعدل يتوقف تقريباً يوم <b>${DAY_AR[sd.getDay()]} ${sd.getDate()}/${sd.getMonth()+1}</b>`}
+  const store=(()=>{try{return JSON.stringify(S.orders).length+JSON.stringify(S.logs||{}).length+JSON.stringify(S.corders||{}).length+JSON.stringify(LIB.reg||{}).length+JSON.stringify(S.shorts||{}).length+JSON.stringify(S.sets||{}).length}catch(e){return 0}})();
+  const mx=Math.max(1,...vals.map(x=>x[1])),months=Object.keys(hist).sort().reverse().slice(0,4);
+  if(!$('#usLoad'))return;
+  sheet(`<h2>📊 استهلاك Firebase — ${['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'][now.getMonth()]}</h2><p class="sub" style="margin-bottom:12px">تقدير يحسبه البرنامج من كل الأجهزة. الرقم الدقيق في Firebase Console ← Realtime Database ← Usage.</p>
+  <div class="ushero ${ppct>=100?'bad':ppct>=75?'warn':'ok'}"><span>التحميل هذا الشهر</span><b>${fmtB(tot)}</b><small>من 10 غيغابايت مجاناً · ${pct.toFixed(1)}%</small>
+    <div class="usbar"><i style="width:${pct}%"></i><em style="left:${ppct}%"></em></div>
+    <div class="usst">${stop||`✅ آمن — المتوقع لآخر الشهر <b>${fmtB(proj)}</b> (${ppct.toFixed(0)}%)`}</div></div>
+  <div class="tiles" style="margin-top:10px"><div class="tile"><span>اليوم</span><b>${fmtB(today)}</b></div><div class="tile"><span>معدل يومي</span><b>${fmtB(avg)}</b></div><div class="tile"><span>متوقع آخر الشهر</span><b>${fmtB(proj)}</b></div></div>
+  <div class="panel stl" style="margin-top:10px">${vals.length?vals.slice(-10).reverse().map(([d,v])=>`<div class="stl-r"><span class="stl-l">${d}/${now.getMonth()+1}</span><span class="stl-b"><i style="width:${Math.round(v/mx*100)}%"></i></span><b style="font-size:12.5px;min-width:70px">${fmtB(v)}</b><small></small></div>`).join(''):'<div class="empty">لا توجد قراءات بعد — تبدأ بالتسجيل خلال دقائق من فتح البرنامج</div>'}</div>
+  <div class="tiles" style="margin-top:10px"><div class="tile"><span>حجم البيانات المخزنة</span><b>${fmtB(store)}</b><small>من 1 غيغابايت · ${(store/1024**3*100).toFixed(1)}%</small></div><div class="tile"><span>هذا الجهاز منذ الفتح</span><b>${fmtB(USE.mine*USE.OVER)}</b></div></div>
+  ${months.length>1?`<div class="sub" style="margin:12px 2px 4px">الأشهر السابقة</div><div class="panel">${months.map(mk=>{const t=Object.values(hist[mk]||{}).reduce((a,b)=>a+(+b||0),0);return `<div class="row"><div class="row-m"><div class="row-t">${mk}</div></div><b>${fmtB(t)}</b></div>`}).join('')}</div>`:''}
+  <div class="note" style="margin-top:10px">التقدير قريب من الحقيقي وقد يختلف قليلاً. يُحسب من الأجهزة التي فيها هذه النسخة من البرنامج.</div>
+  <div class="acts"><button class="btn" onclick="closeSheet()">إغلاق</button><button class="btn pri" onclick="usageSheet()">تحديث</button></div>`)}
 function setTheme(v){LS.s('kwTheme',v);applyTheme();settingsSheet()}
 function applyTheme(){const v=LS.g('kwTheme');if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme}
 async function saveAdmin(){const u=digits($('#sUser').value.trim()),p=digits($('#sPass').value.trim());
@@ -1721,7 +1845,8 @@ async function ensureCounter(){const snap=await R.child('ccounter').once('value'
   const list=coList().sort((a,b)=>(a.ts||0)-(b.ts||0)),n=list.length;let won=false;
   const r=await R.child('ccounter').transaction(v=>{if(v!=null)return;won=true;return n});
   if(r.committed&&won&&n){const up={ccodes:null};list.forEach((c,i)=>up[`corders/${c.id}/code`]=pad5(i+1));await R.update(up)}}
-async function newCode(){await ensureCounter();const empty=!coList().length&&!Object.keys(LIB.reg||{}).length&&!Object.values(S.libcodes||{}).some(v=>/^\d{5}$/.test(v));const r=await R.child('ccounter').transaction(v=>empty?1:(+v||0)+1);if(!r.committed)throw new Error('تعذر إنشاء رمز');return pad5(r.snapshot.val())}
+async function newCode(){await ensureCounter();let empty=!coList().length&&!Object.keys(LIB.reg||{}).length;
+  if(empty)try{const [a,b,c]=await Promise.all(['corders','libreg','libcodes'].map(n=>R.child(n).limitToFirst(1).once('value')));empty=!(a.val()||b.val()||c.val())}catch(e){empty=false}const r=await R.child('ccounter').transaction(v=>empty?1:(+v||0)+1);if(!r.committed)throw new Error('تعذر إنشاء رمز');return pad5(r.snapshot.val())}
 let _bf=false;async function backfillCodes(){if(_bf||!S.sess)return;const me=S.me,ok=S.sess.role==='admin'||(me&&(me.stages||[]).some(k=>k==='entry'||k==='social'));if(!ok)return;_bf=true;
   try{await ensureCounter();const miss=coList().filter(c=>!c.code||!/^\d{5}$/.test(c.code)).sort((a,b)=>(a.ts||0)-(b.ts||0));
     for(const c of miss){const code=await newCode();await R.child(`corders/${c.id}/code`).set(code)}}catch(e){}}
@@ -2111,15 +2236,16 @@ function libText(o){const its=o.items||[],cd=libCode(o.id,o),L=['📚 مكتبة
 function libCopy(id){const o=LIB.orders[id];if(o)copyTxt(libText(o),'نُسخ الطلب — لا يتغير شيء حتى تضغط "تم الإدخال"')}
 /* رقم الطلب لطلبات المكتبة: من نفس تسلسل أرقام طلبات الزبائن (00001…)، ويُكتب أيضاً داخل الطلب في برنامج المكتبة (pressCode) */
 const LIB_TOK=Math.random().toString(36).slice(2,10);LIB.assigning={};
-const libCode=(id,o)=>{const v=(o&&o.pressCode)||(S.libcodes||{})[id];return /^\d{5}$/.test(v||'')?v:''};
+LIB.codes={};
+const libCode=(id,o)=>{const v=(o&&o.pressCode)||LIB.codes[id]||(LIB.reg&&LIB.reg[id]&&LIB.reg[id].o&&LIB.reg[id].o.pressCode);return /^\d{5}$/.test(v||'')?v:''};
 async function libAssign(){if(!LIB.user||!S.sess)return;
   for(const o of libList()){const id=o.id;if(libCode(id,o)||LIB.assigning[id])continue;LIB.assigning[id]=1;
-    try{const cur=(S.libcodes||{})[id];
+    try{let cur=LIB.codes[id];if(cur===undefined){cur=(await R.child('libcodes/'+id).once('value')).val();if(/^\d{5}$/.test(cur||''))LIB.codes[id]=cur}
       if(/^\d{5}$/.test(cur||'')){if(!o.pressCode)LIB.fs.collection('orders').doc(id).update({pressCode:cur}).catch(()=>{});continue}
       const mine='P:'+LIB_TOK+':'+Date.now();
       const r=await R.child('libcodes/'+id).transaction(v=>{if(v==null)return mine;if(/^P:/.test(v)&&Date.now()-(+String(v).split(':')[2]||0)>30000)return mine;return});
       if(!r.committed||r.snapshot.val()!==mine)continue;
-      const code=await newCode();await R.child('libcodes/'+id).set(code);
+      const code=await newCode();await R.child('libcodes/'+id).set(code);LIB.codes[id]=code;
       LIB.fs.collection('orders').doc(id).update({pressCode:code}).catch(()=>{});
     }catch(e){}finally{delete LIB.assigning[id]}}}
 const libSnap=o=>({studentName:o.studentName||'',phone:o.phone||o.studentPhone||'',altPhone:o.altPhone||'',province:o.province||'',district:o.district||'',landmark:o.landmark||'',
