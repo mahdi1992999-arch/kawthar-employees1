@@ -800,19 +800,20 @@ const SYNC_COLLS=['orders','logs','corders','libreg','shorts'];
 let SRV_OFF=0;db.ref('.info/serverTimeOffset').on('value',s=>{SRV_OFF=+s.val()||0});
 const srvNow=()=>Date.now()+SRV_OFF;
 const SYNC_MARGIN=3*60*1000;
+const SYNC_VER=2; /* رفع الرقم = كل جهاز يعيد تحميل نسخة كاملة مرة وحدة */
 /* ── تسجيل وقت التعديل تلقائياً عند أي كتابة ── */
 (function(){
   const P=Object.getPrototypeOf(R);if(!P||P===Object.prototype||typeof P.update!=='function')return;const O={set:P.set,update:P.update,remove:P.remove,transaction:P.transaction,push:P.push};
   const rootLen=(()=>{try{return decodeURIComponent(R.root.toString()).replace(/\/$/,'').length}catch(e){return 0}})();
   const relOf=ref=>{let p='';try{p=decodeURIComponent(ref.toString()).slice(rootLen)}catch(e){p=ref._p||''}
     p=p.replace(/^\/+/,'').replace(/\/+$/,'');if(p===ROOT)return [];if(p.indexOf(ROOT+'/')!==0)return null;return p.slice(ROOT.length+1).split('/').filter(Boolean)};
-  const T=c=>SYNC_COLLS.includes(c);
+  const T=c=>SYNC_COLLS.includes(c);const TSV=()=>(firebase.database.ServerValue&&firebase.database.ServerValue.TIMESTAMP)||srvNow();
   const meta=m=>{if(Object.keys(m).length)O.update.call(R,m).catch(()=>{})};
-  const addMeta=(m,segs,val)=>{const c=segs[0],now=srvNow();
+  const addMeta=(m,segs,val)=>{const c=segs[0],now=TSV();
     if(segs.length===1){if(val===null)m['_meta/epoch/'+c]=now}
     else if(segs.length===2){if(val===null)m[`_del/${c}/${segs[1]}`]=now}
     else m[`${c}/${segs[1]}/u`]=now};
-  const stamp=(v)=>v&&typeof v==='object'&&!Array.isArray(v)?{...v,u:srvNow()}:v;
+  const stamp=(v)=>v&&typeof v==='object'&&!Array.isArray(v)?{...v,u:TSV()}:v;
   P.update=function(vals,cb){const s=relOf(this);if(!s||!vals||typeof vals!=='object')return O.update.call(this,vals,cb);
     const nv={},m={},now=srvNow();
     Object.entries(vals).forEach(([k,v])=>{const f=s.concat(k.split('/').filter(Boolean));nv[k]=v;
@@ -864,9 +865,9 @@ function syncColl(c,opt){
   const scope=opt.scope||'all',st={data:{},maxU:0,epoch:0,pend:{},dels:new Set(),timer:null,alive:true,ready:false};
   let emitT=null;const emit=()=>{clearTimeout(emitT);emitT=setTimeout(()=>{if(st.alive)opt.emit(st.data)},40)};
   const save=()=>{clearTimeout(st.timer);st.timer=setTimeout(()=>{const p=st.pend,d=[...st.dels];st.pend={};st.dels=new Set();
-    IDB.write(c,p,d);IDB.setMeta(c,{maxU:st.maxU,epoch:st.epoch,scope,full:st.full||0})},800)};
+    IDB.write(c,p,d);IDB.setMeta(c,{maxU:st.maxU,epoch:st.epoch,scope,full:st.full||0,ver:SYNC_VER})},800)};
   const keep=v=>!opt.filter||opt.filter(v);
-  const put=(k,v)=>{if(v&&typeof v==='object'){if(+v.u>st.maxU)st.maxU=+v.u;if(!keep(v)){if(st.data[k]){delete st.data[k];st.dels.add(k)}return}
+  const put=(k,v)=>{if(v&&typeof v==='object'){if(+v.u>st.maxU&&+v.u<srvNow()+5*60*1000)st.maxU=+v.u;if(!keep(v)){if(st.data[k]){delete st.data[k];st.dels.add(k)}return}
       st.data[k]=v;st.pend[k]=v;st.dels.delete(k)}};
   const del=k=>{if(st.data[k]!==undefined){delete st.data[k];st.dels.add(k);delete st.pend[k]}};
   const offs=[];const live=(ref,ev,fn)=>{ref.on(ev,fn);offs.push(()=>ref.off(ev,fn))};
@@ -874,7 +875,7 @@ function syncColl(c,opt){
   const full=async()=>{const t0=srvNow();const snap=await opt.full().once('value');if(!st.alive)return;
     const v=snap.val()||{};st.data={};st.pend={};st.dels=new Set();st.maxU=0;Object.entries(v).forEach(([k,r])=>put(k,r));
     st.maxU=Math.max(st.maxU,t0-SYNC_MARGIN);st.full=Date.now();await IDB.write(c,{},[],true);st.pend={...st.data};save();emit()};
-  const startLive=()=>{const from=Math.max(0,st.maxU-SYNC_MARGIN);
+  const startLive=()=>{const from=Math.max(0,Math.min(st.maxU,srvNow())-SYNC_MARGIN);
     const q=R.child(c).orderByChild('u').startAt(from);
     live(q,'child_added',s=>{put(s.key,s.val());save();emit()});
     live(q,'child_changed',s=>{put(s.key,s.val());save();emit()});
@@ -883,7 +884,7 @@ function syncColl(c,opt){
   (async()=>{
     const [cache,m]=await Promise.all([IDB.all(c),IDB.getMeta(c)]);if(!st.alive)return;
     let ep=0;try{ep=+((await R.child('_meta/epoch/'+c).once('value')).val())||0}catch(e){}
-    const stale=!m||m.scope!==scope||(+m.epoch||0)<ep||!m.maxU||Date.now()-(+m.full||0)>21*864e5;
+    const stale=!m||m.scope!==scope||(+m.epoch||0)<ep||!m.maxU||(+m.ver||0)<SYNC_VER||+m.maxU>Date.now()+864e5||Date.now()-(+m.full||0)>21*864e5;
     st.epoch=ep;
     if(!stale){st.data=cache;st.maxU=+m.maxU||0;st.full=+m.full||0;emit()}
     try{if(stale)await full()}catch(e){console.warn('sync full',c,e)}
@@ -1932,7 +1933,7 @@ async function saveMlz(id){const ty=window._cot,R0=RCK[ty];if(!canMlz())return t
   try{const up={[R0.lst+'/'+tk]:{k:tk,name,phone,address,ts:Date.now()}};
     if(id){const old=S.corders[id];if(old?.out){$('#coBtn').disabled=false;return toast('خرج هذا الطلب للتوصيل بعد التصفير، لا يمكن تعديله',true)}
       Object.entries({...data,changed:old?.reg?true:null,editTs:Date.now(),editByName:adm?'المدير':S.me.name}).forEach(([k,v])=>up[`corders/${id}/${k}`]=v);await R.update(up)}
-    else{const k=R.child('corders').push().key,code=await newCode();window._lastCode=code;up['corders/'+k]={...data,id:k,code,ts:Date.now(),day:dk(Date.now()),out:false,by:adm?'admin':S.me.id,byName:adm?'المدير':S.me.name};await R.update(up)}
+    else{const k=R.child('corders').push().key,code=await newCode();window._lastCode=code;up['corders/'+k]={...data,id:k,code,ts:srvNow(),day:dk(srvNow()),out:false,by:adm?'admin':S.me.id,byName:adm?'المدير':S.me.name};await R.update(up)}
     closeSheet();toast(id?'حُفظ التعديل':`أُضيف طلب ${R0.lbl} — رقمه ${window._lastCode}`)}
   catch(e){$('#coBtn').disabled=false;toast('تعذر الحفظ: '+e.message,true)}}
 async function saveCo(id){
@@ -1956,7 +1957,7 @@ async function saveCo(id){
   try{
     if(id){const old=S.corders[id];if(old?.out){$('#coBtn').disabled=false;return toast('خرج هذا الطلب للتوصيل بعد التصفير، لا يمكن تعديله',true)}
       await R.child('corders/'+id).update({...data,changed:old?.reg?true:null,editTs:Date.now(),editByName:adm?'المدير':S.me.name})}
-    else{const k=R.child('corders').push().key,code=await newCode();window._lastCode=code;await R.child('corders/'+k).set({...data,id:k,code,ts:Date.now(),day:dk(Date.now()),out:false,by:adm?'admin':S.me.id,byName:adm?'المدير':S.me.name})}
+    else{const k=R.child('corders').push().key,code=await newCode();window._lastCode=code;await R.child('corders/'+k).set({...data,id:k,code,ts:srvNow(),day:dk(srvNow()),out:false,by:adm?'admin':S.me.id,byName:adm?'المدير':S.me.name})}
     closeSheet();toast(id?'حُفظ التعديل':`أُضيف الطلب — رقمه ${window._lastCode}`);
   }catch(e){$('#coBtn').disabled=false;toast('تعذر الحفظ: '+e.message,true)}
 }
