@@ -1641,7 +1641,7 @@ async function usageSheet(){sheet('<h2>📊 استهلاك Firebase</h2><div cla
   const now=new Date(srvNow()),k=useKey(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),day=now.getDate();
   let m={},hist={};try{const sn=await R.child('_usage').once('value');hist=sn.val()||{};m=hist[k.ym]||{}}catch(e){}
   const vals=Object.entries(m).map(([d,v])=>[+d,+v||0]).sort((a,b)=>a[0]-b[0]),tot=vals.reduce((t,x)=>t+x[1],0)+Math.round(USE.pend*USE.OVER);
-  const today=(m[k.dd]||0),last7=vals.filter(x=>x[0]>day-7&&x[0]<day),avg=last7.length?last7.reduce((t,x)=>t+x[1],0)/last7.length:(day>1?(tot-today)/(day-1)||today:today);
+  const today=(m[k.dd]||0)+Math.round(USE.pend*USE.OVER),last7=vals.filter(x=>x[0]>day-7&&x[0]<day),avg=last7.length?last7.reduce((t,x)=>t+x[1],0)/last7.length:(day>1?(tot-today)/(day-1)||today:today);
   const proj=tot+avg*(dim-day+Math.max(0,1-(today/(avg||1)))),pct=Math.min(100,tot/USE.LIMIT*100),ppct=Math.min(100,proj/USE.LIMIT*100);
   let stop='';if(proj>USE.LIMIT&&avg>0){const dLeft=Math.ceil((USE.LIMIT-tot)/avg),sd=new Date(now);sd.setDate(day+Math.max(0,dLeft));stop=tot>=USE.LIMIT?'⛔ تجاوز الحد — قد يكون البرنامج متوقفاً':`⚠️ إذا استمر بنفس المعدل يتوقف تقريباً يوم <b>${DAY_AR[sd.getDay()]} ${sd.getDate()}/${sd.getMonth()+1}</b>`}
   const store=(()=>{try{return JSON.stringify(S.orders).length+JSON.stringify(S.logs||{}).length+JSON.stringify(S.corders||{}).length+JSON.stringify(LIB.reg||{}).length+JSON.stringify(S.shorts||{}).length+JSON.stringify(S.sets||{}).length}catch(e){return 0}})();
