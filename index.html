@@ -20,6 +20,8 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <style>
+.dupw{background:#fee2e2;border:2px solid #dc2626;color:#991b1b;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13.5px;line-height:1.7}
+
 .co.chg{background:#fee2e2!important;border-color:#ef4444!important;border-inline-start-color:#dc2626!important}
 .co-chg.red{background:#dc2626;color:#fff;flex-wrap:wrap}.co-chg.red b{display:block;font-size:13px}.co-chg.red small{display:block;font-weight:600;opacity:.9;font-size:11.5px}.co-chg.red .btn{background:#fff;color:#b91c1c;border-color:#fff}
 .aotiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.aotiles .tile{font:inherit;cursor:pointer;text-align:center;border:2px solid var(--line)}.aotiles .tile.on{border-color:var(--c-entry,#0f766e);background:#ecfeff}
@@ -1978,6 +1980,15 @@ async function saveMlz(id){const ty=window._cot,R0=RCK[ty];if(!canMlz())return t
     else{const k=R.child('corders').push().key,code=await newCode();window._lastCode=code;up['corders/'+k]={...data,id:k,code,ts:srvNow(),day:dk(srvNow()),out:false,by:adm?'admin':S.me.id,byName:adm?'المدير':S.me.name};await R.update(up)}
     closeSheet();toast(id?'حُفظ التعديل':`أُضيف طلب ${R0.lbl} — رقمه ${window._lastCode}`)}
   catch(e){$('#coBtn').disabled=false;toast('تعذر الحفظ: '+e.message,true)}}
+
+/* منع التكرار: نفس الاسم + نفس الهاتف + نفس المواد بنفس اليوم = طلب مكرر (الملازم والمدارس مستثناة) */
+function coItemsKey(x){const srt=o=>{if(!o||typeof o!=='object')return null;const r={};Object.keys(o).sort().forEach(k=>{const v=o[k];r[k]=v&&typeof v==='object'?srt(v):+v||v});return Object.keys(r).length?r:null};
+  const sg=Object.values(x.singles||{}).filter(v=>+v.qty>0).map(v=>gKey(v.grade)+'|'+prKey(v.title)+'|'+(+v.qty)).sort(),nb=Object.values(x.nbs||{}).filter(v=>+v.qty>0).map(v=>prKey(v.title)+'|'+(+v.pages)+'|'+(+v.qty)).sort();
+  const pk=Object.entries(x.pkgs||{}).filter(([,n])=>+n>0).map(([g,n])=>gKey(g)+'|'+(+n)).sort();return JSON.stringify([pk,sg,nb])}
+function coDupWarn(d){const b=$('#coBtn'),w=document.getElementById('coDupW');const h=`<b>⚠️ هذا الطلب مُدخل مسبقاً اليوم</b><br>نفس الاسم ونفس رقم الهاتف ونفس المواد — رقمه <b dir="ltr">${d.code||'—'}</b>، أضافه ${esc(d.byName||'')} الساعة ${hm(d.ts)}.<br>ما يمكن إدخاله مرتين بنفس اليوم.`;
+  if(w){w.innerHTML=h;return}if(!b)return;const e=document.createElement('div');e.id='coDupW';e.className='dupw';e.innerHTML=h;b.closest('.acts').before(e);e.scrollIntoView({block:'center',behavior:'smooth'})}
+function coDup(x,selfId){const today=dk(srvNow()),ph=enPhone(x.phone),nm=arN(x.name),ik=coItemsKey(x);
+  return coList().find(c=>c.id!==selfId&&!isRc(c)&&(c.day||dk(c.ts))===today&&enPhone(c.phone)===ph&&arN(c.name)===nm&&coItemsKey(c)===ik)||null}
 async function saveCo(id){
   const link=urlOf($('#coLink').value)||null;
   const acc=($('#coAcc')?.value||'').trim().replace(/\s+/g,' ')||null,plat=window._plat||'fb';
@@ -1994,6 +2005,7 @@ async function saveCo(id){
   const np=Object.keys(pkgs).length,ns=Object.keys(singles).length,nn=Object.keys(nbs).length;if(!np&&!ns&&!nn)return toast('أضف صفاً (بكج) أو كتاباً مفرداً أو دفاتر',true);
   const t=(np?1:0)+(ns?1:0)+(nn?1:0)>1?'mix':np?'pkg':ns?'single':'nb';
   const pe=priceErr($('#coPrice').value);if(pe)return toast(pe,true);
+  const dup=coDup({name,phone,pkgs,singles,nbs},id);if(dup){coDupWarn(dup);return toast(`⚠️ الطلب مُدخل مسبقاً اليوم — رقمه ${dup.code||''}`,true)}
   const adm=S.sess.role==='admin',data={type:t,link,acc,plat,name,phone,phone2,gov,city,addr2,pkgs:np?pkgs:null,singles:ns?singles:null,nbs:nn?nbs:null,price,address,notes:notes||null,teacher:null,rc:null,per:null};
   $('#coBtn').disabled=true;
   try{
@@ -2016,8 +2028,8 @@ async function regCo(id){const c=S.corders[id];if(!c)return;
     const up={[`corders/${id}/reg`]:false,[`corders/${id}/regTs`]:null,[`corders/${id}/regBy`]:null,[`corders/${id}/regByName`]:null,[`corders/${id}/logId`]:null,[`corders/${id}/changed`]:null};if(c.logId)up['logs/'+c.logId]=null;
     try{await R.update(up);toast('رجع إلى "لم يُدخل"')}catch(e){toast('تعذر الحفظ: '+e.message,true)}},true,'لا');
   const adm=S.sess.role==='admin',me=S.me,now=Date.now();let ok=false;
-  try{const res=await R.child('corders/'+id).transaction(x=>{if(!x||x.reg)return;ok=true;x.reg=true;x.regTs=now;x.regBy=adm?'admin':me.id;x.regByName=adm?'المدير':me.name;x.changed=null;x.chg=null;x.chgOldPrice=null;return x});
-    if(!res.committed||!ok)return toast('أُدخل هذا الطلب مسبقاً',true);
+  try{const res=await R.child('corders/'+id).transaction(x=>{ok=false;if(x===null)return null;if(x.reg)return;ok=true;x.reg=true;x.regTs=now;x.regBy=adm?'admin':me.id;x.regByName=adm?'المدير':me.name;x.changed=null;x.chg=null;x.chgOldPrice=null;return x});
+    if(!res.committed||!ok){const v=res.snapshot&&res.snapshot.val();return toast(!v?'هذا الطلب انمسح':'أُدخل هذا الطلب مسبقاً',true)}
     if(!adm&&(me.stages||[]).includes('entry')){const rate=rateFor(me,'entry'),lk=R.child('logs').push().key;
       await R.update({['logs/'+lk]:{id:lk,stage:'entry',corderId:id,title:c.name,grade:'طلب زبون — '+coLbl(c),workerId:me.id,workerName:me.name,qty:1,rate,amount:rate,ts:now,day:dk(now)},[`corders/${id}/logId`]:lk})}
     toast('✓ تم الإدخال');
