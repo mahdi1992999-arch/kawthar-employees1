@@ -20,6 +20,14 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <style>
+.rqb{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}.rqb summary{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+.rqb summary small{display:block;color:var(--muted);font-size:12px}.rqp{text-align:center}.rqp b{display:block;font-size:20px;color:var(--c-entry)}.rqp small{font-size:11px;color:var(--muted)}.rqok{font-size:12px;color:var(--ok)}
+.rqg{padding:8px 14px;border-top:1px dashed var(--line)}.rqg>b{display:block;margin-bottom:4px}.rqg>b small{color:var(--muted);font-weight:600}
+.rql{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;padding:6px 0;border-bottom:1px solid #f1f5f9}.rql:last-child{border-bottom:0}.rqn{font-weight:700;font-size:14px}.rqn small{color:var(--muted)}
+.rqs{font-size:12.5px;font-weight:800;border-radius:8px;padding:2px 8px}.rqs.ok{background:#dcfce7;color:#166534}.rqs.run{background:#fef3c7;color:#92400e}.rqs.wait{background:#f1f5f9;color:#64748b}
+.rqsteps{display:flex;gap:4px;width:100%}.rqsteps i{flex:1;font-style:normal;text-align:center;font-size:11px;border-radius:6px;padding:3px 2px;background:#f1f5f9;color:#94a3b8;border:1px solid #e2e8f0}
+.rqsteps i.h{background:color-mix(in srgb,var(--c) 25%,#fff);color:#1e293b;border-color:var(--c)}.rqsteps i.f{background:var(--c);color:#fff;border-color:var(--c)}
+
 .topreset{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff7ed;border:2px solid #fdba74;border-radius:16px;padding:10px 12px;margin:10px 0}
 .topreset span{display:block;font-size:12px;color:var(--muted)}.topreset b{display:block;font-size:15px}.topreset small{display:block;font-size:11.5px;color:var(--muted)}
 .topreset .trb{display:flex;gap:8px;flex-shrink:0}.topreset .btn.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}.topreset .btn{min-height:50px;padding:0 16px;font-size:16px;font-weight:800;border-radius:14px}
@@ -645,6 +653,7 @@ const dm=d=>{const x=new Date(d);return x.getDate()+'/'+(x.getMonth()+1)};
 const hm=d=>{const x=new Date(d);let h=x.getHours(),m=String(x.getMinutes()).padStart(2,'0');const p=h<12?'ص':'م';h=h%12||12;return h+':'+m+' '+p};
 const LS={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const ic={
+  box:'<path d="M3 7.5 12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 7.5V17l9 4.5 9-4.5V7.5"/><path d="M12 12v9.5"/>',
   home:'<path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/>',
   cart:'<path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/>',
   school:'<path d="M3 10 12 5l9 5-9 5-9-5z"/><path d="M7 12.2V17c1.5 1.3 3.2 2 5 2s3.5-.7 5-2v-4.8"/>',
@@ -994,12 +1003,14 @@ function draw(){
     <button class="ibtn" aria-label="مشاركة البرنامج" onclick="shareApp()">${I('share')}</button>
     <button class="ibtn" aria-label="خروج" onclick="ask('تسجيل الخروج','هل تريد الخروج من الحساب؟','خروج',logout)">${I('out')}</button>`;
   const tabs=admin?[['dash','الرئيسية','home'],['cust','الزبائن','cart'],['orders','الطلبات','list'],['reports','التقارير','chart'],['team','الموظفون','users'],['rates','الأسعار','tag']]
-                  :[['tasks','مهامي','check'],['src','المدارس','school'],['today','أجري اليوم','wallet'],['reports','تقاريري','chart']];
+                  :(()=>{const st=S.me?.stages||[],ent=st.includes('entry'),prod=st.some(x=>SK.includes(x));
+      return [['tasks','مهامي','check'],...(ent?[['stock','المخزون','box']]:[]),['today','أجري اليوم','wallet'],['reports','تقاريري','chart']]})();
+  if(!admin&&!tabs.some(t=>t[0]===UI.wTab))UI.wTab='tasks';
   const cur=admin?UI.tab:UI.wTab;
   $('#nav').innerHTML=tabs.map(([k,l,i])=>`<button class="${cur===k&&(k==='src'||!UI.viewWorker&&!UI.viewSrc&&!UI.bId)?'on':''}" onclick="go('${k}')">${I(i)}<span>${l}</span></button>`).join('');
   let h;
   if(admin)h=UI.bId?vBundlePage(true):UI.viewSrc?vSrcPage():UI.viewWorker?vWorkerPage():({dash:vDash,printw:vAdminPrint,cust:vAdminCo,orders:vOrders,reports:vReports,team:vTeam,rates:vRates})[UI.tab]();
-  else h=!S.me?'<div class="empty">جارٍ تحميل حسابك…</div>':payBanner()+shortInbox()+shortBanner()+(UI.wTab==='src'?(UI.viewSrc?vSrcPage():vSourcesW()):({tasks:vWTasks,today:vWToday,reports:vWReports})[UI.wTab]());
+  else h=!S.me?'<div class="empty">جارٍ تحميل حسابك…</div>':payBanner()+shortInbox()+shortBanner()+(UI.wTab==='src'?(UI.viewSrc?vSrcPage():vSourcesW()):({tasks:vWTasks,today:vWToday,reports:vWReports,stock:vWStock})[UI.wTab]());
   const m=$('#main');const y=window.scrollY;window._coFocus=document.activeElement&&document.activeElement.id==='coQ';m.innerHTML=h;
   if(UI.q&&$('#oSearch')){$('#oSearch').value=UI.q;filterRows(UI.q)}
   if(window._coFocus&&$('#coQ')){const i=$('#coQ');i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}
@@ -1987,7 +1998,7 @@ async function saveMlz(id){const ty=window._cot,R0=RCK[ty];if(!canMlz())return t
     if(id){const old=S.corders[id];if(old?.out&&!(batchToday(old)&&canLate())){$('#coBtn').disabled=false;return toast(batchToday(old)?'الطلبات بعد التصفير يعدّلها موظف الإدخال أو المدير فقط':'خرج هذا الطلب للتوصيل، لا يمكن تعديله',true)}
       const cf=chgFields(old,data);if(!cf){$('#coBtn').disabled=false;closeSheet();return toast('ما تغيّر شي بالطلب')}
       Object.entries({...data,...cf,editTs:Date.now(),editByName:adm?'المدير':S.me.name}).forEach(([k,v])=>up[`corders/${id}/${k}`]=v);await R.update(up)}
-    else{const k=R.child('corders').push().key,code=await newCode();window._lastCode=code;up['corders/'+k]={...data,id:k,code,ts:srvNow(),day:dk(srvNow()),out:false,by:adm?'admin':S.me.id,byName:adm?'المدير':S.me.name};await R.update(up)}
+    else{const k=R.child('corders').push().key,code=await newCode();window._lastCode=code;up['corders/'+k]={...data,id:k,code,src:coSrcOf(),ts:srvNow(),day:dk(srvNow()),out:false,by:adm?'admin':S.me.id,byName:adm?'المدير':S.me.name};await R.update(up)}
     closeSheet();toast(id?'حُفظ التعديل':`أُضيف طلب ${R0.lbl} — رقمه ${window._lastCode}`)}
   catch(e){$('#coBtn').disabled=false;toast('تعذر الحفظ: '+e.message,true)}}
 
@@ -2022,7 +2033,7 @@ async function saveCo(id){
     if(id){const old=S.corders[id];if(old?.out&&!(batchToday(old)&&canLate())){$('#coBtn').disabled=false;return toast(batchToday(old)?'الطلبات بعد التصفير يعدّلها موظف الإدخال أو المدير فقط':'خرج هذا الطلب للتوصيل، لا يمكن تعديله',true)}
       const cf=chgFields(old,data);if(!cf){$('#coBtn').disabled=false;closeSheet();return toast('ما تغيّر شي بالطلب')}
       await R.child('corders/'+id).update({...data,...cf,editTs:Date.now(),editByName:adm?'المدير':S.me.name})}
-    else{const k=R.child('corders').push().key,code=await newCode();window._lastCode=code;await R.child('corders/'+k).set({...data,id:k,code,ts:srvNow(),day:dk(srvNow()),out:false,by:adm?'admin':S.me.id,byName:adm?'المدير':S.me.name})}
+    else{const k=R.child('corders').push().key,code=await newCode();window._lastCode=code;await R.child('corders/'+k).set({...data,id:k,code,src:coSrcOf(),ts:srvNow(),day:dk(srvNow()),out:false,by:adm?'admin':S.me.id,byName:adm?'المدير':S.me.name})}
     closeSheet();toast(id?'حُفظ التعديل':`أُضيف الطلب — رقمه ${window._lastCode}`);
   }catch(e){$('#coBtn').disabled=false;toast('تعذر الحفظ: '+e.message,true)}
 }
@@ -2256,7 +2267,7 @@ function findLib(q){const d=digits(q).replace(/\D/g,''),t=arN(q);if(!t)return []
   return all.filter(e=>{const o=e.o||{},cd=libCode(e.id,o),ph=String(o.phone||o.studentPhone||'')+' '+String(o.altPhone||'');
     if(numQ&&d.length<=5&&cd&&+cd===+d)return true;if(numQ&&d.length>=3&&ph.includes(d))return true;if(numQ)return false;
     return arN(o.studentName).includes(t)||arN([o.province,o.district,o.landmark].join(' ')).includes(t)}).sort((a,b)=>b.t-a.t)}
-function coSearchHtml(q,mode){const r=findCo(q),lr=(mode==='entry'||mode==='admin')?findLib(q):[];if(!arN(q))return '';const n=r.length+lr.length;
+function coSearchHtml(q,mode){const r=findCo(q).filter(c=>mode!=='social'||isSocialOrder(c)),lr=(mode==='entry'||mode==='admin')?findLib(q):[];if(!arN(q))return '';const n=r.length+lr.length;
   return `<div class="cores-h"><b>${n?`${n} نتيجة`:'لا توجد نتيجة'}</b>${n?'<span>في كل الدفعات</span>':''}<button class="link" onclick="UI.coQ='';document.getElementById('coQ').value='';coSearchRun('${mode}')">إغلاق البحث</button></div>${r.slice(0,30).map(c=>coCard(c,mode)).join('')}${lr.slice(0,20).map(e=>e.k==='n'?libCard(e.o):libRegCard(e.x)).join('')}${n?'<div class="cores-end"></div>':''}`}
 function coSearchRun(mode){const el=document.getElementById('coRes');if(el)el.innerHTML=coSearchHtml(UI.coQ||'',mode);const rest=document.getElementById('coRest');if(rest)rest.hidden=!!arN(UI.coQ||'')}
 function coGrouped(list,mode){if(!list.length)return '';const g={};list.forEach(c=>{(g[c.byName||'—']=g[c.byName||'—']||[]).push(c)});
@@ -2485,7 +2496,7 @@ function coPD(mode,pend,done){pend=chgFirst(pend);done=chgFirst(done);const lr=l
 
 /* ═════════ كل الطلبات: اليوم / الأسبوع / الشهر / السنة / الكل — للمدير والتواصل والإدخال ═════════ */
 function vAllOrders(mode){const adm=mode==='admin',PER=adm?['day','week','month','year','all']:['day','week'],u=PER.includes(UI.aoU)?UI.aoU:'week',now=new Date(),withLib=mode!=='social';
-  const items=coList().map(c=>({k:'co',t:c.ts||0,c,amt:+c.price||0})).concat(withLib?Object.values(LIB.reg||{}).map(x=>({k:'lib',t:x.ts||0,x,amt:+x.total||0})):[]);
+  const items=coList().filter(c=>mode!=='social'||isSocialOrder(c)).map(c=>({k:'co',t:c.ts||0,c,amt:+c.price||0})).concat(withLib?Object.values(LIB.reg||{}).map(x=>({k:'lib',t:x.ts||0,x,amt:+x.total||0})):[]);
   const inU=(x,k)=>{if(k==='all')return true;const r=range(k,now);return x.t>=r.s&&x.t<r.e};
   const tiles=[['day','اليوم'],['week','هذا الأسبوع'],['month','هذا الشهر'],['year','هذه السنة'],['all','الكل']].filter(([k])=>PER.includes(k)).map(([k,l])=>{const a=items.filter(x=>inU(x,k));
     return `<button class="tile aot ${u===k?'on':''}" onclick="UI.aoU='${k}';UI.aoN=60;render()"><span>${l}</span><b>${fmt(a.length)}</b><small>${adm?money(a.reduce((s,x)=>s+x.amt,0)):'طلب'}</small></button>`}).join('');
@@ -2495,10 +2506,31 @@ function vAllOrders(mode){const adm=mode==='admin',PER=adm?['day','week','month'
   <div class="osec" style="margin-top:10px"><b>${u==='all'?'كل الطلبات':'طلبات '+({day:'اليوم',week:'هذا الأسبوع',month:'هذا الشهر',year:'هذه السنة'})[u]}</b><i>${fmt(list.length)}</i></div>
   ${list.length?list.slice(0,N).map((x,i)=>CW(i,x.k==='co'?coCard(x.c,mode):libRegCard(x.x))).join(''):'<div class="panel"><div class="empty">ما كو طلبات بهذي الفترة</div></div>'}
   ${list.length>N?`<button class="btn block" style="margin-top:6px" onclick="UI.aoN=${N+60};render()">عرض المزيد (${fmt(list.length-N)} باقي)</button>`:''}`}
+
+/* ═════════ المخزون لموظف الإدخال: المخزون + الكتب التي طلبتها (وين وصلت) + مواد البكجات ═════════ */
+function vWStock(){const me=S.me;const t=['stock','req','mat'].includes(UI.kTab)?UI.kTab:'stock';
+  const mine=Object.values(S.bundles||{}).filter(b=>b.by===me.id).sort((a,b)=>(b.created||0)-(a.created||0));const open=mine.filter(b=>!b.closed&&!bundleProg(b).complete).length;
+  return `<div class="hd"><div><h1>المخزون</h1><div class="sub">المخزون، والكتب اللي طلبت طباعتها وين وصلت، ومواد البكجات</div></div></div>
+  ${lowBanner()}
+  <div class="seg-ctl" style="grid-template-columns:repeat(3,1fr);margin:12px 0">${[['stock','المخزون'],['req',`📚 الكتب التي طلبتها${open?` <i class="nbdg">${open}</i>`:''}`],['mat','مواد البكجات']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="UI.kTab='${k}';UI.stv=null;UI.stk=null;UI.stkG=null;render()">${l}</button>`).join('')}</div>
+  ${t==='mat'?subjectsBody():t==='req'?stockHead()+myReqTrack(mine):stockHead()+vStock()}`}
+/* تتبع كل كتاب طلبه الموظف: طباعة ← كبس ← تصميغ ← قص ورزم (أو سبايرول) */
+function myReqTrack(bs){if(!bs.length)return '<div class="panel"><div class="empty"><b>ما طلبت طباعة أي كتاب بعد</b>اضغط «طلب طباعة للمخزون» وتتابع هنا وين وصل كل كتاب</div></div>';
+  const N=UI.rqN||15;
+  return bs.slice(0,N).map(b=>{const gs=bGradeList(b);let tq=0,tf=0;gs.forEach(e=>bSubs(b,e.g).forEach(x=>{const o=S.orders[bOid(b.id,e.g,x.k)],q=+(o?o.qty:x.qty)||0;tq+=q;tf+=o?Math.min(q,finished(o)):0}));
+    const pct=tq?Math.round(tf/tq*100):0,doneAll=b.closed||(tq>0&&tf>=tq);
+    const rows=gs.map(e=>{const subs=bSubs(b,e.g);return `<div class="rqg"><b>${esc(e.g)} <small>${e.type==='pkg'?fmt(e.n)+' بكج':'متفرقة'}</small></b>${subs.length?subs.map(x=>{const o=S.orders[bOid(b.id,e.g,x.k)];return rqLine(x,o)}).join(''):'<div class="rql"><span class="muted">بانتظار إضافة المواد</span></div>'}</div>`}).join('');
+    return `<details class="rqb" ${doneAll?'':'open'}><summary><div><b>${b.short?'نقص المخزون':'طباعة للمخزون'} ${doneAll?'<span class="rqok">✓ اكتمل</span>':''}</b><small>${DAY_AR[new Date(b.created).getDay()]} ${dm(b.created)} ${hm(b.created)}</small></div><div class="rqp"><b>${pct}%</b><small>جاهز</small></div></summary>${rows}</details>`}).join('')
+   +(bs.length>N?`<button class="btn block" onclick="UI.rqN=${N+15};render()">عرض أكثر</button>`:'')}
+function rqLine(x,o){const qty=+x.qty||0;
+  if(!o)return `<div class="rql"><span class="rqn">${esc(x.n)} <small>× ${fmt(qty)}</small></span><span class="rqs wait">بانتظار الطباعة</span></div>`;
+  const stg=routeStages(o),dn=k=>Math.min(o.qty,g(o,k));const last=stg.slice().reverse().find(k=>dn(k)>0);const fin=isDone(o);
+  const steps=stg.map(k=>{const d=dn(k),full=d>=o.qty;return `<i class="${full?'f':d>0?'h':''}" style="--c:var(--c-${k})" title="${ST[k].n}: ${fmt(d)} من ${fmt(o.qty)}">${ST[k].n}${d>0&&!full?` ${fmt(d)}`:''}</i>`}).join('');
+  return `<div class="rql"><span class="rqn">${esc(x.n)} <small>× ${fmt(o.qty)}</small></span><span class="rqs ${fin?'ok':last?'run':'wait'}">${fin?'✓ جاهز':last?ST[last].done+(dn(last)<o.qty?` (${fmt(dn(last))})`:''):jobsQty(o)>0?'قيد الطباعة':'بانتظار الطباعة'}</span><div class="rqsteps">${steps}</div></div>`}
 function vEntry(me){
   const r=range('day',new Date()),tl=logsOf(me.id).filter(l=>l.stage==='entry'&&inR(l,r)),earn=tl.reduce((s,l)=>s+l.amount,0);
   if(UI.eTab==='cur')UI.eTab='orders';
-  const t=['orders','lib','hist','stock','mat','all'].includes(UI.eTab)?UI.eTab:'orders';libInit();
+  const t=['orders','lib','hist','all'].includes(UI.eTab)?UI.eTab:'orders';libInit();
   const pend=pendAll(),done=doneAll(),ln=libNewList().length;
   const resetBar=`<div class="dvbar rst"><span>الدفعة الحالية — التوصيل <b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</span><span class="rsbtns">${lastReset()&&canLate()?`<button class="btn sm2" onclick="undoReset()" title="الرجوع بالتصفير">↩️ رجوع</button>`:''}<button class="btn danger resetb sm2" onclick="resetBatch()">تصفير</button></span></div>`;
   return `<div class="hd"><div><h1>إدخال الطلبات</h1><div class="sub">أدخل الطلب في برنامج التوصيل ثم اضغط "تم الإدخال"</div></div>
@@ -2506,22 +2538,29 @@ function vEntry(me){
   <div class="topreset"><div><span>التوصيل الحالي</span><b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</div><div class="trb">${lastReset()?`<button class="btn" onclick="undoReset()">↩️ رجوع</button>`:''}<button class="btn danger" onclick="resetBatch()">🔄 تصفير</button></div></div>
   <div class="tiles"><div class="tile" style="cursor:pointer" onclick="UI.eTab='orders';UI.eSub='pend';render()"><span>لم تُدخل</span><b style="color:${pend.length?'var(--danger)':'inherit'}">${fmt(pend.length)}</b><small>${ln?`منها مكتبة ${fmt(ln)}`:'طلب'}</small></div><div class="tile" style="cursor:pointer" onclick="UI.eTab='orders';UI.eSub='done';render()"><span>الطلبات المدخلة</span><b style="color:var(--ok)">${fmt(done.length)}</b><small>من آخر تصفير</small></div><div class="tile"><span>أجري اليوم</span><b>${fmt(earn)}</b><small>د.ع</small></div></div>
   ${lowBanner()}<div style="margin-top:12px">${coSearchBox('entry')}</div><div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
-  <div class="seg-ctl seg5" style="grid-template-columns:repeat(3,1fr);margin:12px 0">${[['orders',`الطلبات${pend.length?` <i class="nbdg">${pend.length}</i>`:''}`],['lib',`المكتبة${ln?` <i class="nbdg">${ln}</i>`:''}`],['all','📦 كل الطلبات'],['hist','الدفعات'],['stock','المخزون'],['mat','مواد البكجات']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="UI.eTab='${k}';UI.stv=null;UI.stk=null;UI.stkG=null;render()">${l}</button>`).join('')}</div>
+  <div class="seg-ctl seg5" style="grid-template-columns:repeat(4,1fr);margin:12px 0">${[['orders',`الطلبات${pend.length?` <i class="nbdg">${pend.length}</i>`:''}`],['lib',`المكتبة${ln?` <i class="nbdg">${ln}</i>`:''}`],['all','📦 كل الطلبات'],['hist','الدفعات']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="UI.eTab='${k}';UI.stv=null;UI.stk=null;UI.stkG=null;render()">${l}</button>`).join('')}</div>
   ${t==='lib'?vLib():t==='all'?vAllOrders('entry'):t==='mat'?subjectsBody():t==='stock'?stockHead()+myReqs(me)+vStock():t==='hist'?statsBlock(outItems(),'stU','الطلبات المُدخلة والمُصفّرة','عدد الطلبات التي أُدخلت في برنامج التوصيل وخرجت بالتصفير')+`<div class="hd" style="margin-top:16px"><h2>آخر دفعة</h2></div>`+lastBatchView('entry')
    :`<button class="btn pri block" style="margin-bottom:10px;min-height:48px" onclick="coForm()">+ إضافة طلب (كتب، ملازم، وصولات مدرسة)</button>`+resetBar+(LIB.ready&&!LIB.user?`<button class="libhint" onclick="UI.eTab='lib';render()">📚 طلبات المكتبة لا تظهر هنا — اضغط لربط حساب المكتبة</button>`:'')
    +coPD('entry',pend,done)
    +(curBatch().length||done.length?`<button class="btn danger block resetb" style="margin-top:12px" onclick="resetBatch()">تصفير (${curBatch().length+libCurReg().length} طلب)</button>`:'')}</div>`;
 }
+/* طلبات التواصل الاجتماعي: اللي أضافها موظفو التواصل فقط */
+function coSrcOf(){if(S.sess.role==='admin')return 'admin';const st=S.me?.stages||[];return st.includes('social')?'social':st.includes('entry')?'entry':'other'}
+function isSocialOrder(c){if(!c||isRc(c))return false;if(c.src)return c.src==='social';if(c.by==='admin')return false;const w=S.workers&&S.workers[c.by];return w?(w.stages||[]).includes('social'):true}
 function vSocialOrders(me){
-  const cur=curBatch(),t=['hist','all'].includes(UI.sTab2)?UI.sTab2:'cur',mine=cur.filter(c=>c.by===me.id);
-  return `<div class="sec"><div class="hd"><div><h2>طلبات الزبائن</h2><div class="sub">الدفعة الحالية ${fmt(cur.length)} طلب — طلباتك ${fmt(mine.length)}</div></div></div>
+  const cur=curBatch().filter(isSocialOrder),nw=chgFirst(cur.filter(c=>!c.reg).sort((a,b)=>b.ts-a.ts)),dn=chgFirst(cur.filter(c=>c.reg).sort((a,b)=>(b.regTs||b.ts)-(a.regTs||a.ts)));
+  const t=['done','all'].includes(UI.sTab2)?UI.sTab2:'new',mine=cur.filter(c=>c.by===me.id);
+  const list=(a,empty)=>a.length?a.map((c,i)=>CW(i,coCard(c,'social'))).join(''):`<div class="panel"><div class="empty">${empty}</div></div>`;
+  return `<div class="sec"><div class="hd"><div><h2>طلبات الزبائن</h2><div class="sub">طلبات التواصل الاجتماعي ${fmt(cur.length)} — طلباتك ${fmt(mine.length)}</div></div></div>
   <div class="dvhero"><span>أي طلب تضيفه الآن، توصيله</span><b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير: ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} الساعة ${hm(lastReset())}</small>`:''}</div>
   ${(()=>{const t0=+sod(new Date()),lr=lastReset(),td=coList().filter(c=>c.by===me.id&&c.ts>=t0),bf=lr>=t0?td.filter(c=>c.ts<lr).length:0;
     return `<div class="tiles"><div class="tile"><span>طلباتي اليوم</span><b>${fmt(td.length)}</b><small>طلب</small></div><div class="tile"><span>قبل التصفير</span><b>${fmt(bf)}</b><small>${lr>=t0?'صُفّر '+hm(lr):'لم يُصفّر اليوم'}</small></div><div class="tile"><span>بعد التصفير</span><b style="color:var(--ok)">${fmt(td.length-bf)}</b><small>الدفعة الحالية</small></div></div>`})()}
   <button class="btn pri block" style="margin:12px 0;min-height:52px;font-size:16px" onclick="coForm()">+ إضافة طلب زبون</button>
   ${coSearchBox('social')}<div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
-  <div class="seg-ctl" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:12px"><button class="${t==='cur'?'on':''}" onclick="UI.sTab2='cur';render()">الدفعة الحالية (${cur.length})</button><button class="${t==='all'?'on':''}" onclick="UI.sTab2='all';render()">📦 كل الطلبات</button><button class="${t==='hist'?'on':''}" onclick="UI.sTab2='hist';render()">الدفعات السابقة</button></div>
-  ${t==='all'?vAllOrders('social'):t==='hist'?coBatches('view'):(cur.length?coGrouped(cur,'social'):'<div class="panel"><div class="empty">لا توجد طلبات في الدفعة الحالية</div></div>')}
+  <div class="seg-ctl esub3" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:12px"><button class="${t==='new'?'on':''}" onclick="UI.sTab2='new';render()">الطلبات الجديدة <i class="nbdg">${nw.length}</i></button><button class="${t==='done'?'on':''}" onclick="UI.sTab2='done';render()">✓ الطلبات المدخلة <i class="nbdg" style="background:var(--ok)">${dn.length}</i></button><button class="${t==='all'?'on':''}" onclick="UI.sTab2='all';render()">📦 كل الطلبات</button></div>
+  ${t==='all'?vAllOrders('social')
+   :t==='done'?`<div class="osec ok"><b>الطلبات المدخلة</b><i>${dn.length}</i></div><div class="sub" style="margin:-4px 2px 8px">أدخلها موظف الإدخال في برنامج التوصيل</div>`+list(dn,'ما كو طلبات مدخلة بعد')
+   :`<div class="osec"><b>الطلبات الجديدة</b><i>${nw.length}</i></div><div class="sub" style="margin:-4px 2px 8px">بعدها ما انْدخلت — تقدر تعدّلها</div>`+list(nw,'ما كو طلبات جديدة')}
   ${statsBlock(coList().filter(c=>c.by===me.id).map(c=>({t:c.ts,k:'co'})),'stUS','طلباتي','عدد الطلبات التي أضفتها')}</div></div>`;
 }
 function vAttend(me,k){
