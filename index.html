@@ -20,6 +20,8 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <style>
+.addr2{display:grid;grid-template-columns:1fr 1.3fr;gap:6px}.ph2{margin-top:6px}.ph2 summary{cursor:pointer;color:var(--c-entry,#0f766e);font-weight:700;font-size:13px;padding:4px 0}.ph-h:empty{display:none}
+
 :root{
   --bg:#EDF0F4;--surface:#FFFFFF;--surface2:#F5F7FA;--line:#DCE1E8;--line2:#E8ECF1;
   --text:#18212F;--muted:#5D6878;--bar:#14213D;--gold:#B0802F;--gold-soft:#F6EDDD;
@@ -1870,9 +1872,18 @@ async function pasteLink(){try{const t=await navigator.clipboard.readText();cons
 const coPk=c=>Object.entries(c.pkgs||{}).filter(([,n])=>+n>0).sort((a,b)=>gIdx(a[0])-gIdx(b[0]));
 const coSg=c=>Object.values(c.singles||{}).filter(x=>+x.qty>0);
 const coNb=c=>Object.values(c.nbs||{}).filter(x=>+x.qty>0);
-function coLbl(c){if(isRc(c))return RCK[c.type].lbl;const a=[];if(coPk(c).length)a.push('بكج');if(coSg(c).length)a.push('مفرد');const b=a.length?['كتب · '+a.join(' + ')]:[];if(coNb(c).length)b.push('دفاتر');return b.join(' + ')||coLbl(c)||''}
+function coLbl(c){if(isRc(c))return RCK[c.type].lbl;const a=[];if(coPk(c).length)a.push('بكج');if(coSg(c).length)a.push('مفرد');const b=a.length?['كتب · '+a.join(' + ')]:[];if(coNb(c).length)b.push('دفاتر');return b.join(' + ')||'طلب'}
 function coLines(c){if(isRc(c)){const a=rcAmts(c);return [`${c.type==='sch'?(/^مدرس/.test(c.name)?'وصولات':'وصولات مدرسة'):'ملازم الأستاذ'} ${c.name}: ${fmt(a.length)} وصل (${a.map(fmt).join(' + ')})`]}return [...coNb(c).map(x=>`${/^دفتر/.test(x.title)?'':'دفتر '}${x.title} (${x.pages} صفحة) × ${fmt(x.qty)}`),...coPk(c).map(([g0,n])=>`بكج ${g0} × ${fmt(n)}`),...coSg(c).map(x=>`${x.title} (${x.grade}) × ${fmt(x.qty)}`)]}
-function coText(c){return [c.code?`رقم الطلب: ${c.code}`:'',`الاسم: ${c.name}`,`الهاتف: ${c.phone}`,`الطلب: ${coLines(c).join('، ')}`,c.price?`السعر مع التوصيل: ${fmt(c.price)}`:'',c.address?`العنوان: ${c.address}`:'',c.acc?`حساب الرسائل: ${c.acc} (${c.plat==='ig'?'انستغرام':'فيسبوك'})`:'',c.link?`رابط المحادثة: ${c.link}`:'',c.notes?`ملاحظات: ${c.notes}`:''].filter(Boolean).join('\n')}
+const IQ_GOV=['بغداد','البصرة','نينوى','أربيل','النجف','كربلاء','بابل','ذي قار','ميسان','واسط','الديوانية','المثنى','ديالى','الأنبار','صلاح الدين','كركوك','السليمانية','دهوك','حلبجة'];
+function phHint(el){const n=el.value.length,h=el.parentNode.querySelector('.ph-h');if(!h)return;
+  h.textContent=!n?'':n<11?`ناقص ${11-n} ${11-n===1?'رقم':'أرقام'}`:n>11?`زايد ${n-11} ${n-11===1?'رقم':'أرقام'} — لازم 11 بالضبط`:/^07\d{9}$/.test(el.value)?'✓ الرقم صحيح':'الرقم لازم يبدأ بـ 07';h.style.color=n&&/^07\d{9}$/.test(el.value)?'var(--ok)':'var(--danger)'}
+/* تحقق موحّد للهاتف والعنوان — أي طلب ما ينحفظ بدونها */
+function coCheckContact(who){const phone=enPhone($('#coPhone').value),p2=enPhone(($('#coPhone2')||{}).value||''),gov=($('#coGov')||{}).value||'',city=(($('#coCity')||{}).value||'').trim().replace(/\s+/g,' '),det=$('#coAddr').value.trim().replace(/\s+/g,' ');
+  if(!phone)return {err:'اكتب رقم '+who};if(phone.length!==11)return {err:`رقم ${who} لازم يكون 11 رقم بالضبط — هسه ${phone.length} ${phone.length<11?'(ناقص)':'(زايد)'}`};if(!/^07\d{9}$/.test(phone))return {err:'رقم '+who+' لازم يبدأ بـ 07'};
+  if(p2){if(p2.length!==11)return {err:`الرقم الثاني لازم يكون 11 رقم بالضبط — هسه ${p2.length}`};if(!/^07\d{9}$/.test(p2))return {err:'الرقم الثاني لازم يبدأ بـ 07'};if(p2===phone)return {err:'الرقم الثاني نفس الرقم الأول'}}
+  if(!gov)return {err:'اختار المحافظة'};if(city.length<2)return {err:'اكتب المدينة أو المنطقة'};
+  return {phone,phone2:p2||null,gov,city,addr2:det||null,address:[gov,city,det].filter(Boolean).join(' — ')}}
+function coText(c){return [c.code?`رقم الطلب: ${c.code}`:'',`الاسم: ${c.name}`,`الهاتف: ${c.phone}`,c.phone2?`هاتف آخر: ${c.phone2}`:'',`الطلب: ${coLines(c).join('، ')}`,c.price?`السعر مع التوصيل: ${fmt(c.price)}`:'',c.address?`العنوان: ${c.address}`:'',c.acc?`حساب الرسائل: ${c.acc} (${c.plat==='ig'?'انستغرام':'فيسبوك'})`:'',c.link?`رابط المحادثة: ${c.link}`:'',c.notes?`ملاحظات: ${c.notes}`:''].filter(Boolean).join('\n')}
 function coForm(id){
   const c=id?S.corders[id]:null;window._cot=isRc(c)?c.type:'books';window._plat=c?.plat||'fb';const mz=canMlz()||isRc(c);
   const gOpts=sel=>`<option value="">الصف</option>`+GRADES.map(g0=>`<option ${g0===sel?'selected':''}>${g0}</option>`).join('');
@@ -1887,11 +1898,14 @@ function coForm(id){
     <div class="mztot"><span>المبلغ الكلي</span><b id="mzTot">0 د.ع</b></div>
   </div>
   <div class="f" id="coNameW"><label for="coName">اسم الزبون</label><input class="in" id="coName" value="${esc(!isRc(c)?c?.name||'':'')}"></div>
-  <div class="f"><label for="coPhone">رقم الهاتف <small class="muted">(أرقام إنكليزية)</small></label><input class="in" id="coPhone" type="tel" inputmode="numeric" dir="ltr" placeholder="07xxxxxxxxx" value="${esc(c?.phone||'')}" oninput="const p=this.selectionStart;this.value=enPhone(this.value)"></div>
+  <div class="f"><label for="coPhone">رقم الهاتف <small class="muted">(11 رقم يبدأ بـ 07)</small></label><input class="in" id="coPhone" type="tel" inputmode="numeric" dir="ltr" placeholder="07xxxxxxxxx" value="${esc(c?.phone||'')}" oninput="this.value=enPhone(this.value);phHint(this)"><div class="hint ph-h"></div>
+    <details class="ph2"${c?.phone2?' open':''}><summary>+ رقم آخر للاتصال <small class="muted">(اختياري)</small></summary><input class="in" id="coPhone2" type="tel" inputmode="numeric" dir="ltr" placeholder="07xxxxxxxxx" value="${esc(c?.phone2||'')}" oninput="this.value=enPhone(this.value);phHint(this)"><div class="hint ph-h"></div></details></div>
   <div class="f" id="coBkW"><label>الكتب والدفاتر</label><div id="coPk"></div><div id="coSg"></div><div id="coNb"></div>
     <div class="bkadd"><button class="btn sm" onclick="addCoPk()">+ أضف صف <small>(بكج)</small></button><button class="btn sm" onclick="addCoSg()">+ أضف كتاب مفرد</button><button class="btn sm nbadd" onclick="addCoNb()">+ أضف دفاتر مدرسية</button></div></div>
   <div class="f" id="coPriceW"><label for="coPrice">السعر مع التوصيل (دينار)</label><input class="in" id="coPrice" inputmode="numeric" value="${!isRc(c)?c?.price||'':''}"></div>
-  <div class="f"><label for="coAddr">العنوان</label><input class="in" id="coAddr" value="${esc(c?.address||'')}" placeholder="المحافظة — المنطقة — أقرب نقطة دالة"></div>
+  <div class="f"><label for="coGov">العنوان <small class="muted">(المحافظة والمدينة إجباري)</small></label>
+    <div class="addr2"><select class="in" id="coGov"><option value="">المحافظة</option>${IQ_GOV.map(g=>`<option ${g===(c?.gov||'')?'selected':''}>${g}</option>`).join('')}</select><input class="in" id="coCity" value="${esc(c?.city||'')}" placeholder="المدينة / القضاء / المنطقة"></div>
+    <input class="in" id="coAddr" style="margin-top:6px" value="${esc(c?(c.gov?(c.addr2||''):(c.address||'')):'')}" placeholder="أقرب نقطة دالة (اختياري)"></div>
   <div class="f" id="coAccW"><label for="coAcc">اسم حساب الزبون في الرسائل <small class="muted">(كما يظهر في أدوات الأعمال)</small></label>
     <div class="plat">${[['fb','فيسبوك'],['ig','انستغرام']].map(([k,l])=>`<button class="opt ${(c?.plat||'fb')===k?'on':''}" style="--c:${k==='fb'?'#0866FF':'#C13584'}" onclick="window._plat='${k}';this.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',b===this))">${l}</button>`).join('')}</div>
     <div class="addsub"><input class="in" id="coAcc" value="${esc(c?.acc||'')}" placeholder="مثال: كريم لفته الفتلي"><button class="btn" onclick="pasteAcc()">لصق</button></div>
@@ -1915,7 +1929,7 @@ function mzAmts(){const box=$('#mzAm');if(!box)return;box.querySelectorAll('.mzA
   let n=Math.floor(toNum($('#mzRc').value));if(n>50){n=50;$('#mzRc').value=50;toast('الحد الأقصى 50 وصلاً',true)}
   box.innerHTML=n>0?Array.from({length:n},(_,i)=>`<div class="f mzf"><label>${n===1?'مبلغ الوصل':'مبلغ الوصل '+(RC_ORD[i]||(i+1))} <small class="muted">(شامل التوصيل)</small></label><input class="in mzA" inputmode="numeric" value="${window._amts[i]??''}" oninput="mzTotal()"></div>`).join(''):'';mzTotal()}
 function mzTotal(){const e=$('#mzTot');if(!e)return;let t=0;document.querySelectorAll('#mzAm .mzA').forEach(x=>t+=Math.floor(toNum(x.value))||0);e.textContent=money(t)}
-function pickTeacher(k){const t=(S[RCK[window._cot]?.lst]||{})[k];$('#mzName').value=t?t.name:'';$('#coPhone').value=t?t.phone||'':'';$('#coAddr').value=t?t.address||'':'';if(!t)$('#mzName').focus()}
+function pickTeacher(k){const t=(S[RCK[window._cot]?.lst]||{})[k];$('#mzName').value=t?t.name:'';$('#coPhone').value=t?t.phone||'':'';if($('#coPhone2'))$('#coPhone2').value=t?t.phone2||'':'';if($('#coGov'))$('#coGov').value=t?t.gov||'':'';if($('#coCity'))$('#coCity').value=t?t.city||'':'';$('#coAddr').value=t?(t.gov?t.addr2||'':t.address||''):'';if(!t)$('#mzName').focus()}
 function addCoPk(g0,n){const d=document.createElement('div');d.className='cor';d.innerHTML=`<select class="in cg">${window._gOpts(g0)}</select><input class="in cq" inputmode="numeric" placeholder="العدد" value="${n||''}"><button class="mx-x" onclick="this.parentNode.remove()">×</button>`;$('#coPk').appendChild(d)}
 function addCoSg(g0,t,q){const d=document.createElement('div');d.className='cor cor3';const lid='cl'+Math.random().toString(36).slice(2,7);
   d.innerHTML=`<select class="in cg" onchange="this.parentNode.querySelector('datalist').innerHTML=subjOf(this.value).map(x=>'<option value=&quot;'+esc(x.n)+'&quot;>').join('')">${window._gOpts(g0)}</select><input class="in ct" list="${lid}" placeholder="المادة" value="${esc(t||'')}"><datalist id="${lid}">${g0?subjOf(g0).map(x=>`<option value="${esc(x.n)}">`).join(''):''}</datalist><input class="in cq" inputmode="numeric" placeholder="العدد" value="${q||''}"><button class="mx-x" onclick="this.parentNode.remove()">×</button>`;$('#coSg').appendChild(d)}
@@ -1923,14 +1937,15 @@ function addCoNb(t,pg,q){const d=document.createElement('div');d.className='cor 
   const nbs=nbStock(true),names=[...new Set(nbs.map(x=>x.title))];
   d.innerHTML=`<input class="in ct" list="${lid}" placeholder="اسم الدفتر" value="${esc(t||'')}" onchange="const m=nbStock(true).filter(x=>x.title===this.value.trim());const pg=this.parentNode.querySelector('.cp');if(m.length===1&&!pg.value)pg.value=m[0].pages"><datalist id="${lid}">${names.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><input class="in cp" inputmode="numeric" placeholder="الصفحات" value="${pg||''}"><input class="in cq" inputmode="numeric" placeholder="العدد" value="${q||''}"><button class="mx-x" onclick="this.parentNode.remove()">×</button>`;$('#coNb').appendChild(d);d.querySelector('.ct').focus()}
 async function saveMlz(id){const ty=window._cot,R0=RCK[ty];if(!canMlz())return toast('طلبات الملازم والمدارس يضيفها المدير أو موظف الإدخال فقط',true);
-  const name=$('#mzName').value.trim().replace(/\s+/g,' '),phone=enPhone($('#coPhone').value),address=$('#coAddr').value.trim(),notes=$('#coNotes').value.trim(),rc=Math.floor(toNum($('#mzRc').value));
-  if(!name)return toast('اكتب اسم '+R0.who,true);if(!/^07\d{9}$/.test(phone))return toast('رقم '+R0.who+' يجب أن يكون 11 رقماً ويبدأ بـ 07',true);
-  if(!address)return toast('اكتب عنوان '+R0.who,true);if(!(rc>0))return toast('اكتب عدد الوصولات',true);
+  const name=$('#mzName').value.trim().replace(/\s+/g,' '),notes=$('#coNotes').value.trim(),rc=Math.floor(toNum($('#mzRc').value));
+  if(!name)return toast('اكتب اسم '+R0.who,true);
+  const K=coCheckContact(R0.who);if(K.err)return toast(K.err,true);const {phone,phone2,gov,city,addr2,address}=K;
+  if(!(rc>0))return toast('اكتب عدد الوصولات',true);
   const amts=[...document.querySelectorAll('#mzAm .mzA')].map(x=>Math.floor(toNum(x.value)));const bi=amts.findIndex(a=>!(a>0));
   if(bi>=0)return toast(rc===1?'اكتب مبلغ الوصل':'اكتب مبلغ الوصل '+(RC_ORD[bi]||bi+1),true);
-  const price=amts.reduce((a,b)=>a+b,0),adm=S.sess.role==='admin',tk=prKey(name),data={type:ty,name,phone,address,rc,amts,per:null,price,teacher:tk,notes:notes||null,pkgs:null,singles:null,nbs:null,acc:null,link:null};
+  const price=amts.reduce((a,b)=>a+b,0),adm=S.sess.role==='admin',tk=prKey(name),data={type:ty,name,phone,phone2,gov,city,addr2,address,rc,amts,per:null,price,teacher:tk,notes:notes||null,pkgs:null,singles:null,nbs:null,acc:null,link:null};
   $('#coBtn').disabled=true;
-  try{const up={[R0.lst+'/'+tk]:{k:tk,name,phone,address,ts:Date.now()}};
+  try{const up={[R0.lst+'/'+tk]:{k:tk,name,phone,phone2,gov,city,addr2,address,ts:Date.now()}};
     if(id){const old=S.corders[id];if(old?.out){$('#coBtn').disabled=false;return toast('خرج هذا الطلب للتوصيل بعد التصفير، لا يمكن تعديله',true)}
       Object.entries({...data,changed:old?.reg?true:null,editTs:Date.now(),editByName:adm?'المدير':S.me.name}).forEach(([k,v])=>up[`corders/${id}/${k}`]=v);await R.update(up)}
     else{const k=R.child('corders').push().key,code=await newCode();window._lastCode=code;up['corders/'+k]={...data,id:k,code,ts:srvNow(),day:dk(srvNow()),out:false,by:adm?'admin':S.me.id,byName:adm?'المدير':S.me.name};await R.update(up)}
@@ -1940,9 +1955,9 @@ async function saveCo(id){
   const link=urlOf($('#coLink').value)||null;
   const acc=($('#coAcc')?.value||'').trim().replace(/\s+/g,' ')||null,plat=window._plat||'fb';
   if(window._cot==='mlz'||window._cot==='sch')return saveMlz(id);
-  const name=$('#coName').value.trim(),phone=enPhone($('#coPhone').value),price=Math.floor(toNum($('#coPrice').value)),address=$('#coAddr').value.trim(),notes=$('#coNotes').value.trim();
+  const name=$('#coName').value.trim(),price=Math.floor(toNum($('#coPrice').value)),notes=$('#coNotes').value.trim();
   if(!name)return toast('اكتب اسم الزبون',true);
-  if(!/^07\d{9}$/.test(phone))return toast('رقم الهاتف يجب أن يكون 11 رقماً ويبدأ بـ 07',true);
+  const K=coCheckContact('الهاتف');if(K.err)return toast(K.err,true);const {phone,phone2,gov,city,addr2,address}=K;
   const pkgs={},singles={};let bad='';
   document.querySelectorAll('#coPk .cor').forEach(r=>{const g0=r.querySelector('.cg').value,n=Math.floor(toNum(r.querySelector('.cq').value));if(!g0&&!n)return;if(!g0||!(n>0)){bad='أكمل الصف وعدد البكجات';return}pkgs[g0]=(pkgs[g0]||0)+n});
   document.querySelectorAll('#coSg .cor').forEach(r=>{const g0=r.querySelector('.cg').value,ti=r.querySelector('.ct').value.trim().replace(/\s+/g,' '),q=Math.floor(toNum(r.querySelector('.cq').value));if(!g0&&!ti&&!q)return;if(!g0||!ti||!(q>0)){bad='أكمل الصف واسم المادة والعدد لكل كتاب';return}const k=gKey(g0)+'__'+prKey(ti);singles[k]={grade:g0,title:ti,qty:((singles[k]||{}).qty||0)+q}});
@@ -1951,8 +1966,8 @@ async function saveCo(id){
   if(bad)return toast(bad,true);
   const np=Object.keys(pkgs).length,ns=Object.keys(singles).length,nn=Object.keys(nbs).length;if(!np&&!ns&&!nn)return toast('أضف صفاً (بكج) أو كتاباً مفرداً أو دفاتر',true);
   const t=(np?1:0)+(ns?1:0)+(nn?1:0)>1?'mix':np?'pkg':ns?'single':'nb';
-  if(!(price>0))return toast('اكتب السعر مع التوصيل',true);if(!address)return toast('اكتب العنوان',true);
-  const adm=S.sess.role==='admin',data={type:t,link,acc,plat,name,phone,pkgs:np?pkgs:null,singles:ns?singles:null,nbs:nn?nbs:null,price,address,notes:notes||null,teacher:null,rc:null,per:null};
+  if(!(price>0))return toast('اكتب السعر مع التوصيل',true);
+  const adm=S.sess.role==='admin',data={type:t,link,acc,plat,name,phone,phone2,gov,city,addr2,pkgs:np?pkgs:null,singles:ns?singles:null,nbs:nn?nbs:null,price,address,notes:notes||null,teacher:null,rc:null,per:null};
   $('#coBtn').disabled=true;
   try{
     if(id){const old=S.corders[id];if(old?.out){$('#coBtn').disabled=false;return toast('خرج هذا الطلب للتوصيل بعد التصفير، لا يمكن تعديله',true)}
@@ -2023,7 +2038,7 @@ function coCard(c,mode){
     <div class="co-by"><span>أضافه <b>${esc(c.byName||'')}</b> · ${dk(c.ts)===dk(Date.now())?'اليوم':DAY_AR[new Date(c.ts).getDay()]+' '+dm(c.ts)} ${hm(c.ts)}</span>${st}</div>
     ${c.changed&&!c.out?`<div class="co-chg">عُدّل بعد الإدخال${c.editByName?' بواسطة '+esc(c.editByName):''} — حدّثه في برنامج التوصيل ${isEntry?`<button class="btn sm" onclick="ackChange('${c.id}')">تم تحديثه</button>`:''}</div>`:''}
     <div class="co-dv">🚚 التوصيل: <b>${delivLbl(delivOf(c))}</b></div>
-    <div class="co-ph"><span dir="ltr">${esc(c.phone)}</span><button class="btn sm" onclick="copyTxt('${c.phone}','نُسخ الرقم')">نسخ الرقم</button></div>
+    <div class="co-ph"><span dir="ltr">${esc(c.phone)}</span><button class="btn sm" onclick="copyTxt('${c.phone}','نُسخ الرقم')">نسخ الرقم</button></div>${c.phone2?`<div class="co-ph"><span dir="ltr">${esc(c.phone2)} <small class="muted">رقم ثاني</small></span><button class="btn sm" onclick="copyTxt('${c.phone2}','نُسخ الرقم الثاني')">نسخ</button></div>`:''}
     <div class="co-lk" ${isRc(c)?'hidden':''}><button class="btn fbb ${c.plat==='ig'?'ig':''}" onclick="openBiz('${c.id}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.4 5.4 3.7 7.1V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.5 0 10-4.1 10-9.2S17.5 2 12 2zm1 12.4-2.6-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.4 5.8z"/></svg><span class="fbt"><b>فتح في أدوات الأعمال</b><small>${c.plat==='ig'?'انستغرام':'فيسبوك'} · يبحث عن: ${esc(c.acc||c.name)}</small></span></button>${c.link?`<button class="btn sm" onclick="copyTxt(S.corders['${c.id}'].link,'نُسخ الرابط')">نسخ الرابط</button>`:''}</div>
     <ul class="co-l">${isRc(c)?(()=>{const a=rcAmts(c);return `<li><span class="gt mlz">${RCK[c.type].lbl}</span> ${RCK[c.type].who} <b>${esc(c.name)}</b> · ${fmt(a.length)} وصل</li>${a.map((x,i)=>`<li class="rcl"><span>${a.length===1?'الوصل':'الوصل '+(RC_ORD[i]||i+1)}</span><b>${money(x)}</b></li>`).join('')}<li class="rcl tot"><span>المجموع شامل التوصيل</span><b>${money(c.price||0)}</b></li>`})():''}${coPk(c).map(([g0,n])=>`<li><span class="gt pkg">بكج</span> ${esc(g0)} <b>× ${fmt(n)}</b></li>`).join('')}${coSg(c).map(x=>`<li><span class="gt mix">مفرد</span> ${esc(x.title)} <span class="muted">${esc(x.grade)}</span> <b>× ${fmt(x.qty)}</b></li>`).join('')}${coNb(c).map(x=>`<li><span class="gt nbk">دفتر</span> ${esc(x.title)} <span class="muted">${fmt(x.pages)} صفحة</span> <b>× ${fmt(x.qty)}</b></li>`).join('')}</ul>
     ${c.address?`<div class="co-a">📍 ${esc(c.address)}</div>`:''}${c.notes?`<div class="co-a">📝 ${esc(c.notes)}</div>`:''}
@@ -2381,15 +2396,19 @@ function vEntry(me){
   const resetBar=`<div class="dvbar rst"><span>الدفعة الحالية — التوصيل <b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</span><button class="btn danger resetb sm2" onclick="resetBatch()">تصفير</button></div>`;
   return `<div class="hd"><div><h1>إدخال الطلبات</h1><div class="sub">أدخل الطلب في برنامج التوصيل ثم اضغط "تم الإدخال"</div></div>
     <div class="row-end"><b style="color:var(--c-entry)">${fmt(rateFor(me,'entry'))}</b><small>د.ع للطلب</small></div></div>
-  <div class="tiles"><div class="tile"><span>لم تُدخل</span><b style="color:${pend.length?'var(--danger)':'inherit'}">${fmt(pend.length)}</b><small>${ln?`منها مكتبة ${fmt(ln)}`:'طلب'}</small></div><div class="tile"><span>المدخلة اليوم</span><b style="color:var(--ok)">${fmt(done.length)}</b><small>حتى التصفير</small></div><div class="tile"><span>أجري اليوم</span><b>${fmt(earn)}</b><small>د.ع</small></div></div>
+  <div class="tiles"><div class="tile" style="cursor:pointer" onclick="UI.eTab='orders';UI.eSub='pend';render()"><span>لم تُدخل</span><b style="color:${pend.length?'var(--danger)':'inherit'}">${fmt(pend.length)}</b><small>${ln?`منها مكتبة ${fmt(ln)}`:'طلب'}</small></div><div class="tile" style="cursor:pointer" onclick="UI.eTab='orders';UI.eSub='done';render()"><span>الطلبات المدخلة</span><b style="color:var(--ok)">${fmt(done.length)}</b><small>من آخر تصفير</small></div><div class="tile"><span>أجري اليوم</span><b>${fmt(earn)}</b><small>د.ع</small></div></div>
   ${lowBanner()}<div style="margin-top:12px">${coSearchBox('entry')}</div><div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
   <div class="seg-ctl seg5" style="grid-template-columns:repeat(5,1fr);margin:12px 0">${[['orders',`الطلبات${pend.length?` <i class="nbdg">${pend.length}</i>`:''}`],['lib',`المكتبة${ln?` <i class="nbdg">${ln}</i>`:''}`],['hist','الدفعات'],['stock','المخزون'],['mat','مواد البكجات']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="UI.eTab='${k}';UI.stv=null;UI.stk=null;UI.stkG=null;render()">${l}</button>`).join('')}</div>
   ${t==='lib'?vLib():t==='mat'?subjectsBody():t==='stock'?stockHead()+myReqs(me)+vStock():t==='hist'?statsBlock(outItems(),'stU','الطلبات المُدخلة والمُصفّرة','عدد الطلبات التي أُدخلت في برنامج التوصيل وخرجت بالتصفير')+`<div class="hd" style="margin-top:16px"><h2>آخر دفعة</h2></div>`+lastBatchView('entry')
    :`<button class="btn pri block" style="margin-bottom:10px;min-height:48px" onclick="coForm()">+ إضافة طلب (كتب، ملازم، وصولات مدرسة)</button>`+resetBar+(LIB.ready&&!LIB.user?`<button class="libhint" onclick="UI.eTab='lib';render()">📚 طلبات المكتبة لا تظهر هنا — اضغط لربط حساب المكتبة</button>`:'')
-   +`<div class="osec"><b>طلبات لم تُدخل</b><i>${pend.length}</i></div>`
-   +(pend.length?pend.map(x=>x.k==='co'?(x.c.out?`<div class="oldtag">من دفعة مُصفّرة</div>`:'')+coCard(x.c,'entry'):libCard(x.o)).join(''):'<div class="panel"><div class="empty"><b>لا توجد طلبات جديدة</b>طلبات التواصل الاجتماعي والمكتبة تظهر هنا فوراً</div></div>')
-   +`<div class="osec ok"><b>المدخلة اليوم</b><i>${done.length}</i></div>`
-   +(done.length?done.map(x=>x.k==='co'?coCard(x.c,'entry'):libRegCard(x.x)).join(''):'<div class="panel"><div class="empty">لم يُدخل أي طلب بعد آخر تصفير</div></div>')
+   +(()=>{const sub=UI.eSub==='done'?'done':'pend',lr=lastReset();
+     return `<div class="seg-ctl esub" style="grid-template-columns:1fr 1fr;margin:12px 0 8px"><button class="${sub==='pend'?'on':''}" onclick="UI.eSub='pend';render()">لم تُدخل${pend.length?` <i class="nbdg">${pend.length}</i>`:''}</button><button class="${sub==='done'?'on':''}" onclick="UI.eSub='done';render()">✓ الطلبات المدخلة <i class="nbdg" style="background:var(--ok)">${done.length}</i></button></div>`
+     +(sub==='pend'
+       ?`<div class="osec"><b>طلبات لم تُدخل</b><i>${pend.length}</i></div>`
+        +(pend.length?pend.map(x=>x.k==='co'?(x.c.out?`<div class="oldtag">من دفعة مُصفّرة</div>`:'')+coCard(x.c,'entry'):libCard(x.o)).join(''):'<div class="panel"><div class="empty"><b>لا توجد طلبات جديدة</b>طلبات التواصل الاجتماعي والمكتبة تظهر هنا فوراً</div></div>')
+       :`<div class="osec ok"><b>الطلبات المدخلة</b><i>${done.length}</i></div><div class="sub" style="margin:-4px 2px 8px">${lr?`من آخر تصفير (${DAY_AR[new Date(lr).getDay()]} ${dm(lr)} ${hm(lr)}) لحد الآن`:'كل الطلبات المدخلة لحد الآن'}</div>`
+        +(done.length?done.map(x=>x.k==='co'?coCard(x.c,'entry'):libRegCard(x.x)).join(''):'<div class="panel"><div class="empty">لم يُدخل أي طلب بعد آخر تصفير</div></div>')
+        +(curBatch().length||done.length?`<button class="btn danger block resetb" style="margin-top:12px" onclick="resetBatch()">تصفير (${curBatch().length+libCurReg().length} طلب)</button>`:''))})()
    +(curBatch().length||done.length?`<button class="btn danger block resetb" style="margin-top:12px" onclick="resetBatch()">تصفير (${curBatch().length+libCurReg().length} طلب)</button>`:'')}</div>`;
 }
 function vSocialOrders(me){
