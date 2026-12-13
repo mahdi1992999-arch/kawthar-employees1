@@ -592,6 +592,32 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 <div id="toastRoot"></div>
 
 <script>
+/* ═════════ شبكة الكوثر الداخلية: عند انقطاع الإنترنت ═════════ */
+window.LANX=(function(){
+  const g=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+  const PROD=['print','press','glue','cut','spiral','joker'];
+  let t=null,el=null;
+  const lan=!!window.KW_LAN;
+  function url(){const a=g('kwLan');if(!a||!a.ip)return null;
+    const pl={kwPressSess:g('kwPressSess'),kwPressMe:g('kwPressMe'),kwTheme:g('kwTheme'),home:location.origin+location.pathname};
+    return 'http://'+a.ip+':'+(a.port||8787)+'/#s='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(pl)))))}
+  function eligible(){const s=g('kwPressSess');if(!s||!s.role||s.role==='admin')return true;const me=g('kwPressMe');return !!(me&&(me.stages||[]).some(k=>PROD.includes(k)))}
+  function go(){const u=url();if(u)location.href=u}
+  function hide(){if(el){el.remove();el=null}}
+  function show(){if(el||!url()||!eligible())return;el=document.createElement('button');el.type='button';el.onclick=go;
+    el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:99999;width:min(94vw,460px);border:0;border-radius:16px;background:#b45309;color:#fff;font:700 15px/1.6 inherit;font-family:inherit;padding:13px 16px;box-shadow:0 8px 26px rgba(0,0,0,.4);direction:rtl;cursor:pointer';
+    el.innerHTML='⚠️ انقطع الإنترنت<br><span style="font-weight:500;font-size:13px">اضغط هنا للاستمرار بالعمل على شبكة الكوثر الداخلية حتى لا يتوقف خط الإنتاج</span>';document.body.appendChild(el)}
+  return {
+    conn(on){if(lan)return;clearTimeout(t);if(on){hide();return}t=setTimeout(show,6000)},
+    save(v){if(lan||!v||!v.ip)return;try{localStorage.setItem('kwLan',JSON.stringify(v))}catch(e){}},
+    noFb(){if(lan)return;const u=url();const b=document.createElement('div');
+      b.style.cssText='position:fixed;inset:0;z-index:99999;background:#0a0c10;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;direction:rtl;font-family:system-ui,sans-serif';
+      b.innerHTML='<div style="font-size:44px">📡</div><b style="font-size:19px">لا يوجد اتصال بالإنترنت</b>'+(u&&eligible()?'<button id="lxGo" style="border:0;border-radius:16px;background:#b45309;color:#fff;font:700 16px/1.6 system-ui;padding:14px 18px;max-width:440px">اضغط هنا للاستمرار بالعمل على شبكة الكوثر الداخلية حتى لا يتوقف خط الإنتاج</button>':'<span style="opacity:.75">تأكد من الإنترنت ثم أعد المحاولة</span>')+'<button onclick="location.reload()" style="border:1px solid #444;border-radius:12px;background:none;color:#ddd;font:500 14px system-ui;padding:9px 16px">إعادة المحاولة</button>';
+      const put=()=>{document.body.appendChild(b);const x=document.getElementById('lxGo');if(x)x.onclick=go};document.body?put():document.addEventListener('DOMContentLoaded',put)}
+  };
+})();
+</script>
+<script>
 /* ═════════ CONFIG ═════════ */
 const FB_CFG={
   apiKey:"AIzaSyD8t23JneBfM5LqqEze_4O0oeEXQJuCVzk",
@@ -629,6 +655,7 @@ const DAY_SH=['أحد','اثنين','ثلاثاء','أربعاء','خميس','ج
 const MON_AR=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
 const UNDO_MIN=30;
 
+if(!window.firebase||!firebase.database){LANX.noFb();throw new Error('offline: firebase not loaded')}
 firebase.initializeApp(FB_CFG);
 const db=firebase.database();
 const R=db.ref(ROOT);
@@ -943,6 +970,7 @@ function subscribe(){
   syncColl('corders',{full:()=>R.child('corders'),emit:d=>{S.corders=d;render();backfillCodes()}});
   on(R.child('cbatches'),s=>{S.cbatches=s.val()||{};render()});
   on(R.child('srcdone'),s=>{S.srcdone=s.val()||{};render()});
+  if(!window.KW_LAN)on(R.child('config/lan'),s=>LANX.save(s.val()));
   if(ses.role==='admin'||(S.me&&(S.me.stages||[]).includes('entry'))){on(R.child('teachers'),s=>{S.teachers=s.val()||{}});on(R.child('schools'),s=>{S.schools=s.val()||{}})}
   syncColl('libreg',{full:()=>R.child('libreg'),emit:d=>{LIB.reg=d;render()}});
   if(ses.role==='admin'){
@@ -961,7 +989,7 @@ function subscribe(){
     on(R.child('settlements').orderByChild('workerId').equalTo(ses.id),s=>{S.sets=s.val()||{};render()});
   }
 }
-db.ref('.info/connected').on('value',s=>{S.online=s.val()===true;const d=$('#liveDot');if(d){d.classList.toggle('on',S.online);$('#liveTxt').textContent=S.online?'متصل':'بانتظار الاتصال'}});
+db.ref('.info/connected').on('value',s=>{S.online=s.val()===true;LANX.conn(S.online);const d=$('#liveDot');if(d){d.classList.toggle('on',S.online);$('#liveTxt').textContent=S.online?'متصل':'بانتظار الاتصال'}});
 
 /* ═════════ LOGIN ═════════ */
 function setWho(w){UI.who=w;$('#whoW').classList.toggle('on',w==='w');$('#whoA').classList.toggle('on',w==='a');$('#lgW').hidden=w!=='w';$('#lgA').hidden=w!=='a';$('#lErr').textContent=''}
@@ -993,8 +1021,8 @@ function start(){$('#login').hidden=true;$('#app').hidden=false;subscribe();rend
 
 /* ═════════ RENDER CORE ═════════ */
 let _raf=0;
-function render(){if(_raf)return;_raf=requestAnimationFrame(()=>{_raf=0;draw()})}
-function draw(){
+function render(){_MC=null;if(_raf)return;_raf=requestAnimationFrame(()=>{_raf=0;draw()})}
+function draw(){_MC=null;
   if(!S.sess)return;
   const admin=S.sess.role==='admin';
   $('#top').innerHTML=`<svg class="mark"><use href="#regmark"/></svg>
@@ -1009,7 +1037,7 @@ function draw(){
   const cur=admin?UI.tab:UI.wTab;
   $('#nav').innerHTML=tabs.map(([k,l,i])=>`<button class="${cur===k&&(k==='src'||!UI.viewWorker&&!UI.viewSrc&&!UI.bId)?'on':''}" onclick="go('${k}')">${I(i)}<span>${l}</span></button>`).join('');
   let h;
-  if(admin)h=UI.bId?vBundlePage(true):UI.viewSrc?vSrcPage():UI.viewWorker?vWorkerPage():({dash:vDash,printw:vAdminPrint,cust:vAdminCo,orders:vOrders,reports:vReports,team:vTeam,rates:vRates})[UI.tab]();
+  if(admin)h=UI.bId&&UI.tab!=='printw'?vBundlePage(true):UI.viewSrc?vSrcPage():UI.viewWorker?vWorkerPage():({dash:vDash,printw:vAdminPrint,cust:vAdminCo,orders:vOrders,reports:vReports,team:vTeam,rates:vRates})[UI.tab]();
   else h=!S.me?'<div class="empty">جارٍ تحميل حسابك…</div>':payBanner()+shortInbox()+shortBanner()+(UI.wTab==='src'?(UI.viewSrc?vSrcPage():vSourcesW()):({tasks:vWTasks,today:vWToday,reports:vWReports,stock:vWStock})[UI.wTab]());
   const m=$('#main');const y=window.scrollY;window._coFocus=document.activeElement&&document.activeElement.id==='coQ';m.innerHTML=h;
   if(UI.q&&$('#oSearch')){$('#oSearch').value=UI.q;filterRows(UI.q)}
@@ -2136,7 +2164,10 @@ function coStats(r){const l=coList().filter(c=>c.ts>=r.s&&c.ts<r.e),o=coList().f
   return{n:l.length,out:o.length,wait:cur.length,cur:cur.length,reg:cur.filter(c=>c.reg).length,unreg:cur.filter(c=>!c.reg).length,curAmt:cur.reduce((s,c)=>s+(+c.price||0),0),amt:l.reduce((s,c)=>s+(+c.price||0),0),outAmt:o.reduce((s,c)=>s+(+c.price||0),0)}}
 
 /* ═════════ المخزون: من طباعة البكجات (بكج ومفرد) ناقص ما خرج للزبائن ═════════ */
-function stockData(){
+/* حفظ مؤقت لحسابات المخزون الثقيلة — ينحسب مرة وحدة بكل رسم بدل مرة لكل طلب (كان سبب التعليق) */
+let _MC=null;const memo=(k,f)=>{if(!_MC)_MC={};return k in _MC?_MC[k]:(_MC[k]=f())};
+function stockData(){return memo('sd',_stockData)}
+function _stockData(){
   const P={},key=(g0,t)=>gKey(g0)+'__'+prKey(t);
   const S0=(g0,t)=>{const k=key(g0,t);return P[k]=P[k]||{grade:g0,title:t,ready:0,press:0,glue:0,cut:0,spiral:0,run:0,wait:0,out:0,res:0}};
   Object.values(S.orders).forEach(o=>{if(o.src!=='pkg')return;const x=S0(o.grade,o.title);x.ready+=finished(o);x.run+=jobsQty(o);x.wait+=unstarted(o);
@@ -2156,14 +2187,16 @@ function coShortage(c){const P=stockData(),out=[];
   coSg(c).forEach(x=>{if(((P[gKey(x.grade)+'__'+prKey(x.title)]||{}).avail||0)<x.qty)out.push(x.title+' '+x.grade)});
   if(coNb(c).length){const N=nbStock();coNb(c).forEach(x=>{const z=N.find(z=>+z.pages===+x.pages&&gNorm(z.title)===gNorm(x.title));if(!z||z.ready<0||(!c.out&&z.ready-z.res+x.qty<x.qty))out.push((/^دفتر/.test(x.title)?'':'دفتر ')+x.title+' ('+x.pages+' صفحة)')})}return out}
 /* ── مخزون الدفاتر المدرسية: حسب عدد الصفحات ثم اسم الدفتر ── */
-function nbStock(raw){const P={};Object.values(S.orders).forEach(o=>{if(o.src!=='notebook')return;const pg=o.pages||parseInt(o.grade)||0,k=pg+'__'+prKey(o.title);
+function nbStock(raw){return memo('nb'+(raw?1:0),()=>_nbStock(raw))}
+function _nbStock(raw){const P={};Object.values(S.orders).forEach(o=>{if(o.src!=='notebook')return;const pg=o.pages||parseInt(o.grade)||0,k=pg+'__'+prKey(o.title);
   const x=P[k]=P[k]||{pages:pg,title:o.title,ready:0,made:0,out:0,res:0,way:0,run:0,wait:0};x.made+=finished(o);x.way+=Math.max(0,g(o,'print')-finished(o));x.run+=jobsQty(o);x.wait+=unstarted(o)});
   if(!raw){libStockEach((r,f)=>Object.entries(r.nb||{}).forEach(([k,v])=>{if(P[k])P[k][f]+=+v.qty}));
     coList().forEach(c=>{const f=c.out?'out':'res';Object.entries(c.nbs||{}).forEach(([k,v])=>{const x=P[k]||Object.values(P).find(z=>gNorm(z.title)===gNorm(v.title)&&+z.pages===+v.pages);if(x)x[f]+=+v.qty})})}
   Object.values(P).forEach(x=>x.ready=x.made-x.out);return Object.values(P)}
 /* ── تنبيه نقص المخزون: أي مادة أو دفتر جاهزه 10 أو أقل (بعد أن طُبع منه شيء) ── */
 const LOW=10;
-function lowStock(){const out=[];const P=stockData();
+function lowStock(){return memo('low',_lowStock)}
+function _lowStock(){const out=[];const P=stockData();
   Object.values(P).forEach(x=>{if((x.ready>0||x.out>0)&&x.avail<=LOW)out.push({k:'b|'+gKey(x.grade)+'|'+prKey(x.title),kind:'book',grade:x.grade,title:x.title,n:Math.max(0,x.avail),inc:x.way+x.run})});
   nbStock().forEach(x=>{if(x.made>0&&x.ready<=LOW)out.push({k:'n|'+x.pages+'|'+prKey(x.title),kind:'nb',grade:x.pages+' صفحة',title:x.title,n:Math.max(0,x.ready),inc:x.way+x.run})});
   return out.sort((a,b)=>a.n-b.n)}
@@ -2482,16 +2515,17 @@ function coPD(mode,pend,done){pend=chgFirst(pend);done=chgFirst(done);const lr=l
   const sub=UI.eSub==='prev'&&pb?'prev':UI.eSub==='done'?'done':'pend',prev=pb?batchDone(pb):[];
   const when=t=>t?`${dk(t)===dk(Date.now())?'اليوم':dk(t)===dk(Date.now()-864e5)?'أمس':DAY_AR[new Date(t).getDay()]+' '+dm(t)} ${hm(t)}`:'';
   const card=(x,i)=>CW(i,x.k==='co'?coCard(x.c,mode):x.o?libCard(x.o):libRegCard(x.x));
-  const tb=(k,lb,n,c)=>`<button class="${sub===k?'on':''}" onclick="UI.eSub='${k}';render()">${lb} <i class="nbdg" style="background:${c}">${n}</i></button>`;
+  const PN=UI.pdN||80,more=n=>n>PN?`<button class="btn block" style="margin-top:6px" onclick="UI.pdN=${PN+80};render()">عرض المزيد (${fmt(n-PN)} باقي)</button>`:'';
+  const tb=(k,lb,n,c)=>`<button class="${sub===k?'on':''}" onclick="UI.eSub='${k}';UI.pdN=80;render()">${lb} <i class="nbdg" style="background:${c}">${n}</i></button>`;
   return `<div class="seg-ctl esub esub3" style="grid-template-columns:repeat(${pb?3:2},1fr);margin:12px 0 8px">${tb('pend','لم تُدخل',pend.length,'var(--danger)')}${tb('done','✓ المدخلة بعد التصفير',done.length,'var(--ok)')}${pb?tb('prev','المدخلة قبل التصفير',prev.length,'#64748b'):''}</div>`
   +(sub==='pend'
     ?`<div class="osec"><b>طلبات لم تُدخل</b><i>${pend.length}</i></div>`
-     +(pend.length?pend.map((x,i)=>(x.k==='co'&&x.c.out?`<div class="oldtag">من دفعة مُصفّرة</div>`:'')+card(x,i)).join(''):'<div class="panel"><div class="empty"><b>لا توجد طلبات جديدة</b>طلبات التواصل الاجتماعي والمكتبة تظهر هنا فوراً</div></div>')
+     +(pend.length?pend.slice(0,PN).map((x,i)=>(x.k==='co'&&x.c.out?`<div class="oldtag">من دفعة مُصفّرة</div>`:'')+card(x,i)).join('')+more(pend.length):'<div class="panel"><div class="empty"><b>لا توجد طلبات جديدة</b>طلبات التواصل الاجتماعي والمكتبة تظهر هنا فوراً</div></div>')
     :sub==='prev'
     ?`<div class="osec"><b>المدخلة قبل آخر تصفير</b><i>${prev.length}</i></div><div class="sub" style="margin:-4px 2px 8px">${pb2?'من '+when(pb2.ts)+' ':''}لحد ${when(pb.ts)} — خرجت للتوصيل بتصفير ${when(pb.ts)}${pb.byName?' ('+esc(pb.byName)+')':''}</div>`
-     +(prev.length?prev.map(card).join(''):'<div class="panel"><div class="empty">ما كو طلبات مدخلة بهذي الدفعة</div></div>')
+     +(prev.length?prev.slice(0,PN).map(card).join('')+more(prev.length):'<div class="panel"><div class="empty">ما كو طلبات مدخلة بهذي الدفعة</div></div>')
     :`<div class="osec ok"><b>المدخلة بعد آخر تصفير</b><i>${done.length}</i></div><div class="sub" style="margin:-4px 2px 8px">${lr?`من ${when(lr)} لحد الآن`:'كل الطلبات المدخلة لحد الآن'}</div>`
-     +(done.length?done.map(card).join(''):'<div class="panel"><div class="empty">لم يُدخل أي طلب بعد آخر تصفير</div></div>')
+     +(done.length?done.slice(0,PN).map(card).join('')+more(done.length):'<div class="panel"><div class="empty">لم يُدخل أي طلب بعد آخر تصفير</div></div>')
      +(curBatch().length||done.length?`<button class="btn danger block resetb" style="margin-top:12px" onclick="resetBatch()">تصفير (${curBatch().length+libCurReg().length} طلب)</button>`:''))}
 
 /* ═════════ كل الطلبات: اليوم / الأسبوع / الشهر / السنة / الكل — للمدير والتواصل والإدخال ═════════ */
