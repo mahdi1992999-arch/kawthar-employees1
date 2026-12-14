@@ -2331,9 +2331,9 @@ function libInit(){if(LIB.app||!libOk())return;
 function libStop(){if(LIB.unsub){try{LIB.unsub()}catch(e){}LIB.unsub=null}LIB.orders={}}
 function libListen(){libStop();LIB.err='';
   if(LIB.unsSched)try{LIB.unsSched()}catch(e){}LIB.unsSched=LIB.fs.collection('settings').doc('deliverySchedule').onSnapshot(d=>{if(d.exists)LIB.sched=d.data()},()=>{});
-  /* مصدران: كل طلب حالته pending + آخر 150 طلب (مهما كانت حالته) — حتى لا يفوت طلب حالته مختلفة لكنه يظهر "جديد" في المكتبة */
+  /* كل طلب يظهر في المكتبة «جديد» يصل هنا — بما فيها طلبات متاجر الأساتذة والطلبات التي فيها مشكلة. مصدران: كل طلب حالته pending + آخر 150 طلب (مهما كانت حالته) — حتى لا يفوت طلب حالته مختلفة لكنه يظهر "جديد" في المكتبة */
   const A={},B={},ms=v=>v&&typeof v==='object'?(v.toMillis?v.toMillis():(v.seconds?v.seconds*1000:0)):(+v||0);
-  const isNew=x=>!x.processingAt&&!['cancelled','completed','delivering'].includes(x.status)&&x.fulfillment!=='teacher'&&!x.hasProblem;
+  const isNew=x=>!x.processingAt&&(x.fulfillment==='teacher'?(x.status||'pending')==='pending':!['cancelled','completed','delivering'].includes(x.status));
   const take=(snap,T)=>{Object.keys(T).forEach(k=>delete T[k]);snap.docs.forEach(d=>{const x=d.data();if(!isNew(x))return;T[d.id]={id:d.id,...x,createdAt:ms(x.createdAt)||Date.now()}});
     LIB.orders={...B,...A};LIB.err='';render();libAssign()};
   const fail=e=>{LIB.err=e.code==='permission-denied'?'هذا الحساب ليس له صلاحية طلبات المكتبة':'تعذر جلب طلبات المكتبة: '+(e.message||'');render()};
@@ -2402,7 +2402,7 @@ function libBody(o,id){const its=o.items||[],ph=o.phone||o.studentPhone||'',th=o
     <div class="co-a">📍 ${esc([o.province,o.district].filter(Boolean).join(' - '))}${o.landmark?' — '+esc(o.landmark):''}</div>`}
 const libWhen=t=>t?(dk(t)===dk(Date.now())?'اليوم':DAY_AR[new Date(t).getDay()]+' '+dm(t))+' '+hm(t):'';
 function libCard(o){const b=LIB.busy[o.id];
-  return `<div class="co unreg lco"><div class="co-h"><div><b class="co-n">${esc(o.studentName||'—')}</b> <span class="cot lib">مكتبة${o.externalPlatform?' · '+esc(o.externalPlatform):''}</span></div><div class="co-p">${money(+o.totalPrice||0)}</div></div>
+  return `<div class="co unreg lco"><div class="co-h"><div><b class="co-n">${esc(o.studentName||'—')}</b> <span class="cot lib">مكتبة${o.externalPlatform?' · '+esc(o.externalPlatform):''}</span>${o.fulfillment==='teacher'?` <span class="cot" style="background:#fef3c7;color:#92400e">يوصّله الأستاذ ${esc(o.fulfillmentTeacherName||'')}</span>`:''}${o.hasProblem?' <span class="cot" style="background:#fee2e2;color:#b91c1c">⚠️ فيه مشكلة</span>':''}</div><div class="co-p">${money(+o.totalPrice||0)}</div></div>
     <div class="co-by"><span>حُجز ${libWhen(o.createdAt)}</span><span class="cst no">جديد — لم يُدخل</span></div>
     ${libBody(o,o.id)}
     ${(()=>{const u=libParse(o).un;return u.length?`<div class="co-w">لن يُخصم من المخزون (غير موجود في مخزون المطبعة): ${esc(u.join('، '))}</div>`:''})()}
