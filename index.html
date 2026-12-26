@@ -2151,7 +2151,8 @@ async function doReset(kind){closeSheet();
   catch(e){toast('تعذر التصفير: '+e.message,true)}}
 /* ═════════ رسالة واتساب عند التصفير ═════════
    ① زر يفتح واتساب برسالة جاهزة لمن صفّر — ② تنبيه داخل البرنامج مع صوت للمدير وموظف الإدخال وموظف التواصل */
-function rsMsg(b){const d=new Date(b.ts);return `${b.kind==='final'?'✅ تصفير نهائي':'☑️ تصفير أول'} — ${DAY_AR[d.getDay()]} ${dm(b.ts)} · ${hm(b.ts)}
+function rsMsg(b){const v=new Date(b.deliv),df=Math.round((sod(v)-sod(new Date(b.ts)))/864e5),rel=df===1?'غداً':df===2?'بعد الغد':df===0?'اليوم':'';
+  return `${b.kind==='final'?'✅ تصفير نهائي — التوصيل':'☑️ تصفير أول — التوصيل مستمر'}${rel?' '+rel:''} ${DAY_AR[v.getDay()]} ${dm(v)}
 صفّر: ${b.byName}
 عدد الطلبات: ${b.count}${b.lib?` (منها المكتبة ${b.lib})`:''}
 التوصيل: ${delivLbl(new Date(b.deliv))}
