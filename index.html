@@ -470,6 +470,9 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 @keyframes pbp{50%{opacity:.3}}
 .opt.busy{opacity:.55;border-style:dashed;cursor:not-allowed}.opt.busy small{color:var(--danger)!important}.opt.queue{border-style:dashed}.opt.queue small{color:#b45309!important}
 .pb-q{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12px;display:flex;flex-direction:column;gap:2px}.pb-q b{color:#b45309}.pb-q i{font-style:normal;color:var(--muted)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.rsal{position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:20px;animation:fadeIn .2s}.rsal-c{background:var(--surface);border-radius:22px;padding:22px 18px 16px;width:min(380px,100%);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}.rsal-i{font-size:46px;line-height:1}.rsal h2{margin:8px 0 4px;font-size:22px}.rsal p{margin:4px 0;font-size:14px}.rsal-n{display:flex;justify-content:center;gap:10px;margin:14px 0}.rsal-n>div{flex:1;background:var(--surface2);border-radius:14px;padding:10px 4px}.rsal-n b{display:block;font-size:24px;color:var(--ok)}.rsal-n span{font-size:12px;color:var(--muted)}.rsal .btn{margin-top:12px}
+.wa-ok{background:#dcfce7;color:#166534;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px}.wa-bad{background:#fee2e2;color:#991b1b;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px}.wa-pre{white-space:pre-wrap;font:inherit;font-size:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;margin:0 0 6px}.wa-btn{background:#16a34a!important;border-color:#16a34a!important;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .cvsec{margin-bottom:18px}.cvsec-h{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 8px}.cvsec-h b{font-size:16px}.cvsec-h span{font-size:12.5px;color:var(--muted)}
 .cv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--c-print);border-radius:14px;padding:10px 12px;margin-bottom:8px}
 .cv-m b{font-size:15px}.cv-s{font-size:12px;color:var(--muted);margin-top:2px}.cv-s i{color:#b45309;font-style:normal}.cv-n{text-align:center}.cv-n b{display:block;font-size:22px;color:var(--c-print);line-height:1.1}.cv-n small{font-size:11px;color:var(--muted)}
@@ -985,7 +988,7 @@ function subscribe(){
   on(R.child('subjects'),s=>{S.subjects=s.val()||{};render()});
   on(R.child('subjMeta'),s=>{S.subjMeta=s.val()||{};render()});
   syncColl('corders',{full:()=>R.child('corders'),emit:d=>{S.corders=d;render();backfillCodes()}});
-  on(R.child('cbatches'),s=>{S.cbatches=s.val()||{};render()});
+  on(R.child('cbatches'),s=>{S.cbatches=s.val()||{};render();rsAlert()});
   on(R.child('srcdone'),s=>{S.srcdone=s.val()||{};render()});
   if(!window.KW_LAN)on(R.child('config/lan'),s=>LANX.save(s.val()));
   if(ses.role==='admin'||(S.me&&(S.me.stages||[]).includes('entry'))){on(R.child('teachers'),s=>{S.teachers=s.val()||{}});on(R.child('schools'),s=>{S.schools=s.val()||{}})}
@@ -2143,8 +2146,35 @@ async function doReset(kind){closeSheet();
   up['cbatches/'+bid]={id:bid,ts:now,kind,deliv,count:cur.length+lc.length,lib:lc.length,amount:amt,unreg:unreg.length,by:adm?'admin':me.id,byName:adm?'المدير':me.name};
   try{await R.update(up);
     if(kind==='final'){toast(`تم التصفير النهائي — الطلبات الجديدة توصيلها ${delivLbl(addD(sod(new Date()),2))}`);libPushReset(now)}
-    else toast(`تم التصفير الأول — التوصيل يبقى ${delivLbl(curDeliv())}`)}
+    else toast(`تم التصفير الأول — التوصيل يبقى ${delivLbl(curDeliv())}`);
+    try{localStorage.setItem('kwRsSeen',now)}catch(e){}rsNotify({kind,ts:now,count:cur.length+lc.length,lib:lc.length,byName:adm?'المدير':me.name,deliv:kind==='final'?+addD(sod(new Date()),2):+curDeliv()})}
   catch(e){toast('تعذر التصفير: '+e.message,true)}}
+/* ═════════ رسالة واتساب عند التصفير ═════════
+   ① زر يفتح واتساب برسالة جاهزة لمن صفّر — ② تنبيه داخل البرنامج مع صوت للمدير وموظف الإدخال وموظف التواصل */
+function rsMsg(b){const d=new Date(b.ts);return `${b.kind==='final'?'✅ تصفير نهائي':'☑️ تصفير أول'} — ${DAY_AR[d.getDay()]} ${dm(b.ts)} · ${hm(b.ts)}
+صفّر: ${b.byName}
+عدد الطلبات: ${b.count}${b.lib?` (منها المكتبة ${b.lib})`:''}
+التوصيل: ${delivLbl(new Date(b.deliv))}
+— مطبعة الكوثر`}
+/* ② تنبيه التصفير داخل البرنامج: يظهر مرة واحدة لكل تصفير جديد (آخر 12 ساعة) عند المدير وموظف الإدخال وموظف التواصل */
+function rsAlert(){const ses=S.sess;if(!ses)return;const me=S.me,st=(me&&me.stages)||[];
+  if(!(ses.role==='admin'||st.includes('entry')||st.includes('social')))return;
+  const b=Object.values(S.cbatches||{}).sort((a,b)=>b.ts-a.ts)[0];if(!b||Date.now()-b.ts>12*3600e3)return;
+  const KEY='kwRsSeen',seen=+(localStorage.getItem(KEY)||0);if(b.ts<=seen)return;localStorage.setItem(KEY,b.ts);
+  const mine=ses.role==='admin'?b.by==='admin':b.by===(me&&me.id);if(mine)return;
+  rsBeep();const d=document.createElement('div');d.className='rsal';d.setAttribute('role','alertdialog');
+  d.innerHTML=`<div class="rsal-c"><div class="rsal-i">${b.kind==='final'?'✅':'☑️'}</div><h2>${b.kind==='final'?'تم التصفير النهائي':'تم التصفير الأول'}</h2>
+    <p>${DAY_AR[new Date(b.ts).getDay()]} ${dm(b.ts)} · ${hm(b.ts)} — صفّر <b>${esc(b.byName||'')}</b></p>
+    <div class="rsal-n"><div><b>${b.count||0}</b><span>طلب</span></div>${b.lib?`<div><b>${b.lib}</b><span>المكتبة</span></div>`:''}<div><b style="font-size:16px">${esc(delivLbl(new Date(b.deliv||batchDeliv(b))))}</b><span>التوصيل</span></div></div>
+    <p class="sub">${b.kind==='final'?'الطلبات التي تُضاف الآن توصيلها '+esc(delivLbl(curDeliv())):'التوصيل يبقى نفسه للطلبات الجديدة'}</p>
+    <button class="btn pri block" onclick="this.closest('.rsal').remove()">تم</button></div>`;
+  document.body.appendChild(d);if(navigator.vibrate)try{navigator.vibrate([200,100,200])}catch(e){}}
+function rsBeep(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=new A(),t=c.currentTime;
+  [[880,0],[1175,.18],[1568,.36]].forEach(([f,o])=>{const g=c.createGain(),os=c.createOscillator();os.type='sine';os.frequency.value=f;g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(.35,t+o+.02);g.gain.exponentialRampToValueAtTime(.001,t+o+.35);os.connect(g).connect(c.destination);os.start(t+o);os.stop(t+o+.4)});setTimeout(()=>c.close(),1500)}catch(e){}}
+function rsNotify(b){const text=rsMsg(b);
+  sheet(`<h2>💬 أرسل خبر التصفير</h2><pre class="wa-pre">${esc(text)}</pre>
+  <div class="acts"><button class="btn" onclick="closeSheet()">لاحقاً</button><a class="btn pri wa-btn" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener" onclick="setTimeout(closeSheet,300)">إرسال بالواتساب</a></div>
+  <p class="hint" style="margin-top:8px">يفتح واتساب — اختر مجموعة الموظفين واضغط إرسال</p>`)}
 /* الرجوع بالتصفير: آخر تصفير يرجع، وطلباته ترجع للدفعة الحالية وتكمل عليها */
 function undoReset(){if(!canLate())return toast('الرجوع بالتصفير لموظف الإدخال أو المدير فقط',true);
   const b=Object.values(S.cbatches||{}).sort((a,b)=>b.ts-a.ts)[0];if(!b)return toast('ما كو تصفير',true);
