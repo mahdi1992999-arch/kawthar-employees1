@@ -340,7 +340,7 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .feed{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line2);font-size:14px}.feed:last-child{border-bottom:0}
 .feed>i{width:9px;height:9px;border-radius:50%;flex:none;margin-top:7px}.feed-m{flex:1;min-width:0}
 /* المطبوعات */
-.ptabs{grid-template-columns:repeat(4,1fr)!important}.ptabs button{font-size:12.5px;padding:0 2px}
+.ptabs{grid-template-columns:repeat(5,1fr)!important}.ptabs button{font-size:12.5px;padding:0 2px}
 .pcats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pcat{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--sc);border-radius:18px;padding:14px;text-align:right;display:flex;flex-direction:column;gap:2px;--sc:var(--c-print)}
 .pcat b{font-size:17px;margin-top:6px}.pcat-n{font-size:28px;font-weight:700;color:var(--sc);line-height:1.2}.pcat small{font-size:12px;color:var(--muted)}
@@ -468,7 +468,17 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .pb.busy{border-color:var(--c-print);background:color-mix(in srgb,var(--c-print) 7%,var(--surface))}.pb.busy .pb-h i{background:var(--c-print);animation:pbp 1.4s infinite}.pb.busy .pb-h span{color:var(--c-print)}
 .pb-j{font-size:13px;font-weight:600;margin-top:6px}.pb-m{font-size:12px;color:var(--muted);margin-top:2px}.pb-m b{color:var(--text)}
 @keyframes pbp{50%{opacity:.3}}
-.opt.busy{opacity:.55;border-style:dashed;cursor:not-allowed}.opt.busy small{color:var(--danger)!important}
+.opt.busy{opacity:.55;border-style:dashed;cursor:not-allowed}.opt.busy small{color:var(--danger)!important}.opt.queue{border-style:dashed}.opt.queue small{color:#b45309!important}
+.pb-q{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12px;display:flex;flex-direction:column;gap:2px}.pb-q b{color:#b45309}.pb-q i{font-style:normal;color:var(--muted)}
+.cvsec{margin-bottom:18px}.cvsec-h{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 8px}.cvsec-h b{font-size:16px}.cvsec-h span{font-size:12.5px;color:var(--muted)}
+.cv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--c-print);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.cv-m b{font-size:15px}.cv-s{font-size:12px;color:var(--muted);margin-top:2px}.cv-s i{color:#b45309;font-style:normal}.cv-n{text-align:center}.cv-n b{display:block;font-size:22px;color:var(--c-print);line-height:1.1}.cv-n small{font-size:11px;color:var(--muted)}
+.cv-a{grid-column:1/-1;display:flex;gap:6px}.cv-a .btn{flex:1}.cv-a .cvp{flex:1.4;background:var(--c-print);color:#fff;border-color:var(--c-print)}
+.cvdays{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}.cvdays button{flex:0 0 auto;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer;text-align:center}.cvdays button small{display:block;font-weight:800;color:var(--c-print)}.cvdays button.on{border-color:var(--c-print);background:color-mix(in srgb,var(--c-print) 10%,var(--surface))}
+.cvsum{display:grid;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:12.5px}.cvsum>div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.cvsum span{color:var(--muted);min-width:80px}.cvsum>div:first-child b{font-size:18px;color:var(--ok)}.cvsum em{font-style:normal;background:#f1f5f9;border-radius:8px;padding:1px 7px}
+.cvl{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 2px;font:inherit;cursor:pointer;color:inherit}.cvl:last-child{border-bottom:0}.cvl-m{flex:1}.cvl .cv-n b{color:var(--ok)}.cvok{width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:900;flex-shrink:0}
+.ptabs{display:grid!important;grid-template-columns:repeat(5,1fr)}.ptabs button{font-size:12px;padding-inline:2px;line-height:1.35}
+.task.queued{opacity:.92;border-style:dashed;background:#fffbeb}.qbadge{background:#fef3c7;color:#92400e;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
 .opt small{display:block;font-weight:400;font-size:11px;opacity:.85}
 .line.sec{margin-top:22px}
 @media (min-width:640px){.lcards{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(4,1fr)}}
@@ -970,6 +980,7 @@ function subscribe(){
   on(R.child('printers'),s=>{S.printers=Object.values(s.val()||{});render()});
   on(R.child('pbusy'),s=>{S.pbusy=s.val()||{};render()});
   on(R.child('pmeta'),s=>{S.pmeta=s.val()||{};render()});
+  on(R.child('cmeta'),s=>{S.cmeta=s.val()||{};render()});on(R.child('cprinters'),s=>{S.cprinters=Object.values(s.val()||{});render()});on(R.child('cdays'),s=>{S.cdays=s.val()||{};render()});
   on(R.child('bundles'),s=>{S.bundles=s.val()||{};render()});
   on(R.child('subjects'),s=>{S.subjects=s.val()||{};render()});
   on(R.child('subjMeta'),s=>{S.subjMeta=s.val()||{};render()});
@@ -1701,7 +1712,7 @@ async function frCheck(){const b=$('#frBtn');b.disabled=true;
   <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn danger" id="frGo" onclick="frDo()">احذف الآن</button></div>`)}
 async function frDo(){if(($('#frTxt').value||'').trim()!=='حذف')return toast('اكتب كلمة "حذف" للتأكيد',true);
   const P=$('#frP').checked,Wg=$('#frW').checked,C=$('#frC').checked;if(!P&&!Wg&&!C)return toast('اختر شيئاً للحذف',true);
-  const up={};if(P)Object.assign(up,{orders:null,bundles:null,pbusy:null,shorts:null,srcdone:null});
+  const up={};if(P)Object.assign(up,{orders:null,bundles:null,pbusy:null,shorts:null,srcdone:null,cmeta:null});
   if(Wg)Object.assign(up,{logs:null,settlements:null});
   if(C)Object.assign(up,{corders:null,cbatches:null,ccounter:0,ccodes:null,libreg:null,libcodes:null});
   const b=$('#frGo');b.disabled=true;b.textContent='جارٍ الحذف…';
@@ -2672,9 +2683,9 @@ async function doComplete(id,k){
   }catch(e){b.disabled=false;b.textContent='تأكيد';toast('تعذر الحفظ. تأكد من الاتصال بالإنترنت',true)}
 }
 function printTabs(){
-  const os=Object.values(S.orders),t=['wait','run','done','prints'].includes(UI.pTab)?UI.pTab:'wait';
-  const n={wait:os.filter(o=>unstarted(o)>0&&!o.bundleId).length+openBundles().length,run:allJobs().length,done:os.filter(o=>g(o,'print')>0&&avail(o,'print')<=0).length};
-  return `<div class="seg-ctl ptabs" style="margin-bottom:14px">${[['wait','بانتظار'],['run','جارٍ الطباعة'],['done','تمت طباعته'],['prints','المطبوعات']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="UI.pTab='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}render()">${l}${n[k]!==undefined?` (${n[k]})`:''}</button>`).join('')}</div>`;
+  const os=Object.values(S.orders),t=['wait','run','done','covers','prints'].includes(UI.pTab)?UI.pTab:'wait';
+  const n={covers:coverItems().filter(c=>c.rem>0).length,wait:os.filter(o=>unstarted(o)>0&&!o.bundleId).length+openBundles().length,run:allJobs().length,done:os.filter(o=>g(o,'print')>0&&avail(o,'print')<=0).length};
+  return `<div class="seg-ctl ptabs" style="margin-bottom:14px">${[['wait','بانتظار'],['run','جارٍ الطباعة'],['done','تمت طباعته'],['covers','الأغلفة'],['prints','المطبوعات']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="UI.pTab='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}${k==='covers'?'UI.cDay=null;':''}render()">${l}${n[k]!==undefined?` (${n[k]})`:''}</button>`).join('')}</div>`;
 }
 /* ═════════ المطبوعات: مدارس / بكجات / ملازم / دفاتر ═════════ */
 async function loadPLogs(){
@@ -3001,8 +3012,9 @@ async function saveBundle(){
   catch(e){$('#bBtn').disabled=false;toast('تعذر الحفظ: '+e.message,true)}
 }
 function vPrintStage(me){
-  const t=['wait','run','done','prints'].includes(UI.pTab)?UI.pTab:'wait';
+  const t=['wait','run','done','covers','prints'].includes(UI.pTab)?UI.pTab:'wait';
   if(t==='done')return vPrinted(me);
+  if(t==='covers')return printTabs()+vCovers();
   if(t==='prints')return printTabs()+vPrints();
   if(t==='run')return printTabs()+`<div class="hd"><div><h1>جارٍ الطباعة</h1><div class="sub">اضغط "تمت الطباعة" عند انتهاء كل دفعة</div></div></div>`+jobsPanel(false);
   if(UI.bId)return vBundlePage(false);
@@ -3037,7 +3049,7 @@ function startSheet(id){
   <div class="f"><label for="sQty">العدد المراد طباعته الآن</label>
     <div class="stepper"><button onclick="stepS(-1)" aria-label="إنقاص">−</button><input class="in" id="sQty" inputmode="numeric" value="${rem}" oninput="calcS()"><button onclick="stepS(1)" aria-label="زيادة">+</button></div></div>
   <div class="f"><label>الطابعة</label>
-    ${prs.length?`<div class="opts" id="prOpts">${prs.map(p=>{const bj=busyMap()[prKey(p)];const of=prOff(p);return `<button class="opt ${bj||of?'busy':''}" ${of?'data-off="1"':''} style="--c:var(--c-print)" data-p="${esc(p)}" onclick="pickPr(this)">${esc(p)}<small>${of?'⛔ خارج الخدمة':bj?`مشغولة: ${esc(bj.o.title)} ${fmt(bj.qty)}`:'متاحة'}</small></button>`}).join('')}</div>`:''}
+    ${prs.length?`<div class="opts" id="prOpts">${prs.map(p=>{const bj=busyMap()[prKey(p)];const of=prOff(p),ql=queueOf(p).length,full=bj&&ql>=QMAX;return `<button class="opt ${of||full?'busy':bj?'queue':''}" ${of?'data-off="1"':''} ${full?'data-full="1"':''} ${bj?'data-q="1"':''} style="--c:var(--c-print)" data-p="${esc(p)}" onclick="pickPr(this)">${esc(p)}<small>${of?'⛔ خارج الخدمة':full?'الطابور ممتلئ (10)':bj?`مشغولة${ql?` · بالدور ${ql}`:''} — أضف للطابور`:'متاحة'}</small></button>`}).join('')}</div>`:''}
     <input class="in" id="prNew" style="margin-top:8px" placeholder="${prs.length?'أو اكتب اسم طابعة جديدة':'اكتب اسم الطابعة'}" oninput="if(this.value.trim()){window._pr=null;document.querySelectorAll('#prOpts .opt').forEach(b=>b.classList.remove('on'))}">
     <div class="hint">الاسم الجديد يُحفظ، وفي المرة القادمة تختاره فقط</div></div>
   <div class="calc"><span>يبقى بعد هذه الدفعة</span><b id="sRem">${fmt(0)}</b></div>
@@ -3046,12 +3058,41 @@ function startSheet(id){
   calcS();
 }
 /* الطابعة المشغولة: عليها دفعة لم يُضغط لها "تمت الطباعة" — لا تُختار لدفعة ثانية */
-function busyMap(){const m={};allJobs().forEach(j=>{if(j.printer)m[prKey(prName(j.printer))]=j});return m}
+function busyMap(){const m={};allJobs().forEach(j=>{if(j.printer&&!j.wq)m[prKey(prName(j.printer))]=j});return m}
+/* ── طابور الطابعة: الأمر الذي يُضاف لطابعة مشغولة يُحفظ بـ wq (وقت دخوله الطابور) ويبدأ تلقائياً بعد انتهاء الحالي ── */
+const QMAX=10;
+const queueOf=p=>allJobs().filter(j=>j.wq&&j.printer&&prKey(prName(j.printer))===prKey(prName(p))).sort((a,b)=>a.wq-b.wq);
+const qPos=j=>queueOf(j.printer).findIndex(x=>x.id===j.id)+1;
+const PROMO={};
+async function promoteNext(printer){const k=prKey(prName(printer));if(PROMO[k]||prOff(printer)||busyMap()[k])return;PROMO[k]=1;
+  try{for(const j of queueOf(printer)){
+      if(!(await lockPrinter(prName(printer),{jobId:j.id,orderId:j.o.id,title:j.o.title||'',by:j.workerName,ts:Date.now()})))break;
+      let ok=false;await R.child('orders/'+j.o.id).transaction(o=>{const x=o&&o.jobs&&o.jobs[j.id];if(!x||!x.wq){ok=false;return}delete x.wq;x.ts=Date.now();x.printer=prName(printer);ok=true;return o});
+      if(ok){toast(`بدأت الطباعة التالية على ${prName(printer)}: ${j.o.title} (${fmt(j.qty)})`);break}
+      unlockPrinter(prName(printer),j.id)}
+  }catch(e){}finally{setTimeout(()=>delete PROMO[k],1500)}}
+/* أمان: إذا صارت الطابعة فارغة وفي طابورها أوامر، يبدأ التالي تلقائياً */
+function qWatch(){if(!S.sess||!(S.sess.role==='admin'||(S.me&&(S.me.stages||[]).includes('print'))))return;
+  const seen=new Set();allJobs().forEach(j=>{if(!j.wq||!j.printer)return;const k=prKey(prName(j.printer));if(seen.has(k))return;seen.add(k);if(!busyMap()[k]&&!S.pbusy?.[k]&&!prOff(j.printer))promoteNext(j.printer)})}
+setInterval(qWatch,5000);
+function qFront(oid,jid){const j=S.orders[oid]?.jobs?.[jid];if(!j||!j.wq)return;const q=queueOf(j.printer);const m=Math.min(...q.map(x=>x.wq));
+  R.child(`orders/${oid}/jobs/${jid}/wq`).set(m-1).then(()=>toast('صار أول الدور')).catch(()=>toast('تعذر الحفظ',true))}
+function qMoveSheet(oid,jid){const j=S.orders[oid]?.jobs?.[jid];if(!j)return;const bm=busyMap(),cur=prKey(prName(j.printer));
+  const prs=printers().filter(p=>prKey(p)!==cur&&!prOff(p));
+  sheet(`<h2>نقل إلى طابعة أخرى</h2><p class="sub" style="margin-bottom:12px">${esc(S.orders[oid].title)} — ${fmt(j.qty)}</p>
+  ${prs.length?`<div class="opts" id="mvOpts">${prs.map(p=>{const b=bm[prKey(p)],q=queueOf(p).length,full=q>=QMAX;return `<button class="opt ${full?'busy':''}" style="--c:var(--c-print)" ${full?'disabled':''} onclick="qMove('${oid}','${jid}',decodeURIComponent('${encodeURIComponent(p)}'))">${esc(p)}<small>${b?`مشغولة${q?` · بالدور ${q}`:''} — يدخل الطابور`:'متاحة — تبدأ فوراً'}</small></button>`}).join('')}</div>`:'<div class="empty">لا توجد طابعة أخرى متاحة</div>'}
+  <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button></div>`)}
+async function qMove(oid,jid,to){const j=S.orders[oid]?.jobs?.[jid];if(!j)return closeSheet();const from=j.printer,wasActive=!j.wq;
+  const free=!busyMap()[prKey(to)]&&await lockPrinter(to,{jobId:jid,orderId:oid,title:S.orders[oid].title||'',by:j.workerName,ts:Date.now()});
+  if(!free&&queueOf(to).length>=QMAX)return toast('طابور هذه الطابعة ممتلئ (10)',true);
+  await R.child('orders/'+oid).transaction(o=>{const x=o&&o.jobs&&o.jobs[jid];if(!x)return o;x.printer=to;if(free){delete x.wq;x.ts=Date.now()}else x.wq=Date.now();return o});
+  if(wasActive){unlockPrinter(from,jid);setTimeout(()=>promoteNext(from),600)}
+  closeSheet();toast(free?`نُقل إلى ${to} وبدأت الطباعة`:`نُقل إلى طابور ${to}`)}
 async function lockPrinter(printer,info){const k=prKey(printer),cur=S.pbusy[k];
   if(cur&&cur.jobId&&!allJobs().some(j=>j.id===cur.jobId))await R.child('pbusy/'+k).remove().catch(()=>{});
   const r=await R.child('pbusy/'+k).transaction(v=>v&&v.jobId?undefined:info);return r.committed}
 function unlockPrinter(printer,jid){if(!printer)return;R.child('pbusy/'+prKey(printer)).transaction(v=>v&&v.jobId===jid?null:v).catch(()=>{})}
-function pickPr(el){if(el.dataset.off)return toast('هذه الطابعة خارج الخدمة — أرجعها من قائمة الطابعات أولاً',true);if(el.classList.contains('busy'))return toast('هذه الطابعة مشغولة — اضغط "تمت الطباعة" للدفعة السابقة أولاً',true);window._pr=el.dataset.p;document.querySelectorAll('#prOpts .opt').forEach(b=>b.classList.remove('on'));el.classList.add('on');const n=$('#prNew');if(n)n.value=''}
+function pickPr(el){if(el.dataset.off)return toast('هذه الطابعة خارج الخدمة — أرجعها من قائمة الطابعات أولاً',true);if(el.dataset.full)return toast('طابور هذه الطابعة ممتلئ (10 أوامر) — اختر طابعة أخرى',true);{const sb=$('#sBtn');if(sb)sb.textContent=el.dataset.q?'إضافة إلى الطابور':'طباعة'}if(false)return toast('هذه الطابعة مشغولة — اضغط "تمت الطباعة" للدفعة السابقة أولاً',true);window._pr=el.dataset.p;document.querySelectorAll('#prOpts .opt').forEach(b=>b.classList.remove('on'));el.classList.add('on');const n=$('#prNew');if(n)n.value=''}
 function stepS(d){const i=$('#sQty');i.value=Math.min(window._rem,Math.max(1,Math.floor(toNum(i.value))+d));calcS()}
 function calcS(){const q=Math.floor(toNum($('#sQty').value));const r=window._rem-q;$('#sRem').textContent=q>window._rem?'العدد أكبر من المتبقي':fmt(Math.max(0,r))}
 async function doStart(id){
@@ -3059,19 +3100,20 @@ async function doStart(id){
   if(qty<=0)return toast('اكتب العدد المراد طباعته',true);if(!printer)return toast('اختر الطابعة أو اكتب اسمها',true);
   if(!S.orders[id]?.route&&!route)return toast('اختر إلى أين يذهب الكتاب بعد الطباعة',true);
   if(prOff(printer))return toast(`الطابعة ${printer} خارج الخدمة — اختر طابعة أخرى`,true);
-  const bj=busyMap()[prKey(printer)];if(bj)return toast(`الطابعة ${printer} مشغولة بـ ${bj.o.title} (${fmt(bj.qty)}) — اضغط "تمت الطباعة" لها أولاً`,true);
+  let toQ=!!busyMap()[prKey(printer)];if(toQ&&queueOf(printer).length>=QMAX)return toast(`طابور الطابعة ${printer} ممتلئ (10 أوامر) — اختر طابعة أخرى`,true);
+  const bj=null;if(bj)return toast(`الطابعة ${printer} مشغولة بـ ${bj.o.title} (${fmt(bj.qty)}) — اضغط "تمت الطباعة" لها أولاً`,true);
   const b=$('#sBtn');b.disabled=true;b.textContent='جارٍ الحفظ…';let why='';const jid=R.child('logs').push().key;
   try{
-    if(!(await lockPrinter(printer,{jobId:jid,orderId:id,title:S.orders[id]?.title||'',by:me.name,ts:Date.now()}))){b.disabled=false;b.textContent='طباعة';return toast(`الطابعة ${printer} مشغولة الآن بدفعة أخرى`,true)}
+    if(!toQ&&!(await lockPrinter(printer,{jobId:jid,orderId:id,title:S.orders[id]?.title||'',by:me.name,ts:Date.now()}))){toQ=true;if(queueOf(printer).length>=QMAX){b.disabled=false;b.textContent='طباعة';return toast(`طابور الطابعة ${printer} ممتلئ`,true)}}
     const res=await R.child('orders/'+id).transaction(o=>{
       if(!o)return o;o.qty=+o.qty;const rem=unstarted(o);
       if(qty>rem){why=rem>0?`المتبقي الآن ${rem} فقط، ربما بدأ زميلك دفعة`:'بدأ زميلك طباعة المتبقي';return}
       if(!o.route)o.route=route;if(!o.printer)o.printer=printer;
-      o.jobs=o.jobs||{};o.jobs[jid]={id:jid,qty,printer,workerId:me.id,workerName:me.name,rate:rateFor(me,'print'),ts:Date.now()};return o;
+      o.jobs=o.jobs||{};o.jobs[jid]={id:jid,qty,printer,workerId:me.id,workerName:me.name,rate:rateFor(me,'print'),ts:Date.now(),...(toQ?{wq:Date.now()}:{})};return o;
     });
-    if(!res.committed||!res.snapshot.val()){unlockPrinter(printer,jid);b.disabled=false;b.textContent='طباعة';return toast(why||'الطلب لم يعد موجوداً',true)}
+    if(!res.committed||!res.snapshot.val()){if(!toQ)unlockPrinter(printer,jid);b.disabled=false;b.textContent='طباعة';return toast(why||'الطلب لم يعد موجوداً',true)}
     R.child('printers/'+prKey(printer)).set(printer).catch(()=>{});if(prDel(printer))R.child('pmeta/'+prKey(printer)).remove().catch(()=>{});
-    closeSheet();toast(`بدأت طباعة ${fmt(qty)} على ${printer}`);
+    closeSheet();toast(toQ?`أُضيف ${fmt(qty)} إلى طابور ${printer} — بالدور ${queueOf(printer).length||''}`:`بدأت طباعة ${fmt(qty)} على ${printer}`);
   }catch(e){b.disabled=false;b.textContent='طباعة';toast('تعذر الحفظ. تأكد من الاتصال',true)}
 }
 /* ── قائمة الدفعات الجارية (للموظف وللمدير) ── */
@@ -3091,7 +3133,7 @@ function printerBoard(){const prs=printers(),bm=busyMap();if(!prs.length)return 
   return `<div class="pboard">${prs.sort((a,b)=>(bm[prKey(b)]?1:0)-(bm[prKey(a)]?1:0)||a.localeCompare(b,'ar')).map(p=>{const j=bm[prKey(p)];
     const off=prOff(p),adm=prCan();
     return `<div class="pb ${j?'busy':off?'off':'free'}${adm?' tap':''}" ${adm?`role="button" onclick="prSheet(decodeURIComponent('${encodeURIComponent(p)}'))"`:''}><div class="pb-h"><i></i><b>${esc(p)}</b><span>${j?'تطبع الآن':off?'خارج الخدمة':'متاحة'}</span>${adm?'<em class="pb-dot">⋮</em>':''}</div>
-    ${j?`<div class="pb-j">${esc(j.o.title)} <span class="gr">${esc(j.o.grade)}</span></div><div class="pb-m"><b>${fmt(j.qty)}</b> · ${esc(j.workerName)} · منذ ${hm(j.ts)}${off?' · <span class="neg">خارج الخدمة بعد هذه الدفعة</span>':''}</div>`:off?'<div class="pb-m">لا يمكن اختيارها للطباعة</div>':'<div class="pb-m">جاهزة لدفعة جديدة</div>'}</div>`}).join('')}</div>`}
+    ${j?`<div class="pb-j">${esc(j.o.title)} <span class="gr">${esc(j.o.grade)}</span></div><div class="pb-m"><b>${fmt(j.qty)}</b> · ${esc(j.workerName)} · منذ ${hm(j.ts)}${off?' · <span class="neg">خارج الخدمة بعد هذه الدفعة</span>':''}</div>${(()=>{const q=queueOf(p);return q.length?`<div class="pb-q"><b>بالدور ${q.length}</b>${q.slice(0,3).map((x,i)=>`<span>${i+1}. ${esc(x.o.title)} <i>${fmt(x.qty)}</i></span>`).join('')}${q.length>3?`<span>+${q.length-3} أخرى</span>`:''}</div>`:''})()}`:off?'<div class="pb-m">لا يمكن اختيارها للطباعة</div>':'<div class="pb-m">جاهزة لدفعة جديدة</div>'}</div>`}).join('')}</div>`}
 const prCan=()=>!!S.sess&&(S.sess.role==='admin'||(S.me&&(S.me.stages||[]).includes('print')));
 function prSheet(p){if(!prCan())return;const off=prOff(p),busy=!!busyMap()[prKey(p)],e=encodeURIComponent(p);
   sheet(`<h2>🖨️ ${esc(p)}</h2><p class="sub" style="margin-bottom:12px">${busy?'تطبع الآن':off?'خارج الخدمة':'متاحة'}</p>
@@ -3113,12 +3155,14 @@ function prDelAsk(p){if(busyMap()[prKey(p)])return toast('الطابعة تطب�
   sheet(`<h2>🗑️ حذف الطابعة؟</h2><p style="margin:8px 0 16px">هل تريد حذف الطابعة <b>${esc(p)}</b>؟</p>
   <div class="acts"><button class="btn" onclick="prSheet(decodeURIComponent('${e}'))">لا</button><button class="btn danger" onclick="prDelete(decodeURIComponent('${e}'))">نعم، احذف</button></div>`)}
 async function prDelete(p){const k=prKey(p);try{await R.update({['pmeta/'+k]:{del:true},['printers/'+k]:null});closeSheet();toast('حُذفت الطابعة '+p)}catch(e){toast('تعذر الحذف. تأكد من الاتصال',true)}}
-function jobCard(j,admin){const me=S.me,mine=admin||j.workerId===me?.id;return `<div class="task" style="--c:var(--c-print)">
+function jobCard(j,admin){const me=S.me,mine=admin||j.workerId===me?.id;return `<div class="task ${j.wq?'queued':''}" style="--c:var(--c-print)">
     <div class="row-t">${esc(j.o.title)} <span class="gr">${esc(j.o.grade)}</span></div>
-    <div class="row-s"><span>الطابعة: <b>${esc(j.printer)}</b></span><span>${esc(j.workerName)}</span><span>بدأ ${DAY_AR[new Date(j.ts).getDay()]} ${hm(j.ts)}</span></div>
-    <div class="ready"><b>${fmt(j.qty)}</b><span class="sub">قيد الطباعة في هذه الدفعة</span></div>
+    <div class="row-s"><span>الطابعة: <b>${esc(prName(j.printer))}</b></span><span>${esc(j.workerName)}</span><span>${j.wq?'أُضيف':'بدأ'} ${DAY_AR[new Date(j.ts).getDay()]} ${hm(j.ts)}</span></div>
+    <div class="ready"><b>${fmt(j.qty)}</b><span class="sub">${j.wq?'بانتظار دورها على الطابعة':'قيد الطباعة في هذه الدفعة'}</span></div>
     <div class="ipct"><div class="ipct-h"><span>${isNb(j.o)?'الدفتر':'المادة'} كاملة: ${fmt(j.o.qty)}</span><b>${pctOf(g(j.o,'print'),j.o.qty)}%</b></div>${pctBar(g(j.o,'print'),jobsQty(j.o),j.o.qty)}${pctLine(g(j.o,'print'),jobsQty(j.o),j.o.qty)}</div>
-    ${mine?`<div style="display:flex;gap:8px"><button class="btn stage" style="flex:2" onclick="finishSheet('${j.o.id}','${j.id}')">تمت الطباعة</button><button class="btn" style="flex:1" onclick="cancelJob('${j.o.id}','${j.id}')">إلغاء</button></div>`:`<div class="sub">دفعة ${esc(j.workerName)}</div>`}</div>`}
+    ${j.wq?`<div class="qbadge">⏳ بالدور <b>${qPos(j)}</b> على ${esc(prName(j.printer))}${prOff(j.printer)?' — <span class="neg">الطابعة خارج الخدمة، انقله لطابعة أخرى</span>':' — يبدأ تلقائياً بعد انتهاء الطباعة الحالية'}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${qPos(j)>1?`<button class="btn sm" onclick="qFront('${j.o.id}','${j.id}')">⬆ أول الدور</button>`:''}<button class="btn sm" onclick="qMoveSheet('${j.o.id}','${j.id}')">↔ نقل لطابعة أخرى</button><button class="btn sm" onclick="cancelJob('${j.o.id}','${j.id}')">حذف من الطابور</button></div>`
+    :mine?`<div style="display:flex;gap:8px"><button class="btn stage" style="flex:2" onclick="finishSheet('${j.o.id}','${j.id}')">تمت الطباعة</button><button class="btn" style="flex:1" onclick="cancelJob('${j.o.id}','${j.id}')">إلغاء</button><button class="btn" style="flex:1" onclick="qMoveSheet('${j.o.id}','${j.id}')">نقل</button></div>`:`<div class="sub">دفعة ${esc(j.workerName)}</div>`}</div>`}
 function togJ(k){UI.jOpen=UI.jOpen||{};const key=decodeURIComponent(k);UI.jOpen[key]=!jOpenOf(key);render()}
 function jOpenOf(key){UI.jOpen=UI.jOpen||{};return key in UI.jOpen?UI.jOpen[key]:!key.startsWith('school|')}
 /* ── قيد الطباعة مجمّعة حسب الجهة: المدرسة تظهر بنسبتها، والبقية تظهر كتبها ── */
@@ -3162,7 +3206,7 @@ async function finishJob(oid,jid){
       if(isDone(o)&&!o.doneTs)o.doneTs=Date.now();return o;
     });
     if(!res.committed||!res.snapshot.val()||!job){b.disabled=false;b.textContent='تأكيد';return toast(why||'تعذر الحفظ',true)}
-    const o=res.snapshot.val(),now=Date.now();unlockPrinter(job.printer,jid);
+    const o=res.snapshot.val(),now=Date.now();unlockPrinter(job.printer,jid);setTimeout(()=>promoteNext(job.printer),700);
     if(qty){const lk=R.child('logs').push().key;
       await R.child('logs/'+lk).set({id:lk,orderId:oid,jobId:jid,title:o.title,grade:o.grade,...srcF(o),stage:'print',workerId:job.workerId,workerName:job.workerName,qty,rate:job.rate,amount:qty*job.rate,printer:job.printer,ts:now,day:dk(now)})}
     closeSheet();toast(qty?`سُجلت طباعة ${fmt(qty)} على ${job.printer}`:'أُلغيت الدفعة');
@@ -3170,8 +3214,8 @@ async function finishJob(oid,jid){
 }
 function cancelJob(oid,jid){
   const j=S.orders[oid]?.jobs?.[jid];if(!j)return;
-  ask('إلغاء الدفعة',`سترجع ${fmt(j.qty)} إلى "بانتظار الطباعة" بدون تسجيل أي طباعة.`,'إلغاء الدفعة',async()=>{
-    await R.child('orders/'+oid).transaction(o=>{if(o&&o.jobs)delete o.jobs[jid];return o});unlockPrinter(j.printer,jid);toast('أُلغيت الدفعة')},true);
+  ask(j.wq?'حذف من الطابور':'إلغاء الدفعة',`سترجع ${fmt(j.qty)} إلى "بانتظار الطباعة" بدون تسجيل أي طباعة.`,'إلغاء الدفعة',async()=>{
+    await R.child('orders/'+oid).transaction(o=>{if(o&&o.jobs)delete o.jobs[jid];return o});if(!j.wq){unlockPrinter(j.printer,jid);setTimeout(()=>promoteNext(j.printer),700)}toast('أُلغيت الدفعة')},true);
 }
 /* ── المطبوع حسب الطابعة لكل كتاب ── */
 function printerBreak(ls){
@@ -3181,6 +3225,68 @@ function printerBreak(ls){
   return `<h2 style="font-size:15px;margin:16px 0 6px">طُبع على الطابعات</h2><div class="panel">${rows.map(([k,v])=>`<div class="prrow"><span class="prn">${esc(k)}</span><span class="prbar"><i style="width:${Math.round(v/tot*100)}%"></i></span><b>${fmt(v)}</b></div>`).join('')}
     <div class="prrow tot"><span class="prn">المجموع</span><span></span><b>${fmt(tot)}</b></div></div>`;
 }
+/* ═════════ خط الأغلفة — منفصل عن خط الإنتاج، لموظف الطباعة والمدير فقط، لا يدخل في الأجور ═════════
+   cmeta/{id} = {name,qty,del,pb}  (pb = مجموع المطبوع الأصلي — تعديل رقم المطبوع لاحقاً لا يغيّره)
+   clogs/{يوم}/{id} = سجل طباعة غلاف · cdays/{يوم} = مجموع اليوم · cprinters = طابعات الأغلفة (منفصلة) */
+const needCover=o=>{if(!o||o.src==='exam')return false;const r=o.route||fixedRoute(o.src);return r!=='press'};
+function coverItems(){const L=[],M=S.cmeta||{};
+  const add=(id,b)=>{const m=M[id]||{};if(m.del)return;const tgt=m.qty!=null&&m.qty!==''?+m.qty:(+b.qty||0),pb=+m.pb||0;
+    L.push({id,name:m.name||b.title||'',grade:b.grade||'',src:b.src,srcName:b.srcName,qty:tgt,pb,rem:Math.max(0,tgt-pb),created:b.created||0,ed:m.qty!=null||!!m.name})};
+  Object.values(S.orders||{}).forEach(o=>{if(needCover(o))add(o.id,o)});
+  Object.values(S.bundles||{}).filter(b=>!b.closed).forEach(b=>{if(!needCover({src:b.src}))return;bGradeList(b).forEach(ge=>bSubs(b,ge.g).forEach(x=>{const id=bOid(b.id,ge.g,x.k);if(S.orders[id])return;add(id,{title:x.n,grade:ge.g,qty:x.qty,src:b.src,srcName:b.srcName,created:b.created})}))});
+  return L}
+const cvGrade=c=>c.src==='notebook'?(parseInt(c.grade)?parseInt(c.grade)+' صفحة':c.grade):c.src==='teacher'?'':c.grade;
+const cvLbl=c=>c.name+(cvGrade(c)?' — '+cvGrade(c):'');
+const cvInc=(n,cur)=>{const f=firebase.database.ServerValue&&firebase.database.ServerValue.increment;return f?f(n):(+cur||0)+n};
+let CLW=null;
+function cvWatch(day){if(CLW&&CLW.day===day)return;if(CLW){try{CLW.ref.off('value',CLW.fn)}catch(e){}}
+  const ref=R.child('clogs/'+day),fn=s=>{S.clogs=S.clogs||{};S.clogs[day]=s.val()||{};render()};CLW={day,ref,fn};ref.on('value',fn)}
+function vCovers(){const today=dk(Date.now()),day=UI.cDay||today;cvWatch(day);
+  const all=coverItems(),pend=all.filter(c=>c.rem>0).sort((a,b)=>b.created-a.created),tot=pend.reduce((t,c)=>t+c.rem,0);
+  const logs=Object.values((S.clogs||{})[day]||{}).sort((a,b)=>b.ts-a.ts),dt=logs.reduce((t,l)=>t+(+l.qty||0),0);
+  const days=[...new Set([today,...Object.keys(S.cdays||{})])].sort().reverse().slice(0,30);
+  const dLbl=d=>d===today?'اليوم':d===dk(Date.now()-864e5)?'أمس':DAY_AR[new Date(d+'T12:00').getDay()]+' '+(+d.slice(8))+'/'+(+d.slice(5,7));
+  const by=k=>{const m={};logs.forEach(l=>{const x=l[k]||'—';m[x]=(m[x]||0)+(+l.qty||0)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  return `<div class="hd"><div><h1>الأغلفة</h1><div class="sub">خط منفصل — لا يؤثر على الكتب ولا يدخل في الأجور</div></div></div>
+  <div class="cvsec"><div class="cvsec-h"><b>لم تُطبع بعد</b><span>${pend.length} غلاف · ${fmt(tot)} نسخة</span></div>
+  ${pend.length?pend.map(c=>`<div class="cv"><div class="cv-m"><b>${esc(c.name)}</b>${cvGrade(c)?` <span class="gr">${esc(cvGrade(c))}</span>`:''}<div class="cv-s">${esc(srcLabel(c))}${c.pb?` · طُبع ${fmt(c.pb)} من ${fmt(c.qty)}`:''}${c.ed?' · <i>معدّل</i>':''}</div></div>
+    <div class="cv-n"><b>${fmt(c.rem)}</b><small>غلاف</small></div>
+    <div class="cv-a"><button class="btn sm cvp" onclick="cvPrintSheet('${c.id}')">🖨 طباعة</button><button class="btn sm" onclick="cvEditSheet('${c.id}')">✏️ تعديل</button><button class="btn sm" onclick="cvDel('${c.id}')">🗑️ حذف</button></div></div>`).join(''):'<div class="panel"><div class="empty">كل الأغلفة مطبوعة ✓</div></div>'}</div>
+  <div class="cvsec"><div class="cvsec-h"><b>تمت طباعة الأغلفة</b><span>${dLbl(day)}</span></div>
+  <div class="cvdays">${days.map(d=>`<button class="${d===day?'on':''}" onclick="UI.cDay='${d}';render()">${dLbl(d)}<small>${fmt((S.cdays||{})[d]||0)}</small></button>`).join('')}</div>
+  ${logs.length?`<div class="cvsum"><div><span>المجموع</span><b>${fmt(dt)}</b></div><div><span>حسب الطابعة</span>${by('printer').map(([k,v])=>`<em>${esc(k)} <b>${fmt(v)}</b></em>`).join('')}</div><div><span>حسب الموظف</span>${by('workerName').map(([k,v])=>`<em>${esc(k)} <b>${fmt(v)}</b></em>`).join('')}</div></div>
+  <div class="panel">${logs.map(l=>`<button class="cvl" onclick="cvLogSheet('${day}','${l.id}')"><span class="cvok">✓</span><div class="cvl-m"><b>${esc(l.name)}</b>${l.grade?` <span class="gr">${esc(l.grade)}</span>`:''}<div class="cv-s">${esc(l.src||'')} · 🖨 ${esc(l.printer)} · ${esc(l.workerName||'')} · ${hm(l.ts)}${l.eAt?` · <i>عُدّل${l.eBy?' بواسطة '+esc(l.eBy):''} ${hm(l.eAt)}</i>`:''}</div></div><div class="cv-n"><b>${fmt(l.qty)}</b><small>تمت الطباعة</small></div></button>`).join('')}</div>`
+  :`<div class="panel"><div class="empty">لم تُطبع أغلفة ${day===today?'اليوم':'في هذا اليوم'}</div></div>`}</div>`}
+function cvFind(id){return coverItems().find(c=>c.id===id)}
+const cvWho=()=>S.me&&S.me.id!=='admin'?{id:S.me.id,name:S.me.name}:{id:'admin',name:'المدير'};
+function cvPrintSheet(id){const c=cvFind(id);if(!c)return toast('هذا الغلاف لم يعد موجوداً',true);const prs=(S.cprinters||[]).filter(Boolean).sort((a,b)=>a.localeCompare(b,'ar'));window._cpr=prs.length===1?prs[0]:null;
+  sheet(`<h2>🖨 طباعة غلاف</h2><p class="sub" style="margin-bottom:12px">${esc(cvLbl(c))} — ${esc(srcLabel(c))}</p>
+  <div class="bignum"><span>المتبقي</span><b>${fmt(c.rem)}</b><small>غلاف${c.pb?` · طُبع ${fmt(c.pb)}`:''}</small></div>
+  <div class="f"><label>طابعة الأغلفة</label>${prs.length?`<div class="opts" id="cprOpts">${prs.map(p=>`<button class="opt ${window._cpr===p?'on':''}" style="--c:var(--c-print)" data-p="${esc(p)}" onclick="window._cpr=this.dataset.p;this.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',b===this));$('#cprNew').value=''">${esc(p)}</button>`).join('')}</div>`:''}
+    <input class="in" id="cprNew" style="margin-top:8px" placeholder="${prs.length?'أو اكتب اسم طابعة أغلفة جديدة':'اكتب اسم طابعة الأغلفة'}" oninput="if(this.value.trim()){window._cpr=null;document.querySelectorAll('#cprOpts .opt').forEach(b=>b.classList.remove('on'))}">
+    <div class="hint">طابعات الأغلفة منفصلة عن طابعات الكتب. الاسم الجديد يُحفظ</div></div>
+  <div class="f"><label for="cvQty">العدد</label><div class="stepper"><button onclick="const i=$('#cvQty');i.value=Math.max(1,Math.floor(toNum(i.value))-1)">−</button><input class="in" id="cvQty" inputmode="numeric" value="${c.rem}"><button onclick="const i=$('#cvQty');i.value=Math.floor(toNum(i.value))+1">+</button></div></div>
+  <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn stage" style="--c:var(--c-print)" id="cvBtn" onclick="cvPrint('${id}')">✓ تمت الطباعة</button></div>`)}
+async function cvPrint(id){const c=cvFind(id);if(!c)return closeSheet();const q=Math.floor(toNum($('#cvQty').value)),pr=(window._cpr||$('#cprNew').value||'').trim().replace(/\s+/g,' ');
+  if(!pr)return toast('اختر طابعة الأغلفة أو اكتب اسمها',true);if(q<=0)return toast('اكتب العدد',true);
+  const b=$('#cvBtn');b.disabled=true;const now=Date.now(),day=dk(now),k=R.child('clogs').push().key,w=cvWho();
+  try{await R.update({[`clogs/${day}/${k}`]:{id:k,cid:id,name:c.name,grade:cvGrade(c)||null,src:srcLabel(c),qty:q,base:q,printer:pr,workerId:w.id,workerName:w.name,ts:now},
+      [`cmeta/${id}/pb`]:cvInc(q,c.pb),[`cdays/${day}`]:cvInc(q,(S.cdays||{})[day]),[`cprinters/${prKey(pr)}`]:pr});
+    closeSheet();UI.cDay=null;toast(`✓ تمت طباعة ${fmt(q)} غلاف — ${c.name}`)}catch(e){b.disabled=false;toast('تعذر الحفظ. تأكد من الاتصال',true)}}
+function cvEditSheet(id){const c=cvFind(id);if(!c)return;
+  sheet(`<h2>✏️ تعديل الغلاف</h2><div class="f"><label for="cvN">الاسم</label><input class="in" id="cvN" value="${esc(c.name)}"></div>
+  <div class="f"><label for="cvQ">العدد المطلوب</label><input class="in" id="cvQ" inputmode="numeric" value="${c.qty}">${c.pb?`<div class="hint">طُبع منه ${fmt(c.pb)}</div>`:''}</div>
+  <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn pri" onclick="cvEdit('${id}')">حفظ</button></div>`)}
+async function cvEdit(id){const n=($('#cvN').value||'').trim(),q=Math.floor(toNum($('#cvQ').value));if(!n)return toast('اكتب الاسم',true);if(!(q>=0))return toast('العدد غير صحيح',true);
+  try{await R.update({[`cmeta/${id}/name`]:n,[`cmeta/${id}/qty`]:q});closeSheet();toast('حُفظ التعديل')}catch(e){toast('تعذر الحفظ',true)}}
+function cvDel(id){const c=cvFind(id);if(!c)return;ask('حذف الغلاف؟',`هل تريد حذف غلاف <b>${esc(cvLbl(c))}</b> من القائمة؟<br><small>الكتاب نفسه لا يتأثر</small>`,'نعم، احذف',async()=>{try{await R.child(`cmeta/${id}/del`).set(true);toast('حُذف الغلاف')}catch(e){toast('تعذر الحذف',true)}},true)}
+function cvLogSheet(day,lid){const l=((S.clogs||{})[day]||{})[lid];if(!l)return;
+  sheet(`<h2>تعديل رقم المطبوع</h2><p class="sub" style="margin-bottom:12px">${esc(l.name)}${l.grade?' — '+esc(l.grade):''} · الطابعة ${esc(l.printer)} · ${esc(l.workerName||'')} ${hm(l.ts)}</p>
+  <div class="f"><label for="clQ">العدد الذي خرج فعلاً من الطابعة</label><div class="stepper"><button onclick="const i=$('#clQ');i.value=Math.max(0,Math.floor(toNum(i.value))-1)">−</button><input class="in" id="clQ" inputmode="numeric" value="${l.qty}"><button onclick="const i=$('#clQ');i.value=Math.floor(toNum(i.value))+1">+</button></div>
+  <div class="hint">يتغيّر الرقم فقط — لا يرجع شيء إلى الأغلفة غير المطبوعة${l.base!=null&&+l.base!==+l.qty?` · الرقم الأصلي ${fmt(l.base)}`:''}</div></div>
+  <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn pri" onclick="cvLogSave('${day}','${lid}')">حفظ</button></div>`)}
+async function cvLogSave(day,lid){const l=((S.clogs||{})[day]||{})[lid];if(!l)return closeSheet();const q=Math.floor(toNum($('#clQ').value));if(!(q>=0))return toast('العدد غير صحيح',true);if(q===+l.qty)return closeSheet();
+  const w=cvWho();try{await R.update({[`clogs/${day}/${lid}/qty`]:q,[`clogs/${day}/${lid}/eAt`]:Date.now(),[`clogs/${day}/${lid}/eBy`]:w.name,[`cdays/${day}`]:cvInc(q-(+l.qty||0),(S.cdays||{})[day])});closeSheet();toast('عُدّل الرقم')}catch(e){toast('تعذر الحفظ',true)}}
 function vPrinted(me){
   const last=o=>Math.max(0,...LOGS.filter(l=>l.orderId===o.id&&l.stage==='print').map(l=>l.ts));
   const list=Object.values(S.orders).filter(o=>g(o,'print')>0&&avail(o,'print')<=0).sort(natSort);
