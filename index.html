@@ -472,6 +472,8 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .pb-q{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12px;display:flex;flex-direction:column;gap:2px}.pb-q b{color:#b45309}.pb-q i{font-style:normal;color:var(--muted)}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .rsal{position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:20px;animation:fadeIn .2s}.rsal-c{background:var(--surface);border-radius:22px;padding:22px 18px 16px;width:min(380px,100%);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}.rsal-i{font-size:46px;line-height:1}.rsal h2{margin:8px 0 4px;font-size:22px}.rsal p{margin:4px 0;font-size:14px}.rsal-n{display:flex;justify-content:center;gap:10px;margin:14px 0}.rsal-n>div{flex:1;background:var(--surface2);border-radius:14px;padding:10px 4px}.rsal-n b{display:block;font-size:24px;color:var(--ok)}.rsal-n span{font-size:12px;color:var(--muted)}.rsal .btn{margin-top:12px}
+.co.cxd{border-color:#fca5a5;background:#fff7f7;opacity:.97}.cxban{background:#fee2e2;color:#991b1b;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13.5px}.cxban small{color:#7f1d1d}.osec.cx b{color:#b91c1c}.cxb{background:#b91c1c!important}.cxo{color:#b91c1c;border-color:#fecaca}
+.pgb{width:100%;margin-bottom:8px;border-color:#0866FF;color:#0866FF;font-weight:700}
 .corkr{grid-template-columns:auto 1fr 80px 40px!important}.krst{align-self:center;background:color-mix(in srgb,var(--c-spiral) 14%,transparent);color:var(--c-spiral);font-weight:800;font-size:12.5px;border-radius:8px;padding:6px 8px;white-space:nowrap}.krpick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:8px;border:1px dashed var(--c-spiral);border-radius:12px}.krpick span{font-size:13px;color:var(--muted)}.krpick .btn{flex:1;border-color:var(--c-spiral);color:var(--c-spiral);font-weight:800}.gt.krk{background:color-mix(in srgb,var(--c-spiral) 15%,transparent);color:var(--c-spiral)}
 .wa-ok{background:#dcfce7;color:#166534;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px}.wa-bad{background:#fee2e2;color:#991b1b;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px}.wa-pre{white-space:pre-wrap;font:inherit;font-size:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;margin:0 0 6px}.wa-btn{background:#16a34a!important;border-color:#16a34a!important;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .cvsec{margin-bottom:18px}.cvsec-h{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 8px}.cvsec-h b{font-size:16px}.cvsec-h span{font-size:12.5px;color:var(--muted)}
@@ -1240,15 +1242,15 @@ const srcRow=adm=>e=>`<button class="row" data-q="${esc(srcLabel(e).toLowerCase(
 function ordersHead(){return `<div class="hd"><h1>الطلبات</h1><div style="display:flex;gap:6px"><button class="btn" onclick="bundleForm()">حسب الصفوف</button><button class="btn pri" onclick="orderForm()">طلب جديد</button></div></div>
   <div class="chips">${[['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}${k==='stock'?'UI.stv=null;UI.stk=null;UI.stkG=null;':''}render()">${l}</button>`).join('')}</div>`}
 function vAdminCo(){
-  const u=UI.per.unit,r=range(u,UI.per.anchor),st=coStats(r),t=['cur','lib','hist','all'].includes(UI.coTab)?UI.coTab:'cur';libInit();const ln=libNew();
+  const u=UI.per.unit,r=range(u,UI.per.anchor),st=coStats(r),t=['cur','lib','hist','all','cx'].includes(UI.coTab)?UI.coTab:'cur';libInit();const ln=libNew(),cxn=cxList().length;
   const byS={};coList().filter(c=>c.ts>=r.s&&c.ts<r.e).forEach(c=>{(byS[c.byName||'—']=byS[c.byName||'—']||{n:0,a:0}).n++;byS[c.byName||'—'].a+=+c.price||0});
   return `<div class="hd"><div><h1>طلبات الزبائن</h1><div class="sub">يضيفها التواصل الاجتماعي والمدير، ويُدخلها موظف الإدخال</div></div><button class="btn pri" onclick="coForm()">+ إضافة طلب</button></div>
   ${coSearchBox('admin')}<div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
   ${periodBar()}
   <div class="tiles" style="margin-top:12px"><div class="tile"><span>طلبات ${u==='day'?'اليوم':'الفترة'}</span><b>${fmt(st.n)}</b><small>${money(st.amt)}</small></div><div class="tile"><span>خرجت للتوصيل</span><b style="color:var(--ok)">${fmt(st.out)}</b><small>${money(st.outAmt)}</small></div><div class="tile"><span>الدفعة الحالية</span><b>${fmt(st.cur)}</b><small><span class="neg">${fmt(st.unreg)} لم يُدخل</span></small></div></div>
   ${Object.keys(byS).length?`<div class="row-s" style="margin:8px 2px">${Object.entries(byS).map(([n,x])=>`<span class="bchip">${esc(n)} <b>${x.n}</b></span>`).join('')}</div>`:''}
-  <div class="seg-ctl" style="grid-template-columns:repeat(4,1fr);margin:10px 0">${[['cur','الدفعة الحالية'],['lib',`المكتبة${ln?` <i class="nbdg">${ln}</i>`:''}`],['hist','الدفعات'],['all','📦 كل الطلبات']].map(([k,lb])=>`<button class="${t===k?'on':''}" onclick="UI.coTab='${k}';render()">${lb}</button>`).join('')}</div>
-  ${t==='lib'?vLib():t==='hist'?statsBlock(outItems(),'stUA','الطلبات المُدخلة والمُصفّرة','زبائن + مكتبة، حسب وقت التصفير')+'<div class="hd" style="margin-top:16px"><h2>الدفعات</h2></div>'+coBatches('admin'):t==='cur'?`<div class="dvbar rst"><span>الدفعة الحالية — التوصيل <b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</span><span class="rsbtns">${lastReset()&&canLate()?`<button class="btn sm2" onclick="undoReset()" title="الرجوع بالتصفير">↩️ رجوع</button>`:''}<button class="btn danger resetb sm2" onclick="resetBatch()">تصفير</button></span></div>`+coPD('admin',pendAll(),doneAll())
+  <div class="seg-ctl" style="grid-template-columns:repeat(5,1fr);margin:10px 0">${[['cur','الدفعة الحالية'],['lib',`المكتبة${ln?` <i class="nbdg">${ln}</i>`:''}`],['cx',`الملغية${cxn?` <i class="nbdg">${cxn}</i>`:''}`],['hist','الدفعات'],['all','📦 كل الطلبات']].map(([k,lb])=>`<button class="${t===k?'on':''}" onclick="UI.coTab='${k}';render()">${lb}</button>`).join('')}</div>
+  ${t==='lib'?vLib():t==='cx'?cxView('admin'):t==='hist'?statsBlock(outItems(),'stUA','الطلبات المُدخلة والمُصفّرة','زبائن + مكتبة، حسب وقت التصفير')+'<div class="hd" style="margin-top:16px"><h2>الدفعات</h2></div>'+coBatches('admin'):t==='cur'?`<div class="dvbar rst"><span>الدفعة الحالية — التوصيل <b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</span><span class="rsbtns">${lastReset()&&canLate()?`<button class="btn sm2" onclick="undoReset()" title="الرجوع بالتصفير">↩️ رجوع</button>`:''}<button class="btn danger resetb sm2" onclick="resetBatch()">تصفير</button></span></div>`+coPD('admin',pendAll(),doneAll())
    :vAllOrders('admin')}</div>`;
 }
 function vAdminBundles(){
@@ -1977,7 +1979,7 @@ function coCheckContact(who){const phone=enPhone($('#coPhone').value),p2=enPhone
   if(p2){if(p2.length!==11)return {err:`الرقم الثاني لازم يكون 11 رقم بالضبط — هسه ${p2.length}`};if(!/^07\d{9}$/.test(p2))return {err:'الرقم الثاني لازم يبدأ بـ 07'};if(p2===phone)return {err:'الرقم الثاني نفس الرقم الأول'}}
   if(!gov)return {err:'اختار المحافظة'};if(city.length<2)return {err:'اكتب المدينة أو المنطقة'};
   return {phone,phone2:p2||null,gov,city,addr2:det||null,address:[gov,city,det].filter(Boolean).join(' — ')}}
-function coText(c){return [c.code?`رقم الطلب: ${c.code}`:'',`الاسم: ${c.name}`,`الهاتف: ${c.phone}`,c.phone2?`هاتف آخر: ${c.phone2}`:'',`الطلب: ${coLines(c).join('، ')}`,c.price?`السعر مع التوصيل: ${fmt(c.price)}`:'',c.address?`العنوان: ${c.address}`:'',c.acc?`حساب الرسائل: ${c.acc} (${c.plat==='ig'?'انستغرام':'فيسبوك'})`:'',c.link?`رابط المحادثة: ${c.link}`:'',c.notes?`ملاحظات: ${c.notes}`:''].filter(Boolean).join('\n')}
+function coText(c){return [c.code?`رقم الطلب: ${c.code}`:'',`الاسم: ${c.name}`,`الهاتف: ${c.phone}`,c.phone2?`هاتف آخر: ${c.phone2}`:'',`الطلب: ${coLines(c).join('، ')}`,c.price?`السعر مع التوصيل: ${fmt(c.price)}`:'',c.address?`العنوان: ${c.address}`:'',c.acc?`حساب الرسائل: ${c.acc} (${c.plat==='ig'?'انستغرام':'فيسبوك'})`:'',c.page?`صفحة الزبون: ${c.page}`:'',c.notes?`ملاحظات: ${c.notes}`:''].filter(Boolean).join('\n')}
 function coForm(id){
   const c=id?S.corders[id]:null;window._cot=isRc(c)?c.type:'books';window._plat=c?.plat||'fb';const mz=canMlz()||isRc(c);
   const gOpts=sel=>`<option value="">الصف</option>`+GRADES.map(g0=>`<option ${g0===sel?'selected':''}>${g0}</option>`).join('');
@@ -2004,8 +2006,9 @@ function coForm(id){
     <div class="plat">${[['fb','فيسبوك'],['ig','انستغرام']].map(([k,l])=>`<button class="opt ${(c?.plat||'fb')===k?'on':''}" style="--c:${k==='fb'?'#0866FF':'#C13584'}" onclick="window._plat='${k}';this.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',b===this))">${l}</button>`).join('')}</div>
     <div class="addsub"><input class="in" id="coAcc" value="${esc(c?.acc||'')}" placeholder="مثال: كريم لفته الفتلي"><button class="btn" onclick="pasteAcc()">لصق</button></div>
     <div class="hint">انسخ اسم الزبون من أعلى المحادثة في أدوات الأعمال كما هو بالضبط. موظف الإدخال يضغط زراً واحداً فيُنسخ الاسم ويفتح أدوات الأعمال، ثم يلصقه في البحث فتظهر المحادثة.</div></div>
-  <details class="f advl" id="coLinkW"${c?.link?' open':''}><summary>رابط المحادثة (اختياري)</summary>
-    <div class="addsub"><input class="in" id="coLink" dir="ltr" inputmode="url" placeholder="https://business.facebook.com/latest/inbox/..." value="${esc(c?.link||'')}" onblur="this.value=urlOf(this.value)||this.value.trim()"><button class="btn" onclick="pasteLink()">لصق</button></div></details>
+  <div class="f" id="coLinkW"><label for="coLink">رابط صفحة الزبون <small class="muted">(فيسبوك أو انستغرام — اختياري)</small></label>
+    <div class="addsub"><input class="in" id="coLink" dir="ltr" inputmode="url" placeholder="https://www.facebook.com/..." value="${esc(c?.page||'')}" onblur="this.value=urlOf(this.value)||this.value.trim()"><button class="btn" onclick="pasteLink()">لصق</button></div>
+    <div class="hint">افتح صفحة الزبون، انسخ رابطها والصقه هنا</div></div>
   <div class="f"><label for="coNotes">ملاحظات</label><input class="in" id="coNotes" value="${esc(c?.notes||'')}" placeholder="اختياري"></div>
   <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn pri" id="coBtn" onclick="saveCo('${id||''}')">${c?'حفظ التعديل':'إضافة الطلب'}</button></div>`);
   (c?coPk(c):[]).forEach(([g0,n])=>addCoPk(g0,n));(c?coSg(c):[]).forEach(x=>addCoSg(x.grade,x.title,x.qty));(c?coNb(c):[]).forEach(x=>addCoNb(x.title,x.pages,x.qty));(c?coKr(c):[]).forEach(x=>addCoKr(x.stage,x.title,x.qty,true));
@@ -2073,7 +2076,7 @@ function coDupWarn(d){const b=$('#coBtn'),w=document.getElementById('coDupW');co
 function coDup(x,selfId){const today=dk(srvNow()),ph=enPhone(x.phone),nm=arN(x.name),ik=coItemsKey(x);
   return coList().find(c=>c.id!==selfId&&!isRc(c)&&(c.day||dk(c.ts))===today&&enPhone(c.phone)===ph&&arN(c.name)===nm&&coItemsKey(c)===ik)||null}
 async function saveCo(id){
-  const link=urlOf($('#coLink').value)||null;
+  const page=urlOf($('#coLink').value)||null,link=null;
   const acc=($('#coAcc')?.value||'').trim().replace(/\s+/g,' ')||null,plat=window._plat||'fb';
   if(window._cot==='mlz'||window._cot==='sch')return saveMlz(id);
   const name=$('#coName').value.trim(),price=Math.floor(toNum($('#coPrice').value)),notes=$('#coNotes').value.trim();
@@ -2091,7 +2094,7 @@ async function saveCo(id){
   const t=(np?1:0)+(ns?1:0)+(nn?1:0)+(nk?1:0)>1?'mix':np?'pkg':ns?'single':nn?'nb':'kr';
   const pe=priceErr($('#coPrice').value);if(pe)return toast(pe,true);
   const dup=coDup({name,phone,pkgs,singles,nbs,krs},id);if(dup){coDupWarn(dup);return toast(`⚠️ الطلب مُدخل مسبقاً اليوم — رقمه ${dup.code||''}`,true)}
-  const adm=S.sess.role==='admin',data={type:t,link,acc,plat,name,phone,phone2,gov,city,addr2,pkgs:np?pkgs:null,singles:ns?singles:null,nbs:nn?nbs:null,krs:nk?krs:null,price,address,notes:notes||null,teacher:null,rc:null,per:null};
+  const adm=S.sess.role==='admin',data={type:t,link,page,acc,plat,name,phone,phone2,gov,city,addr2,pkgs:np?pkgs:null,singles:ns?singles:null,nbs:nn?nbs:null,krs:nk?krs:null,price,address,notes:notes||null,teacher:null,rc:null,per:null};
   $('#coBtn').disabled=true;
   try{
     if(id){const old=S.corders[id];if(old?.out&&!(batchToday(old)&&canLate())){$('#coBtn').disabled=false;return toast(batchToday(old)?'الطلبات بعد التصفير يعدّلها موظف الإدخال أو المدير فقط':'خرج هذا الطلب للتوصيل، لا يمكن تعديله',true)}
@@ -2122,7 +2125,21 @@ async function regCo(id){const c=S.corders[id];if(!c)return;
 }
 async function ackChange(id){try{await R.child(`corders/${id}`).update({changed:null,chg:null,chgOldPrice:null,chgTs:null,chgByName:null});toast('✓ تم تحديثه')}catch(e){toast('تعذر الحفظ',true)}}
 /* تصفير: كل طلبات الدفعة الحالية تخرج للتوصيل، وتُقفل عن التعديل، وينقص المخزون. ما يُضاف بعده يبدأ دفعة جديدة */
-const curBatch=()=>coList().filter(c=>!c.out);
+const curBatch=()=>coList().filter(c=>!c.out&&!c.cx);
+/* ═════════ الطلبات الملغية: موظف التواصل يلغي (قبل التصفير فقط) ويستطيع التراجع، وموظف الإدخال يضغط "تم الإلغاء" فيُمسح الطلب ═════════ */
+const cxList=()=>coList().filter(c=>c.cx).sort((a,b)=>b.cx-a.cx);
+const cxCanUndo=c=>c.cx&&!c.out&&!(lastReset()>c.cx);
+function cxOrder(id){const c=S.corders[id];if(!c||c.cx)return;if(c.out)return toast('لا يمكن إلغاء طلب بعد التصفير',true);
+  ask('إلغاء الطلب',`هل تريد إلغاء طلب <b>${esc(c.name)}</b>${c.code?` (رقم ${c.code})`:''}؟${c.reg?'<br><small>هذا الطلب مُدخل في برنامج التوصيل — سيظهر لموظف الإدخال ليلغيه هناك</small>':''}`,'نعم، ألغِ الطلب',async()=>{
+    const me=S.me,adm=S.sess.role==='admin';try{await R.child('corders/'+id).update({cx:Date.now(),cxBy:adm?'admin':me.id,cxByName:adm?'المدير':me.name});toast('أُلغي الطلب — انتقل إلى الطلبات الملغية')}catch(e){toast('تعذر الإلغاء',true)}},true,'لا')}
+async function cxUndo(id){const c=S.corders[id];if(!c||!c.cx)return;if(!cxCanUndo(c))return toast('لا يمكن التراجع بعد التصفير',true);
+  try{await R.child('corders/'+id).update({cx:null,cxBy:null,cxByName:null});toast('تراجعت عن الإلغاء — رجع الطلب')}catch(e){toast('تعذر التراجع',true)}}
+function cxDone(id){const c=S.corders[id];if(!c)return;
+  ask('تم الإلغاء؟',`هل ألغيت طلب <b>${esc(c.name)}</b>${c.code?` (رقم ${c.code})`:''}${c.reg?' في برنامج التوصيل':''}؟<br><small>سيُمسح الطلب من البرنامج نهائياً</small>`,'نعم',async()=>{
+    try{await R.child('corders/'+id).remove();toast('مُسح الطلب الملغى')}catch(e){toast('تعذر المسح',true)}},true,'لا')}
+function cxView(mode){const L=cxList().filter(c=>mode!=='social'||!isRc(c));
+  return `<div class="osec cx"><b>الطلبات الملغية</b><i>${L.length}</i></div><div class="sub" style="margin:-4px 2px 8px">${mode==='social'?'تستطيع التراجع عن الإلغاء قبل التصفير، وقبل أن يؤكده موظف الإدخال':'ألغِ الطلب في برنامج التوصيل إن كان مُدخلاً، ثم اضغط "تم الإلغاء" فيُمسح من البرنامج'}</div>`
+   +(L.length?L.map((c,i)=>CW(i,coCard(c,mode))).join(''):'<div class="panel"><div class="empty">لا توجد طلبات ملغية</div></div>')}
 function wipeCo(){const n=coList().length;closeSheet();
   ask('مسح كل طلبات الزبائن',`هل تريد مسح <b>كل</b> طلبات الزبائن (${n} طلب) وكل الدفعات؟<br>أول طلب بعد المسح يأخذ الرقم <b>00001</b>.<br>لا يمكن التراجع عن هذا.`,'نعم، امسح الكل',async()=>{
     try{await R.update({corders:null,cbatches:null,ccounter:0,ccodes:null,libreg:null,libcodes:null});UI.coQ='';toast('تم المسح — الطلب القادم رقمه 00001')}catch(e){toast('تعذر المسح: '+e.message,true)}},true,'لا')}
@@ -2136,7 +2153,7 @@ const batchToday=c=>!!(c&&c.out&&S.cbatches&&S.cbatches[c.batch]&&dk(S.cbatches[
 const canLate=()=>S.sess&&(S.sess.role==='admin'||!!(S.me&&(S.me.stages||[]).includes('entry')));
 function delivOf(c){if(c.out&&S.cbatches[c.batch])return batchDeliv(S.cbatches[c.batch]);return curDeliv()}
 function delivLbl(d){const diff=Math.round((sod(d)-sod(new Date()))/864e5);return `${DAY_AR[d.getDay()]} ${dm(d)}${diff===1?' (غداً)':diff===2?' (بعد غد)':diff===0?' (اليوم)':''}`}
-const oldUnreg=()=>coList().filter(c=>c.out&&!c.reg);
+const oldUnreg=()=>coList().filter(c=>c.out&&!c.reg&&!c.cx);
 /* يُبلّغ موقع المكتبة بوقت التصفير: حجوزات المكتبة بعده يتأخر موعد وصولها يوماً */
 async function libPushReset(t){libInit();
   if(!LIB.fs||!LIB.user){setTimeout(()=>toast('لم يصل التصفير لموقع المكتبة — اربط حساب المكتبة من تبويب "المكتبة"',true),2500);return}
@@ -2209,19 +2226,27 @@ function coCard(c,mode){
   const adm=S.sess.role==='admin',isEntry=mode==='entry'||adm,canEdit=(!c.out&&(adm||mode==='entry'||mode==='social'))||(batchToday(c)&&(adm||mode==='entry')&&canLate());
   const sh=!c.out?coShortage(c):[];
   const st=c.out&&c.reg?`<span class="cst out">✓ مُدخل · أُغلق بالتصفير</span>`:c.out?`<span class="cst no">أُغلق بالتصفير — لم يُدخل بعد</span>`:c.reg?`<span class="cst ok">✓ تم الإدخال${c.regByName?' — '+esc(c.regByName):''} ${hm(c.regTs)}</span>`:`<span class="cst no">لم يُدخل بعد</span>`;
+  if(c.cx)return `<div class="co cxd">
+    <div class="co-h"><div><b class="co-n">${esc(c.name)}</b> <span class="cot">${coLbl(c)}</span></div><div class="co-p">${money(c.price)}</div></div>
+    <div class="cxban">❌ ملغى — ألغاه <b>${esc(c.cxByName||'')}</b> ${dk(c.cx)===dk(Date.now())?'اليوم':DAY_AR[new Date(c.cx).getDay()]+' '+dm(c.cx)} ${hm(c.cx)}<br><small>${c.reg?'⚠️ كان مُدخلاً في برنامج التوصيل — ألغه هناك':'لم يكن مُدخلاً في برنامج التوصيل'}</small></div>
+    ${c.code?`<div class="co-code"><span>رقم الطلب</span><b dir="ltr">${c.code}</b>${isEntry?`<button class="btn sm" onclick="copyTxt('${c.code}','نُسخ رقم الطلب')">نسخ</button>`:''}</div>`:''}
+    <div class="co-by"><span>أضافه <b>${esc(c.byName||'')}</b> · ${DAY_AR[new Date(c.ts).getDay()]} ${dm(c.ts)} ${hm(c.ts)}</span></div>
+    <div class="co-ph"><span dir="ltr">${esc(c.phone)}</span></div>
+    <ul class="co-l">${coLines(c).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${c.address?`<div class="co-a">📍 ${esc(c.address)}</div>`:''}
+    <div class="co-act">${(mode==='social'||adm)&&cxCanUndo(c)?`<button class="btn sm" onclick="cxUndo('${c.id}')">↩ تراجع عن الإلغاء</button>`:''}${isEntry?`<button class="btn regb cxb" onclick="cxDone('${c.id}')">تم الإلغاء</button>`:''}</div></div>`;
   return `<div class="co ${c.out?'out':c.reg?'reg':'unreg'}${isChg(c)?' chg':''}">
     <div class="co-h"><div><b class="co-n">${esc(c.name)}</b> <span class="cot">${coLbl(c)}</span></div><div class="co-p">${money(c.price)}</div></div>
-    ${c.code?`<div class="co-code"><span>رقم الطلب</span><b dir="ltr">${c.code}</b><button class="btn sm" onclick="copyTxt('${c.code}','نُسخ رقم الطلب')">نسخ</button></div>`:''}
+    ${c.code?`<div class="co-code"><span>رقم الطلب</span><b dir="ltr">${c.code}</b>${isEntry?`<button class="btn sm" onclick="copyTxt('${c.code}','نُسخ رقم الطلب')">نسخ</button>`:''}</div>`:''}
     <div class="co-by"><span>أضافه <b>${esc(c.byName||'')}</b> · ${dk(c.ts)===dk(Date.now())?'اليوم':DAY_AR[new Date(c.ts).getDay()]+' '+dm(c.ts)} ${hm(c.ts)}</span>${st}</div>
     ${isChg(c)?`<div class="co-chg red"><div><b>⚠️ طلب تعديل: ${esc(chgMsg(c))}</b><small>${esc(c.chgByName||c.editByName||'')}${c.chgTs?' · '+hm(c.chgTs):''}${c.reg?' — حدّثه في برنامج التوصيل':''}</small></div>${isEntry?`<button class="btn sm" onclick="ackChange('${c.id}')">✓ تم تحديثه</button>`:''}</div>`:''}
     <div class="co-dv">🚚 التوصيل: <b>${delivLbl(delivOf(c))}</b></div>
-    <div class="co-ph"><span dir="ltr">${esc(c.phone)}</span><button class="btn sm" onclick="copyTxt('${c.phone}','نُسخ الرقم')">نسخ الرقم</button></div>${c.phone2?`<div class="co-ph"><span dir="ltr">${esc(c.phone2)} <small class="muted">رقم ثاني</small></span><button class="btn sm" onclick="copyTxt('${c.phone2}','نُسخ الرقم الثاني')">نسخ</button></div>`:''}
-    <div class="co-lk" ${isRc(c)?'hidden':''}><button class="btn fbb ${c.plat==='ig'?'ig':''}" onclick="openBiz('${c.id}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.4 5.4 3.7 7.1V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.5 0 10-4.1 10-9.2S17.5 2 12 2zm1 12.4-2.6-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.4 5.8z"/></svg><span class="fbt"><b>فتح في أدوات الأعمال</b><small>${c.plat==='ig'?'انستغرام':'فيسبوك'} · يبحث عن: ${esc(c.acc||c.name)}</small></span></button>${c.link?`<button class="btn sm" onclick="copyTxt(S.corders['${c.id}'].link,'نُسخ الرابط')">نسخ الرابط</button>`:''}</div>
+    <div class="co-ph"><span dir="ltr">${esc(c.phone)}</span>${isEntry?`<button class="btn sm" onclick="copyTxt('${c.phone}','نُسخ الرقم')">نسخ الرقم</button>`:''}</div>${c.phone2?`<div class="co-ph"><span dir="ltr">${esc(c.phone2)} <small class="muted">رقم ثاني</small></span>${isEntry?`<button class="btn sm" onclick="copyTxt('${c.phone2}','نُسخ الرقم الثاني')">نسخ</button>`:''}</div>`:''}
+    <div class="co-lk" ${isRc(c)?'hidden':''}><button class="btn fbb ${c.plat==='ig'?'ig':''}" onclick="openBiz('${c.id}')"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.4 5.4 3.7 7.1V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.5 0 10-4.1 10-9.2S17.5 2 12 2zm1 12.4-2.6-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.4 5.8z"/></svg><span class="fbt"><b>فتح في أدوات الأعمال</b><small>${c.plat==='ig'?'انستغرام':'فيسبوك'} · يبحث عن: ${esc(c.acc||c.name)}</small></span></button></div>${c.page&&isEntry?`<button class="btn sm pgb" onclick="copyTxt(S.corders['${c.id}'].page,'نُسخ رابط صفحة الزبون')">🔗 نسخ رابط صفحة الزبون</button>`:''}
     <ul class="co-l">${isRc(c)?(()=>{const a=rcAmts(c);return `<li><span class="gt mlz">${RCK[c.type].lbl}</span> ${RCK[c.type].who} <b>${esc(c.name)}</b> · ${fmt(a.length)} وصل</li>${a.map((x,i)=>`<li class="rcl"><span>${a.length===1?'الوصل':'الوصل '+(RC_ORD[i]||i+1)}</span><b>${money(x)}</b></li>`).join('')}<li class="rcl tot"><span>المجموع شامل التوصيل</span><b>${money(c.price||0)}</b></li>`})():''}${coPk(c).map(([g0,n])=>`<li><span class="gt pkg">بكج</span> ${esc(g0)} <b>× ${fmt(n)}</b></li>`).join('')}${coSg(c).map(x=>`<li><span class="gt mix">مفرد</span> ${esc(x.title)} <span class="muted">${esc(x.grade)}</span> <b>× ${fmt(x.qty)}</b></li>`).join('')}${coNb(c).map(x=>`<li><span class="gt nbk">دفتر</span> ${esc(x.title)} <span class="muted">${fmt(x.pages)} صفحة</span> <b>× ${fmt(x.qty)}</b></li>`).join('')}${coKr(c).map(x=>`<li><span class="gt krk">كراسة</span> ${esc(x.title)} <span class="muted">${esc(x.stage)}</span> <b>× ${fmt(x.qty)}</b></li>`).join('')}</ul>
     ${c.address?`<div class="co-a">📍 ${esc(c.address)}</div>`:''}${c.notes?`<div class="co-a">📝 ${esc(c.notes)}</div>`:''}
     ${sh.length&&isEntry?`<div class="co-w">المخزون غير كافٍ: ${esc(sh.join('، '))}</div>`:''}
     <div class="co-act">${isEntry?`<button class="btn sm dlb" onclick="dlCopy('${c.id}')">📋 نسخ للتوصيل</button>`:''}<button class="btn sm" onclick="copyTxt(coText(S.corders['${c.id}']),'نُسخ الطلب كاملاً')">نسخ الطلب</button>
-      ${canEdit?`<button class="btn sm" onclick="coForm('${c.id}')">✏️ طلب تعديل</button>${!c.reg||adm||mode==='entry'?`<button class="btn sm danger" onclick="delCo('${c.id}')">مسح</button>`:''}`:''}
+      ${(mode==='social'||adm)&&!c.out&&!isRc(c)?`<button class="btn sm cxo" onclick="cxOrder('${c.id}')">❌ إلغاء الطلب</button>`:''}${canEdit?`<button class="btn sm" onclick="coForm('${c.id}')">✏️ طلب تعديل</button>${(!c.reg&&(mode!=='social'||c.by===S.me?.id))||adm||mode==='entry'?`<button class="btn sm danger" onclick="delCo('${c.id}')">مسح</button>`:''}`:''}
       ${c.out&&!c.reg&&isEntry?`<button class="btn sm danger" onclick="delCo('${c.id}')">مسح</button>`:''}${c.out&&adm?`<button class="btn sm" onclick="unshipCo('${c.id}')">إرجاعه للدفعة الحالية</button>`:''}${isEntry&&!c.reg?`<button class="btn regb" onclick="regCo('${c.id}')">تم الإدخال</button>`:''}${isEntry&&c.reg&&!c.out?`<button class="btn sm" onclick="regCo('${c.id}')">↩ إرجاع إلى الطلبات</button>`:''}</div></div>`;
 }
 function coStats(r){const l=coList().filter(c=>c.ts>=r.s&&c.ts<r.e),o=coList().filter(c=>c.out&&c.outTs>=r.s&&c.outTs<r.e),cur=curBatch();
@@ -2378,7 +2403,7 @@ function findLib(q){const d=digits(q).replace(/\D/g,''),t=arN(q);if(!t)return []
   return all.filter(e=>{const o=e.o||{},cd=libCode(e.id,o),ph=String(o.phone||o.studentPhone||'')+' '+String(o.altPhone||'');
     if(numQ&&d.length<=5&&cd&&+cd===+d)return true;if(numQ&&d.length>=3&&ph.includes(d))return true;if(numQ)return false;
     return arN(o.studentName).includes(t)||arN([o.province,o.district,o.landmark].join(' ')).includes(t)}).sort((a,b)=>b.t-a.t)}
-function coSearchHtml(q,mode){const r=findCo(q).filter(c=>mode!=='social'||isSocialOrder(c)),lr=(mode==='entry'||mode==='admin')?findLib(q):[];if(!arN(q))return '';const n=r.length+lr.length;
+function coSearchHtml(q,mode){const r=findCo(q).filter(c=>mode!=='social'||!isRc(c)),lr=(mode==='entry'||mode==='admin')?findLib(q):[];if(!arN(q))return '';const n=r.length+lr.length;
   return `<div class="cores-h"><b>${n?`${n} نتيجة`:'لا توجد نتيجة'}</b>${n?'<span>في كل الدفعات</span>':''}<button class="link" onclick="UI.coQ='';document.getElementById('coQ').value='';coSearchRun('${mode}')">إغلاق البحث</button></div>${r.slice(0,30).map(c=>coCard(c,mode)).join('')}${lr.slice(0,20).map(e=>e.k==='n'?libCard(e.o):libRegCard(e.x)).join('')}${n?'<div class="cores-end"></div>':''}`}
 function coSearchRun(mode){const el=document.getElementById('coRes');if(el)el.innerHTML=coSearchHtml(UI.coQ||'',mode);const rest=document.getElementById('coRest');if(rest)rest.hidden=!!arN(UI.coQ||'')}
 function coGrouped(list,mode){if(!list.length)return '';const g={};list.forEach(c=>{(g[c.byName||'—']=g[c.byName||'—']||[]).push(c)});
@@ -2615,8 +2640,8 @@ function coPD(mode,pend,done){pend=chgFirst(pend);done=chgFirst(done);const lr=l
      +(curBatch().length||done.length?`<button class="btn danger block resetb" style="margin-top:12px" onclick="resetBatch()">تصفير (${curBatch().length+libCurReg().length} طلب)</button>`:''))}
 
 /* ═════════ كل الطلبات: اليوم / الأسبوع / الشهر / السنة / الكل — للمدير والتواصل والإدخال ═════════ */
-function vAllOrders(mode){const adm=mode==='admin',PER=adm?['day','week','month','year','all']:['day','week'],u=PER.includes(UI.aoU)?UI.aoU:'week',now=new Date(),withLib=mode!=='social';
-  const items=coList().filter(c=>mode!=='social'||isSocialOrder(c)).map(c=>({k:'co',t:c.ts||0,c,amt:+c.price||0})).concat(withLib?Object.values(LIB.reg||{}).map(x=>({k:'lib',t:x.ts||0,x,amt:+x.total||0})):[]);
+function vAllOrders(mode){const adm=mode==='admin',PER=adm?['day','week','month','year','all']:mode==='social'?['day','week','month','all']:['day','week'],u=PER.includes(UI.aoU)?UI.aoU:'week',now=new Date(),withLib=mode!=='social';
+  const items=coList().filter(c=>mode!=='social'||!isRc(c)).map(c=>({k:'co',t:c.ts||0,c,amt:+c.price||0})).concat(withLib?Object.values(LIB.reg||{}).map(x=>({k:'lib',t:x.ts||0,x,amt:+x.total||0})):[]);
   const inU=(x,k)=>{if(k==='all')return true;const r=range(k,now);return x.t>=r.s&&x.t<r.e};
   const tiles=[['day','اليوم'],['week','هذا الأسبوع'],['month','هذا الشهر'],['year','هذه السنة'],['all','الكل']].filter(([k])=>PER.includes(k)).map(([k,l])=>{const a=items.filter(x=>inU(x,k));
     return `<button class="tile aot ${u===k?'on':''}" onclick="UI.aoU='${k}';UI.aoN=60;render()"><span>${l}</span><b>${fmt(a.length)}</b><small>${adm?money(a.reduce((s,x)=>s+x.amt,0)):'طلب'}</small></button>`}).join('');
@@ -2650,7 +2675,7 @@ function rqLine(x,o){const qty=+x.qty||0;
 function vEntry(me){
   const r=range('day',new Date()),tl=logsOf(me.id).filter(l=>l.stage==='entry'&&inR(l,r)),earn=tl.reduce((s,l)=>s+l.amount,0);
   if(UI.eTab==='cur')UI.eTab='orders';
-  const t=['orders','lib','hist','all'].includes(UI.eTab)?UI.eTab:'orders';libInit();
+  const t=['orders','lib','hist','all','cx'].includes(UI.eTab)?UI.eTab:'orders';libInit();const cxn=cxList().length;
   const pend=pendAll(),done=doneAll(),ln=libNewList().length;
   const resetBar=`<div class="dvbar rst"><span>الدفعة الحالية — التوصيل <b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</span><span class="rsbtns">${lastReset()&&canLate()?`<button class="btn sm2" onclick="undoReset()" title="الرجوع بالتصفير">↩️ رجوع</button>`:''}<button class="btn danger resetb sm2" onclick="resetBatch()">تصفير</button></span></div>`;
   return `<div class="hd"><div><h1>إدخال الطلبات</h1><div class="sub">أدخل الطلب في برنامج التوصيل ثم اضغط "تم الإدخال"</div></div>
@@ -2658,8 +2683,8 @@ function vEntry(me){
   <div class="topreset"><div><span>التوصيل الحالي</span><b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</div><div class="trb">${lastReset()?`<button class="btn" onclick="undoReset()">↩️ رجوع</button>`:''}<button class="btn danger" onclick="resetBatch()">🔄 تصفير</button></div></div>
   <div class="tiles"><div class="tile" style="cursor:pointer" onclick="UI.eTab='orders';UI.eSub='pend';render()"><span>لم تُدخل</span><b style="color:${pend.length?'var(--danger)':'inherit'}">${fmt(pend.length)}</b><small>${ln?`منها مكتبة ${fmt(ln)}`:'طلب'}</small></div><div class="tile" style="cursor:pointer" onclick="UI.eTab='orders';UI.eSub='done';render()"><span>الطلبات المدخلة</span><b style="color:var(--ok)">${fmt(done.length)}</b><small>من آخر تصفير</small></div><div class="tile"><span>أجري اليوم</span><b>${fmt(earn)}</b><small>د.ع</small></div></div>
   ${lowBanner()}<div style="margin-top:12px">${coSearchBox('entry')}</div><div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
-  <div class="seg-ctl seg5" style="grid-template-columns:repeat(4,1fr);margin:12px 0">${[['orders',`الطلبات${pend.length?` <i class="nbdg">${pend.length}</i>`:''}`],['lib',`المكتبة${ln?` <i class="nbdg">${ln}</i>`:''}`],['all','📦 كل الطلبات'],['hist','الدفعات']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="UI.eTab='${k}';UI.stv=null;UI.stk=null;UI.stkG=null;render()">${l}</button>`).join('')}</div>
-  ${t==='lib'?vLib():t==='all'?vAllOrders('entry'):t==='mat'?subjectsBody():t==='stock'?stockHead()+myReqs(me)+vStock():t==='hist'?statsBlock(outItems(),'stU','الطلبات المُدخلة والمُصفّرة','عدد الطلبات التي أُدخلت في برنامج التوصيل وخرجت بالتصفير')+`<div class="hd" style="margin-top:16px"><h2>آخر دفعة</h2></div>`+lastBatchView('entry')
+  <div class="seg-ctl seg5" style="grid-template-columns:repeat(5,1fr);margin:12px 0">${[['orders',`الطلبات${pend.length?` <i class="nbdg">${pend.length}</i>`:''}`],['lib',`المكتبة${ln?` <i class="nbdg">${ln}</i>`:''}`],['cx',`الملغية${cxn?` <i class="nbdg">${cxn}</i>`:''}`],['all','📦 كل الطلبات'],['hist','الدفعات']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="UI.eTab='${k}';UI.stv=null;UI.stk=null;UI.stkG=null;render()">${l}</button>`).join('')}</div>
+  ${t==='lib'?vLib():t==='cx'?cxView('entry'):t==='all'?vAllOrders('entry'):t==='mat'?subjectsBody():t==='stock'?stockHead()+myReqs(me)+vStock():t==='hist'?statsBlock(outItems(),'stU','الطلبات المُدخلة والمُصفّرة','عدد الطلبات التي أُدخلت في برنامج التوصيل وخرجت بالتصفير')+`<div class="hd" style="margin-top:16px"><h2>آخر دفعة</h2></div>`+lastBatchView('entry')
    :`<button class="btn pri block" style="margin-bottom:10px;min-height:48px" onclick="coForm()">+ إضافة طلب (كتب، ملازم، وصولات مدرسة)</button>`+resetBar+(LIB.ready&&!LIB.user?`<button class="libhint" onclick="UI.eTab='lib';render()">📚 طلبات المكتبة لا تظهر هنا — اضغط لربط حساب المكتبة</button>`:'')
    +coPD('entry',pend,done)
    +(curBatch().length||done.length?`<button class="btn danger block resetb" style="margin-top:12px" onclick="resetBatch()">تصفير (${curBatch().length+libCurReg().length} طلب)</button>`:'')}</div>`;
@@ -2668,17 +2693,17 @@ function vEntry(me){
 function coSrcOf(){if(S.sess.role==='admin')return 'admin';const st=S.me?.stages||[];return st.includes('social')?'social':st.includes('entry')?'entry':'other'}
 function isSocialOrder(c){if(!c||isRc(c))return false;if(c.src)return c.src==='social';if(c.by==='admin')return false;const w=S.workers&&S.workers[c.by];return w?(w.stages||[]).includes('social'):true}
 function vSocialOrders(me){
-  const cur=curBatch().filter(isSocialOrder),nw=chgFirst(cur.filter(c=>!c.reg).sort((a,b)=>b.ts-a.ts)),dn=chgFirst(cur.filter(c=>c.reg).sort((a,b)=>(b.regTs||b.ts)-(a.regTs||a.ts)));
-  const t=['done','all'].includes(UI.sTab2)?UI.sTab2:'new',mine=cur.filter(c=>c.by===me.id);
+  const cur=curBatch().filter(c=>!isRc(c)),cxn=cxList().filter(c=>!isRc(c)).length,nw=chgFirst(cur.filter(c=>!c.reg).sort((a,b)=>b.ts-a.ts)),dn=chgFirst(cur.filter(c=>c.reg).sort((a,b)=>(b.regTs||b.ts)-(a.regTs||a.ts)));
+  const t=['done','all','cx'].includes(UI.sTab2)?UI.sTab2:'new',mine=cur.filter(c=>c.by===me.id);
   const list=(a,empty)=>a.length?a.map((c,i)=>CW(i,coCard(c,'social'))).join(''):`<div class="panel"><div class="empty">${empty}</div></div>`;
-  return `<div class="sec"><div class="hd"><div><h2>طلبات الزبائن</h2><div class="sub">طلبات التواصل الاجتماعي ${fmt(cur.length)} — طلباتك ${fmt(mine.length)}</div></div></div>
+  return `<div class="sec"><div class="hd"><div><h2>طلبات الزبائن</h2><div class="sub">كل طلبات الدفعة الحالية ${fmt(cur.length)} — طلباتك ${fmt(mine.length)}</div></div></div>
   <div class="dvhero"><span>أي طلب تضيفه الآن، توصيله</span><b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير: ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} الساعة ${hm(lastReset())}</small>`:''}</div>
   ${(()=>{const t0=+sod(new Date()),lr=lastReset(),td=coList().filter(c=>c.by===me.id&&c.ts>=t0),bf=lr>=t0?td.filter(c=>c.ts<lr).length:0;
     return `<div class="tiles"><div class="tile"><span>طلباتي اليوم</span><b>${fmt(td.length)}</b><small>طلب</small></div><div class="tile"><span>قبل التصفير</span><b>${fmt(bf)}</b><small>${lr>=t0?'صُفّر '+hm(lr):'لم يُصفّر اليوم'}</small></div><div class="tile"><span>بعد التصفير</span><b style="color:var(--ok)">${fmt(td.length-bf)}</b><small>الدفعة الحالية</small></div></div>`})()}
   <button class="btn pri block" style="margin:12px 0;min-height:52px;font-size:16px" onclick="coForm()">+ إضافة طلب زبون</button>
   ${coSearchBox('social')}<div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
-  <div class="seg-ctl esub3" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:12px"><button class="${t==='new'?'on':''}" onclick="UI.sTab2='new';render()">الطلبات الجديدة <i class="nbdg">${nw.length}</i></button><button class="${t==='done'?'on':''}" onclick="UI.sTab2='done';render()">✓ الطلبات المدخلة <i class="nbdg" style="background:var(--ok)">${dn.length}</i></button><button class="${t==='all'?'on':''}" onclick="UI.sTab2='all';render()">📦 كل الطلبات</button></div>
-  ${t==='all'?vAllOrders('social')
+  <div class="seg-ctl esub3" style="grid-template-columns:repeat(4,1fr);margin-bottom:12px"><button class="${t==='new'?'on':''}" onclick="UI.sTab2='new';render()">الطلبات الجديدة <i class="nbdg">${nw.length}</i></button><button class="${t==='done'?'on':''}" onclick="UI.sTab2='done';render()">✓ الطلبات المدخلة <i class="nbdg" style="background:var(--ok)">${dn.length}</i></button><button class="${t==='all'?'on':''}" onclick="UI.sTab2='all';render()">📦 كل الطلبات</button><button class="${t==='cx'?'on':''}" onclick="UI.sTab2='cx';render()">الملغية${cxn?` <i class="nbdg">${cxn}</i>`:''}</button></div>
+  ${t==='cx'?cxView('social'):t==='all'?vAllOrders('social')
    :t==='done'?`<div class="osec ok"><b>الطلبات المدخلة</b><i>${dn.length}</i></div><div class="sub" style="margin:-4px 2px 8px">أدخلها موظف الإدخال في برنامج التوصيل</div>`+list(dn,'ما كو طلبات مدخلة بعد')
    :`<div class="osec"><b>الطلبات الجديدة</b><i>${nw.length}</i></div><div class="sub" style="margin:-4px 2px 8px">بعدها ما انْدخلت — تقدر تعدّلها</div>`+list(nw,'ما كو طلبات جديدة')}
   ${statsBlock(coList().filter(c=>c.by===me.id).map(c=>({t:c.ts,k:'co'})),'stUS','طلباتي','عدد الطلبات التي أضفتها')}</div></div>`;
