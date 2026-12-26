@@ -473,6 +473,7 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 .rsal{position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:20px;animation:fadeIn .2s}.rsal-c{background:var(--surface);border-radius:22px;padding:22px 18px 16px;width:min(380px,100%);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}.rsal-i{font-size:46px;line-height:1}.rsal h2{margin:8px 0 4px;font-size:22px}.rsal p{margin:4px 0;font-size:14px}.rsal-n{display:flex;justify-content:center;gap:10px;margin:14px 0}.rsal-n>div{flex:1;background:var(--surface2);border-radius:14px;padding:10px 4px}.rsal-n b{display:block;font-size:24px;color:var(--ok)}.rsal-n span{font-size:12px;color:var(--muted)}.rsal .btn{margin-top:12px}
 .co.cxd{border-color:#fca5a5;background:#fff7f7;opacity:.97}.cxban{background:#fee2e2;color:#991b1b;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13.5px}.cxban small{color:#7f1d1d}.osec.cx b{color:#b91c1c}.cxb{background:#b91c1c!important}.cxo{color:#b91c1c;border-color:#fecaca}
+.sfgr.wait{color:var(--muted)}.nyl{opacity:.85}.nyr{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px dashed var(--line);font-size:13.5px}.nyr:last-child{border-bottom:0}.nyr b{flex:1;font-weight:600}.nyr span{font-weight:800;color:var(--muted)}.nyr em{font-style:normal;font-size:12px;background:#f1f5f9;border-radius:8px;padding:2px 8px;color:#475569;white-space:nowrap}.lgact{display:flex;gap:6px;margin-top:8px}.lgact .btn{flex:1}
 .pgb{width:100%;margin-bottom:8px;border-color:#0866FF;color:#0866FF;font-weight:700}
 .corkr{grid-template-columns:auto 1fr 80px 40px!important}.krst{align-self:center;background:color-mix(in srgb,var(--c-spiral) 14%,transparent);color:var(--c-spiral);font-weight:800;font-size:12.5px;border-radius:8px;padding:6px 8px;white-space:nowrap}.krpick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:8px;border:1px dashed var(--c-spiral);border-radius:12px}.krpick span{font-size:13px;color:var(--muted)}.krpick .btn{flex:1;border-color:var(--c-spiral);color:var(--c-spiral);font-weight:800}.gt.krk{background:color-mix(in srgb,var(--c-spiral) 15%,transparent);color:var(--c-spiral)}
 .wa-ok{background:#dcfce7;color:#166534;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px}.wa-bad{background:#fee2e2;color:#991b1b;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px}.wa-pre{white-space:pre-wrap;font:inherit;font-size:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;margin:0 0 6px}.wa-btn{background:#16a34a!important;border-color:#16a34a!important;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -839,6 +840,8 @@ const allJobs=()=>Object.values(S.orders).flatMap(o=>jobsOf(o).map(j=>({...j,o})
 const unitW=o=>isNb(o)?'دفتر':'كتاب وملزمة';
 const prKey=n=>String(n).trim().replace(/[.#$\[\]\/]/g,'_');
 const PREV={press:'print',spiral:'print',glue:'press',cut:'glue'};
+/* وقت وصول أول دفعة لكل مرحلة (لترتيب الصفوف والمدارس عند الموظف حسب من جهز أولاً) */
+function markRt(o,k){const rs=routeStages(o),i=rs.indexOf(k),nx=i>=0?rs[i+1]:null;if(!nx)return;o.rt=o.rt||{};if(!o.rt[nx])o.rt[nx]=Date.now()}
 function bump(o,st,wid,name,delta){o.wk=o.wk||{};o.wk[st]=o.wk[st]||{};const x=o.wk[st][wid]||{n:0,name};x.n=(+x.n||0)+delta;x.name=name;if(x.n<=0)delete o.wk[st][wid];else o.wk[st][wid]=x}
 const batchesOf=(o,st)=>Object.entries((o.wk&&o.wk[st])||{}).map(([id,x])=>({id,name:x.name,n:+x.n})).filter(b=>b.n>0);
 /* إدارة الطابعات: pmeta/{key} = {to:'الاسم الجديد'} عند التغيير، {off:true} خارج الخدمة، {del:true} محذوفة */
@@ -1069,7 +1072,7 @@ function draw(){_MC=null;
   window.scrollTo(0,y);
   navTrack();
 }
-function go(k){UI.wSrc=null;UI.sTab='wait';UI.viewWorker=null;UI.viewSrc=null;UI.bId=null;UI.bGrade=null;if(k==='tasks')UI.wStage=null;if(S.sess.role==='admin')UI.tab=k;else UI.wTab=k;window.scrollTo(0,0);render()}
+function go(k){UI.wSrc=null;UI.wGr=null;UI.sTab='wait';UI.viewWorker=null;UI.viewSrc=null;UI.bId=null;UI.bGrade=null;if(k==='tasks')UI.wStage=null;if(S.sess.role==='admin')UI.tab=k;else UI.wTab=k;window.scrollTo(0,0);render()}
 
 /* ═════════ SHARED PIECES ═════════ */
 function progBar(o){
@@ -1817,7 +1820,8 @@ function logList(logs,admin){
     <div class="row-s"><span class="tag" style="--c:var(--c-${l.stage})">${ST[l.stage].n}${l.short?' (خصم نقص)':l.refund?' (إلغاء خصم)':l.adj?' (تعديل)':''}</span><span>${esc(l.grade)}</span>${l.printer?`<span>الطابعة: ${esc(l.printer)}</span>`:''}<span>${UI.per.unit==='day'?'':DAY_AR[new Date(l.ts).getDay()]+' '}${hm(l.ts)}</span>${l.sid?'<span style="color:var(--ok)">محاسب</span>':''}</div></div>
     <div class="row-end"><b style="${l.amount<0?'color:var(--danger)':''}">${isAtt(l.stage)?'حضور':l.refund?'—':fmt(l.qty)}</b><small>${money(l.amount)}</small></div></div>
     ${(l.short||l.refund)&&l.note?`<div class="sub" style="margin-top:4px">${esc(l.note)}</div>`:''}
-    ${can?`<div style="margin-top:6px"><button class="link" style="color:var(--danger)" onclick="undoLog('${l.id}')">${admin?'استرجاع هذا الإنجاز':'استرجاع'}</button></div>`:''}</div>`}).join('')}</div>`;
+    ${l.eAt?`<div class="sub" style="margin-top:4px">✏️ عُدّل${l.q0!=null?` من ${fmt(l.q0)}`:''} — ${esc(l.eBy||'')} ${DAY_AR[new Date(l.eAt).getDay()]} ${hm(l.eAt)}</div>`:''}
+    ${can&&SK.includes(l.stage)&&l.qty>0?`<div style="margin-top:6px;display:flex;gap:16px"><button class="link" onclick="editLogSheet('${l.id}')">✏️ تعديل العدد</button><button class="link" style="color:var(--danger)" onclick="undoLog('${l.id}')">↩️ إرجاع إلى الخط</button></div>`:''}</div>`}).join('')}</div>`;
 }
 function settleWeek(wid,ws){
   const w=W(wid);const r={s:ws,e:+addD(new Date(ws),7)};
@@ -1830,8 +1834,8 @@ function cancelSettle(sid){
 }
 function undoLog(id){
   const l=S.logs[id];if(!l)return;
-  if(l.sid)return toast('تم التحاسب على هذا الإنجاز، راجع المدير',true);
-  ask('استرجاع المادة المنجزة',`هل تريد استرجاع <b>${esc(l.title)}</b> — ${esc(l.grade)}؟<br>سيرجع العدد ${fmt(l.qty)} إلى قائمة ${ST[l.stage].n}، وينقص <b>${money(l.amount)}</b> من حساب ${esc(l.workerName)}.`,'نعم، استرجع',async()=>{
+  if(l.sid)return toast('تم التحاسب على هذا الإنجاز، راجع المدير',true);if(!canUndo(l))return toast('يمكنك إرجاع إنجاز اليوم فقط — راجع المدير',true);
+  ask('إرجاع إلى الخط',`هل تريد إرجاع <b>${esc(l.title)}</b> — ${esc(l.grade)}؟<br>سيرجع العدد ${fmt(l.qty)} إلى قائمة ${ST[l.stage].n} كأنه لم يُنجز، وينقص <b>${money(l.amount)}</b> من حساب ${esc(l.workerName)}.`,'نعم',async()=>{
     if(!S.orders[l.orderId]){await R.child('logs/'+id).remove();toast('حُذف');return}
     let why='';
     try{
@@ -1846,15 +1850,33 @@ function undoLog(id){
     }catch(e){toast('تعذر الحذف: '+e.message,true)}
   },true,'لا');
 }
-const canUndo=l=>l&&!l.sid&&!l.short&&!l.refund&&!l.adj&&l.qty>0&&SK.includes(l.stage);
+const canUndo=l=>l&&!l.sid&&!l.short&&!l.refund&&!l.adj&&l.qty>0&&SK.includes(l.stage)&&(S.sess.role==='admin'||dk(l.ts)===dk(Date.now()));
+/* تعديل عدد إنجاز مسجّل: الموظف لإنجاز اليوم فقط، والمدير لأي إنجاز غير محاسب. الفرق يرجع لخط الموظف أو يُؤخذ منه، والأجر يتعدّل */
+function editLogSheet(id){const l=S.logs[id];if(!l)return;if(l.sid)return toast('تم التحاسب على هذا الإنجاز — ألغِ الدفعة أولاً من صفحة الموظف',true);if(!canUndo(l))return toast('يمكنك تعديل إنجاز اليوم فقط — راجع المدير',true);
+  const o=S.orders[l.orderId];if(!o)return toast('الطلب لم يعد موجوداً',true);const mn=Math.max(1,l.qty-(g(o,l.stage)-consumed(o,l.stage))),mx=l.qty+avail(o,l.stage);
+  sheet(`<h2>✏️ تعديل العدد</h2><p class="sub" style="margin-bottom:10px">${esc(l.title)} — ${esc(l.grade)} · ${ST[l.stage].n} · ${esc(l.workerName)} ${hm(l.ts)}</p>
+  <div class="bignum"><span>المسجّل الآن</span><b>${fmt(l.qty)}</b><small>${money(l.amount)}${l.q0!=null&&+l.q0!==+l.qty?` · الأصلي ${fmt(l.q0)}`:''}</small></div>
+  <div class="f"><label for="elQ">العدد الصحيح</label><div class="stepper"><button onclick="const i=$('#elQ');i.value=Math.max(1,Math.floor(toNum(i.value))-1)">−</button><input class="in" id="elQ" inputmode="numeric" value="${l.qty}"><button onclick="const i=$('#elQ');i.value=Math.floor(toNum(i.value))+1">+</button></div>
+  <div class="hint">من ${fmt(mn)} إلى ${fmt(mx)}${mn>1?` — لا يقل عن ${fmt(mn)} لأن ${ST[{print:o.route==='spiral'?'spiral':'press',press:'glue',glue:'cut'}[l.stage]]?.n||'المرحلة التالية'} استلم الباقي`:''}. للإلغاء الكامل استعمل "إرجاع إلى الخط"</div></div>
+  <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn pri" id="elBtn" onclick="editLogSave('${id}')">حفظ</button></div>`)}
+async function editLogSave(id){const l=S.logs[id];if(!l)return closeSheet();const q=Math.floor(toNum($('#elQ').value));if(!(q>0))return toast('اكتب العدد',true);if(q===+l.qty)return closeSheet();
+  const dlt=q-l.qty,b=$('#elBtn');b.disabled=true;let why='';
+  try{const res=await R.child('orders/'+l.orderId).transaction(o=>{if(!o)return o;o.qty=+o.qty;const d=g(o,l.stage);
+      if(dlt>0&&avail(o,l.stage)<dlt){why=`المتاح للزيادة ${fmt(avail(o,l.stage))} فقط`;return}
+      if(dlt<0&&d+dlt<consumed(o,l.stage)){why='لا يمكن التنقيص: المرحلة التالية استلمت هذه الكمية — اطلب منها الإرجاع أولاً';return}
+      o.done=o.done||{};o.done[l.stage]=d+dlt;bump(o,l.stage,l.workerId,l.workerName,dlt);if(dlt>0)markRt(o,l.stage);if(isDone(o)&&!o.doneTs)o.doneTs=Date.now();if(!isDone(o))o.doneTs=null;return o});
+    if(!res.committed){b.disabled=false;return toast(why||'تعذر الحفظ',true)}
+    const adm=S.sess.role==='admin';await R.child('logs/'+id).update({qty:q,amount:q*(+l.rate||0),q0:l.q0!=null?l.q0:l.qty,eAt:Date.now(),eBy:adm?'المدير':S.me.name});
+    closeSheet();toast(`عُدّل إلى ${fmt(q)} — ${money(q*(+l.rate||0))}`)}catch(e){b.disabled=false;toast('تعذر الحفظ. تأكد من الاتصال',true)}}
 function doneList(me,k){
   const since=Date.now()-14*864e5,ls=logsOf(me.id).filter(l=>l.stage===k&&l.ts>since&&!l.short&&!l.refund&&l.qty>0).sort((a,b)=>b.ts-a.ts);
-  if(!ls.length)return `<div class="panel"><div class="empty"><b>لا يوجد إنجاز بعد</b>ما تنجزه يظهر هنا، ويمكنك استرجاعه إذا ضغطت بالخطأ</div></div>`;
+  if(!ls.length)return `<div class="panel"><div class="empty"><b>لا يوجد إنجاز بعد</b>ما تنجزه يظهر هنا، ويمكنك تعديل عدد إنجاز اليوم أو إرجاعه إذا أخطأت</div></div>`;
   let last='',h='';ls.forEach(l=>{const d=dk(l.ts);if(d!==last){const t=ls.filter(x=>dk(x.ts)===d);h+=`<div class="grp" style="--sc:var(--c-${k})"><b>${dk(Date.now())===d?'اليوم':DAY_AR[new Date(l.ts).getDay()]+' '+dm(l.ts)}</b><span>${fmt(t.reduce((s,x)=>s+x.qty,0))} — ${money(t.reduce((s,x)=>s+x.amount,0))}</span></div>`;last=d}
     const o=lSrc(l);h+=`<div class="task" style="--c:var(--c-${k})"><div class="row-top"><div class="row-main">${o.src?srcTag(o):''}<div class="row-t">${esc(l.title)} <span class="gr">${esc(l.grade)}</span></div>
       <div class="row-s"><span>${hm(l.ts)}</span>${l.printer?`<span>الطابعة: ${esc(l.printer)}</span>`:''}${l.sid?'<span style="color:var(--ok);font-weight:600">تم التحاسب</span>':''}</div></div>
       <div class="row-end"><b>${fmt(l.qty)}</b><small>${money(l.amount)}</small></div></div>
-      ${canUndo(l)?`<button class="btn block undo-btn" onclick="undoLog('${l.id}')">استرجاع المادة المنجزة</button>`:''}</div>`});
+      ${l.eAt?`<div class="sub" style="margin-top:4px">✏️ عُدّل${l.q0!=null?` من ${fmt(l.q0)}`:''} — ${esc(l.eBy||'')} ${hm(l.eAt)}</div>`:''}
+      ${canUndo(l)?`<div class="lgact"><button class="btn sm" onclick="editLogSheet('${l.id}')">✏️ تعديل العدد</button><button class="btn sm undo-btn" onclick="undoLog('${l.id}')">↩️ إرجاع إلى الخط</button></div>`:l.sid?'':'<div class="sub" style="margin-top:4px">للتعديل على إنجاز قديم راجع المدير</div>'}</div>`});
   return `<div class="panel">${h}</div>`;
 }
 function stageTabs(k,nWait,nDone){const t=UI.sTab==='done'?'done':'wait';return `<div class="seg-ctl" style="grid-template-columns:1fr 1fr;margin-bottom:14px"><button class="${t==='wait'?'on':''}" onclick="UI.sTab='wait';render()">بانتظاري (${nWait})</button><button class="${t==='done'?'on':''}" onclick="UI.sTab='done';render()">أنجزته (${nDone})</button></div>`}
@@ -1877,7 +1899,7 @@ function vWTasks(){
     const tr=range('day',new Date()),ts=sumBy(logsOf(me.id).filter(l=>inR(l,tr))),un=logsOf(me.id).filter(l=>!l.sid).reduce((s,l)=>s+l.amount,0),hr=new Date().getHours();
     return `<section class="whero"><div><span>${hr<12?'صباح الخير':'مساء الخير'}</span><h1>${esc(me.name.split(' ')[0])}</h1><small>${DAY_AR[new Date().getDay()]} ${dm(new Date())} — اختر القسم الذي تريد العمل عليه</small></div>
       <div class="whero-n"><div><b>${money(ts.amt)}</b><small>أجري اليوم</small></div><div><b>${money(un)}</b><small>غير محاسب</small></div></div></section>
-    <div class="boxes">${stg.map(k=>{const x=roleInfo(me,k);return `<button class="box ${x.hot?'hot':''}" style="--c:var(--c-${k})" onclick="UI.wStage='${k}';UI.wSrc=null;window.scrollTo(0,0);render()">
+    <div class="boxes">${stg.map(k=>{const x=roleInfo(me,k);return `<button class="box ${x.hot?'hot':''}" style="--c:var(--c-${k})" onclick="UI.wStage='${k}';UI.wSrc=null;UI.wGr=null;window.scrollTo(0,0);render()">
       <span class="dot">${ST[k].num}</span><b class="box-n">${ST[k].n}</b><span class="box-big">${x.big}</span><span class="box-t">${x.txt}</span></button>`}).join('')}</div>`;
   }
   const k=UI.wStage;
@@ -1888,7 +1910,7 @@ function vWTasks(){
   const list=Object.values(S.orders).filter(o=>avail(o,k)>0).sort(natSort);
   const waiting=list.reduce((s,o)=>s+avail(o,k),0);
   const nDone=logsOf(me.id).filter(l=>l.stage===k&&l.ts>Date.now()-14*864e5&&!l.short&&!l.refund&&l.qty>0).length;
-  if(UI.sTab==='done')return `${back}${stageTabs(k,list.length,nDone)}<div class="hd"><div><h1>أنجزته في ${ST[k].n}</h1><div class="sub">آخر 14 يوماً — اضغط "استرجاع" إذا سجّلت بالخطأ</div></div></div>${doneList(me,k)}`;
+  if(UI.sTab==='done')return `${back}${stageTabs(k,list.length,nDone)}<div class="hd"><div><h1>أنجزته في ${ST[k].n}</h1><div class="sub">آخر 14 يوماً — يمكنك تعديل عدد إنجاز اليوم أو إرجاعه إلى الخط إذا أخطأت</div></div></div>${doneList(me,k)}`;
   return `${back}${stageTabs(k,list.length,nDone)}
   ${k==='print'?`<button class="btn pri block" style="margin-bottom:14px" onclick="orderForm()">+ إضافة كتاب للطباعة</button>`:''}
   <div class="hd"><div><h1>مهام ${ST[k].n}</h1><div class="sub">${list.length?`${fmt(waiting)} كتاب جاهز لك في ${list.length} طلب`:'لا يوجد شيء بانتظارك الآن'}</div></div>
@@ -1905,18 +1927,34 @@ function vWTasks(){
 
 /* مهام كل قسم مجمّعة حسب المدرسة: تظهر المدرسة عندما يصل منها شيء جاهز لهذا القسم، وعند فتحها تظهر موادها الجاهزة */
 function stageFolders(k,list,row){
+  const rtOf=o=>(o.rt&&o.rt[k])||o.doneTs||o.created||0;
   const by={};list.forEach(o=>{const key=srcKey(o);(by[key]=by[key]||[]).push(o)});
-  if(UI.wSrc&&by[UI.wSrc]){const its=by[UI.wSrc],o0=its[0],grs=[...new Set(its.map(o=>o.grade))].sort((a,b)=>gIdx(a)-gIdx(b));
-    return `<button class="btn sm" style="margin-bottom:10px" onclick="UI.wSrc=null;window.scrollTo(0,0);render()">${I('back')} كل المدارس</button>
-    <div class="sfhero" style="--sc:${o0.src?SRC[o0.src].c:'var(--muted)'}"><span>${o0.src?SRC[o0.src].one:''}</span><b>${esc(srcLabel(o0))}</b><small>${fmt(its.reduce((t,o)=>t+avail(o,k),0))} جاهز لك في ${its.length} مادة</small></div>
-    ${grs.map(gr=>`<div class="sfgr">${esc(gr)}</div><div class="panel">${its.filter(o=>o.grade===gr).map(row).join('')}</div>`).join('')}`}
-  if(UI.wSrc&&!by[UI.wSrc])UI.wSrc=null;
-  const keys=Object.keys(by).sort((a,b)=>{const ua=by[a].some(o=>o.urgent),ub=by[b].some(o=>o.urgent);if(ua!==ub)return ua?-1:1;return natSort(by[a][0],by[b][0])});
-  return `<div class="sfl">${keys.map(key=>{const its=by[key],o0=its[0],n=its.reduce((t,o)=>t+avail(o,k),0),grs=[...new Set(its.map(o=>o.grade))].sort((a,b)=>gIdx(a)-gIdx(b));
-    return `<button class="sfc" style="--sc:${o0.src?SRC[o0.src].c:'var(--muted)'}" onclick="UI.wSrc=this.dataset.k;window.scrollTo(0,0);render()" data-k="${esc(key)}">
-      <span class="sfd">${o0.src==='school'?'م':o0.src==='teacher'?'أ':o0.src==='pkg'?'ب':o0.src==='notebook'?'د':'—'}</span>
-      <span class="sfm"><b>${esc(srcLabel(o0))}${its.some(o=>o.urgent)?' <span class="flag">مستعجل</span>':''}</b><small>${grs.map(esc).join('، ')}</small></span>
-      <span class="sfn"><b>${fmt(n)}</b><small>${its.length} مادة جاهزة</small></span></button>`}).join('')}</div>`}
+  const grOf=its=>{const m={};its.forEach(o=>{(m[o.grade]=m[o.grade]||[]).push(o)});return Object.entries(m).map(([gr,a])=>({gr,its:a,t:Math.min(...a.map(rtOf)),n:a.reduce((t,o)=>t+avail(o,k),0)})).sort((a,b)=>a.t-b.t||gIdx(a.gr)-gIdx(b.gr))};
+  /* كل مواد هذا الصف في هذه الجهة التي تمر بهذه المرحلة — لعرض "لم يصل بعد" */
+  const allIn=(key,gr)=>{const L=Object.values(S.orders).filter(o=>srcKey(o)===key&&o.grade===gr&&routeStages(o).includes(k));
+    const extra=[];Object.values(S.bundles||{}).filter(b=>!b.closed&&srcKey(b)===key).forEach(b=>bGradeList(b).filter(ge=>ge.g===gr).forEach(ge=>bSubs(b,ge.g).forEach(x=>{if(!S.orders[bOid(b.id,ge.g,x.k)])extra.push({title:x.n,qty:+x.qty,st:'لم يُطبع'})})));return {L,extra}};
+  const stOf=o=>{if(jobsQty(o)>0)return '🖨 قيد الطباعة';if(!g(o,'print'))return 'لم يُطبع';const p=PREV[k];if(p&&g(o,p)<+o.qty)return p==='print'?'🖨 قيد الطباعة':'في '+ST[p].n;return 'في '+(ST[p]?.n||'المرحلة السابقة')};
+  if(UI.wSrc&&!by[UI.wSrc]){UI.wSrc=null;UI.wGr=null}
+  if(UI.wSrc){const its=by[UI.wSrc],o0=its[0],grs=grOf(its),sc=o0.src?SRC[o0.src].c:'var(--muted)';
+    if(UI.wGr&&!grs.some(x=>x.gr===UI.wGr))UI.wGr=null;
+    if(UI.wGr){const G=grs.find(x=>x.gr===UI.wGr),{L,extra}=allIn(UI.wSrc,UI.wGr),ready=G.its.sort((a,b)=>rtOf(a)-rtOf(b)),rid=new Set(ready.map(o=>o.id));
+      const notYet=L.filter(o=>!rid.has(o.id)&&g(o,k)<+o.qty);const doneN=L.filter(o=>g(o,k)>=+o.qty).length,tot=L.length+extra.length;
+      return `<button class="btn sm" style="margin-bottom:10px" onclick="UI.wGr=null;window.scrollTo(0,0);render()">${I('back')} صفوف ${esc(srcLabel(o0))}</button>
+      <div class="sfhero" style="--sc:${sc}"><span>${esc(srcLabel(o0))}</span><b>${esc(UI.wGr)}</b><small>جاهز لك ${fmt(G.n)} · مكتمل عندك ${doneN} من ${tot} مادة</small></div>
+      <div class="sfgr">✓ جاهز لك (${ready.length})</div><div class="panel">${ready.map(row).join('')}</div>
+      ${notYet.length||extra.length?`<div class="sfgr wait">لم يصل بعد (${notYet.length+extra.length})</div><div class="panel nyl">${notYet.map(o=>`<div class="nyr"><b>${esc(o.title)}</b><span>${fmt(Math.max(0,+o.qty-g(o,k)))}</span><em>${stOf(o)}</em></div>`).join('')}${extra.map(x=>`<div class="nyr"><b>${esc(x.title)}</b><span>${fmt(x.qty)}</span><em>${x.st}</em></div>`).join('')}</div>`:''}`}
+    return `<button class="btn sm" style="margin-bottom:10px" onclick="UI.wSrc=null;UI.wGr=null;window.scrollTo(0,0);render()">${I('back')} كل المدارس</button>
+    <div class="sfhero" style="--sc:${sc}"><span>${o0.src?SRC[o0.src].one:''}</span><b>${esc(srcLabel(o0))}</b><small>${fmt(its.reduce((t,o)=>t+avail(o,k),0))} جاهز لك في ${grs.length} ${grs.length>1?'صفوف':'صف'} — الأقدم جاهزيةً أولاً</small></div>
+    <div class="sfl">${grs.map(G=>{const {L,extra}=allIn(UI.wSrc,G.gr),doneN=L.filter(o=>g(o,k)>=+o.qty).length,tot=L.length+extra.length;
+      return `<button class="sfc" style="--sc:${sc}" onclick="UI.wGr=this.dataset.g;window.scrollTo(0,0);render()" data-g="${esc(G.gr)}">
+      <span class="sfd">${G.its.some(o=>o.urgent)?'!':'ص'}</span><span class="sfm"><b>${esc(G.gr)}${G.its.some(o=>o.urgent)?' <span class="flag">مستعجل</span>':''}</b><small>مكتمل عندك ${doneN} من ${tot} مادة · ${G.its.length} جاهزة</small></span>
+      <span class="sfn"><b>${fmt(G.n)}</b><small>جاهز لك</small></span></button>`}).join('')}</div>`}
+  const keys=Object.keys(by).sort((a,b)=>{const ua=by[a].some(o=>o.urgent),ub=by[b].some(o=>o.urgent);if(ua!==ub)return ua?-1:1;return Math.min(...by[a].map(rtOf))-Math.min(...by[b].map(rtOf))});
+  return `<div class="sfl">${keys.map(key=>{const its=by[key],o0=its[0],n=its.reduce((t,o)=>t+avail(o,k),0),grs=grOf(its);
+    return `<button class="sfc" style="--sc:${o0.src?SRC[o0.src].c:'var(--muted)'}" onclick="UI.wSrc=this.dataset.k;UI.wGr=null;window.scrollTo(0,0);render()" data-k="${esc(key)}">
+      <span class="sfd">${o0.src==='school'?'م':o0.src==='teacher'?'أ':o0.src==='pkg'?'ب':o0.src==='notebook'?'د':o0.src==='exam'?'ح':o0.src==='kras'?'ك':'—'}</span>
+      <span class="sfm"><b>${esc(srcLabel(o0))}${its.some(o=>o.urgent)?' <span class="flag">مستعجل</span>':''}</b><small>${grs.map(x=>esc(x.gr)).join('، ')}</small></span>
+      <span class="sfn"><b>${fmt(n)}</b><small>${grs.length} ${grs.length>1?'صفوف':'صف'} جاهزة</small></span></button>`}).join('')}</div>`}
 /* ── موظف إدخال الطلبات: أجر لكل طلب مجهز ── */
 /* ═════════ طلبات الزبائن: التواصل الاجتماعي يُدخل ← موظف الإدخال يُخرج للتوصيل ═════════ */
 const COT={pkg:'كتب · بكج',single:'كتب · مفرد',mix:'كتب · بكج + مفرد',mlz:'ملازم',sch:'وصولات مدرسة'};
@@ -2759,7 +2797,7 @@ async function doComplete(id,k){
       if(k==='print'&&!o.route)o.route=route;
       if(k==='print'&&!o.printer)o.printer=printer;
       const a=avail(o,k);if(qty>a){why=a>0?`المتاح الآن ${a} فقط، ربما سجّل زميلك جزءاً`:'سجّل زميلك هذا العدد قبلك';return}
-      o.done=o.done||{};o.done[k]=(o.done[k]||0)+qty;bump(o,k,S.me.id,S.me.name,qty);if(isDone(o)&&!o.doneTs)o.doneTs=Date.now();return o;
+      o.done=o.done||{};o.done[k]=(o.done[k]||0)+qty;bump(o,k,S.me.id,S.me.name,qty);markRt(o,k);if(isDone(o)&&!o.doneTs)o.doneTs=Date.now();return o;
     });
     if(!res.committed||!res.snapshot.val()){b.disabled=false;b.textContent='تأكيد';return toast(why||'الطلب لم يعد موجوداً',true)}
     snap=res.snapshot.val();
@@ -3289,7 +3327,7 @@ async function finishJob(oid,jid){
     const res=await R.child('orders/'+oid).transaction(o=>{
       if(!o)return o;o.qty=+o.qty;const j=o.jobs&&o.jobs[jid];if(!j){why='هذه الدفعة سُجلت مسبقاً';return}
       if(qty>j.qty){why='العدد أكبر من الدفعة';return}
-      job=j;delete o.jobs[jid];o.done=o.done||{};o.done.print=g(o,'print')+qty;if(qty)bump(o,'print',j.workerId,j.workerName,qty);
+      job=j;delete o.jobs[jid];o.done=o.done||{};o.done.print=g(o,'print')+qty;if(qty){bump(o,'print',j.workerId,j.workerName,qty);markRt(o,'print')}
       if(isDone(o)&&!o.doneTs)o.doneTs=Date.now();return o;
     });
     if(!res.committed||!res.snapshot.val()||!job){b.disabled=false;b.textContent='تأكيد';return toast(why||'تعذر الحفظ',true)}
@@ -3410,7 +3448,7 @@ async function saveEdited(id,mine){
       if(!o)return o;o.qty=+o.qty;const d=g(o,'print');
       if(delta<0&&d+delta<consumed(o,'print')){why='المرحلة التالية استلمت جزءاً من المطبوع، لا يمكن النزول لهذا العدد';return}
       if(delta>0&&delta>unstarted(o)){why='العدد يتجاوز المتبقي';return}
-      o.done=o.done||{};o.done.print=d+delta;bump(o,'print',me.id,me.name,delta);if(printer)o.printer=printer;if(isDone(o)&&!o.doneTs)o.doneTs=Date.now();if(!isDone(o))o.doneTs=null;return o;
+      o.done=o.done||{};o.done.print=d+delta;bump(o,'print',me.id,me.name,delta);if(delta>0)markRt(o,'print');if(printer)o.printer=printer;if(isDone(o)&&!o.doneTs)o.doneTs=Date.now();if(!isDone(o))o.doneTs=null;return o;
     });
     if(!res.committed||!res.snapshot.val()){b.disabled=false;return toast(why||'تعذر التعديل',true)}
     const o=res.snapshot.val();
