@@ -2341,7 +2341,8 @@ function coCard(c,mode){
     <div class="co-ph"><span dir="ltr">${esc(c.phone)}</span></div>
     <ul class="co-l">${coLines(c).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${c.address?`<div class="co-a">📍 ${esc(c.address)}</div>`:''}
     <div class="co-act">${(mode==='social'||adm)&&cxCanUndo(c)?`<button class="btn sm" onclick="cxUndo('${c.id}')">↩ تراجع عن الإلغاء</button>`:''}${isEntry?`<button class="btn regb cxb" onclick="cxDone('${c.id}')">تم الإلغاء</button>`:''}</div></div>`;
-  return `<div class="co ${c.out?'out':c.reg?'reg':'unreg'}${isChg(c)?' chg':''}">
+  const pp=(LIB.pprob||{})[c.id];
+  return `${pp?`<div class="retban">⚠️ مشكلة من المكتبة: <b>${esc(pp.t)}</b>${pp.by?` <small>— ${esc(pp.by)}</small>`:''}</div>`:''}<div class="co ${c.out?'out':c.reg?'reg':'unreg'}${isChg(c)?' chg':''}">
     <div class="co-h"><div><b class="co-n">${esc(c.name)}</b> <span class="cot">${coLbl(c)}</span>${c.ret?` <span class="tag" style="--c:var(--danger)">↩️ راجع ${dm(c.ret.ts)}</span>`:''}</div><div class="co-p">${money(c.price)}</div></div>
     ${c.code?`<div class="co-code"><span>رقم الطلب</span><b dir="ltr">${c.code}</b>${isEntry?`<button class="btn sm" onclick="copyTxt('${c.code}','نُسخ رقم الطلب')">نسخ</button>`:''}</div>`:''}
     <div class="co-by"><span>أضافه <b>${esc(c.byName||'')}</b> · ${dk(c.ts)===dk(Date.now())?'اليوم':DAY_AR[new Date(c.ts).getDay()]+' '+dm(c.ts)} ${hm(c.ts)}</span>${st}</div>
@@ -2452,7 +2453,7 @@ function _stockAll(){
   Object.entries(pkGroups).forEach(([gk,G])=>{if(seen.has(gk))return;G.its.forEach(o=>S0(o.grade,o.title).ready+=finished(o))});/* طلب بكجات محذوف: ما اكتمل يذهب مفرداً */
   stkEach(it=>{if(it.k==='bk')S0(it.grade,it.title).ready+=it.q;else if(it.k==='pk')K0(it.grade).ready+=it.q});
   Object.values(S.stk||{}).forEach(r=>(r.items||[]).forEach(it=>{if(it.k!=='cv')return;const q=+it.q||0;if(!q)return;K0(it.grade).ready+=q;(it.names||subjOf(it.grade).map(x=>x.n)).forEach(t=>S0(it.grade,t).ready-=q)}));
-  coList().forEach(c=>{const f=c.out?'out':'res';coPk(c).forEach(([g0,n])=>K0(g0)[f]+=+n);coSg(c).forEach(x=>S0(x.grade,x.title)[f]+=+x.qty)});
+  coList().forEach(c=>{if(c.cx)return;const f=c.out?'out':'res';coPk(c).forEach(([g0,n])=>K0(g0)[f]+=+n);coSg(c).forEach(x=>S0(x.grade,x.title)[f]+=+x.qty)});
   libStockEach((r,f)=>{Object.entries(r.pk||{}).forEach(([g0,n])=>K0(g0)[f]+=+n);Object.values(r.sg||{}).forEach(x=>S0(x.grade,x.title)[f]+=+x.qty)});
   Object.values(P).forEach(x=>{x.avail=x.ready-x.out;x.way=x.press+x.glue+x.cut+x.spiral});Object.values(PK).forEach(x=>x.avail=x.ready-x.out);
   return {P,PK}}
@@ -2480,14 +2481,14 @@ function _nbStock(raw){const P={};Object.values(S.orders).forEach(o=>{if(o.src!=
   const x=P[k]=P[k]||{pages:pg,title:o.title,ready:0,made:0,out:0,res:0,way:0,run:0,wait:0};x.made+=finished(o);x.way+=Math.max(0,g(o,'print')-finished(o));x.run+=jobsQty(o);x.wait+=unstarted(o)});
   stkEach(it=>{if(it.k!=='nb')return;const k=(+it.pages||0)+'__'+prKey(it.title);const x=P[k]=P[k]||Object.values(P).find(z=>gNorm(z.title)===gNorm(it.title)&&+z.pages===+it.pages)||{pages:+it.pages||0,title:it.title,ready:0,made:0,out:0,res:0,way:0,run:0,wait:0};x.made+=it.q});
   if(!raw){libStockEach((r,f)=>Object.entries(r.nb||{}).forEach(([k,v])=>{if(P[k])P[k][f]+=+v.qty}));
-    coList().forEach(c=>{const f=c.out?'out':'res';Object.entries(c.nbs||{}).forEach(([k,v])=>{const x=P[k]||Object.values(P).find(z=>gNorm(z.title)===gNorm(v.title)&&+z.pages===+v.pages);if(x)x[f]+=+v.qty})})}
+    coList().forEach(c=>{if(c.cx)return;const f=c.out?'out':'res';Object.entries(c.nbs||{}).forEach(([k,v])=>{const x=P[k]||Object.values(P).find(z=>gNorm(z.title)===gNorm(v.title)&&+z.pages===+v.pages);if(x)x[f]+=+v.qty})})}
   Object.values(P).forEach(x=>x.ready=x.made-x.out);return Object.values(P)}
 /* ── مخزون الكراسات التعليمية: حسب المرحلة (تمهيدي / KG1 / KG2) ثم اسم الكراسة ── */
 function krStock(raw){return memo('kr'+(raw?1:0),()=>_krStock(raw))}
 function _krStock(raw){const P={};Object.values(S.orders).forEach(o=>{if(o.src!=='kras')return;const k=gKey(o.grade)+'__'+prKey(o.title);
   const x=P[k]=P[k]||{stage:o.grade,title:o.title,ready:0,made:0,out:0,res:0,way:0,run:0,wait:0};x.made+=finished(o);x.way+=Math.max(0,g(o,'print')-finished(o));x.run+=jobsQty(o);x.wait+=unstarted(o)});
   stkEach(it=>{if(it.k!=='kr')return;const k=gKey(it.stage)+'__'+prKey(it.title);const x=P[k]=P[k]||Object.values(P).find(z=>z.stage===it.stage&&gNorm(z.title)===gNorm(it.title))||{stage:it.stage,title:it.title,ready:0,made:0,out:0,res:0,way:0,run:0,wait:0};x.made+=it.q});
-  if(!raw)coList().forEach(c=>{const f=c.out?'out':'res';Object.entries(c.krs||{}).forEach(([k,v])=>{const x=P[k]||Object.values(P).find(z=>z.stage===v.stage&&gNorm(z.title)===gNorm(v.title));if(x)x[f]+=+v.qty})});
+  if(!raw)coList().forEach(c=>{if(c.cx)return;const f=c.out?'out':'res';Object.entries(c.krs||{}).forEach(([k,v])=>{const x=P[k]||Object.values(P).find(z=>z.stage===v.stage&&gNorm(z.title)===gNorm(v.title));if(x)x[f]+=+v.qty})});
   Object.values(P).forEach(x=>x.ready=x.made-x.out);return Object.values(P)}
 /* ── تنبيه نقص المخزون: أي مادة أو دفتر جاهزه 10 أو أقل (بعد أن طُبع منه شيء) ── */
 const LOW=10;
@@ -2659,11 +2660,14 @@ function libInit(){if(LIB.app||!libOk())return;
   if(!window.firebase||!firebase.firestore||!firebase.auth){LIB.err='تعذر تحميل اتصال المكتبة — تأكد من الإنترنت';LIB.ready=true;return}
   try{LIB.app=firebase.initializeApp(LIB_CFG,'KawtharLib');LIB.auth=LIB.app.auth();LIB.fs=LIB.app.firestore();
     try{LIB.fs.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
-    LIB.auth.onAuthStateChanged(u=>{LIB.user=u&&!u.isAnonymous&&u.email?u:null;LIB.ready=true;if(LIB.user&&libFull())libListen();else libStop();if(LIB.user)fsKick();render()})
+    LIB.auth.onAuthStateChanged(u=>{LIB.user=u&&!u.isAnonymous&&u.email?u:null;LIB.ready=true;if(LIB.user&&libFull())libListen();else libStop();if(LIB.user){fsKick();libSide()}render()})
   }catch(e){LIB.err=e.message;LIB.ready=true}}
 function libStop(){if(LIB.unsub){try{LIB.unsub()}catch(e){}LIB.unsub=null}LIB.orders={}}
+/* من المكتبة إلى برنامج الموظفين: الطلبات التي ألغتها المكتبة أثناء التوصيل (الزبون رفض) + مشاكل الطلبات — لأي جهاز مربوط */
+function libSide(){if(LIB.sideOn||!LIB.fs)return;LIB.sideOn=true;
+  LIB.fs.collection(FS_COLL).where('libStatus','==','cancelled').onSnapshot(sn=>{const m={};sn.docs.forEach(d=>{const x=d.data();if(x.pressId)m[x.pressId]={at:x.libAt||0,by:x.libBy||''}});LIB.pcx=m;render()},e=>console.warn('pcx',e));
+  LIB.fs.collection(FS_COLL).where('libProblem','>','').onSnapshot(sn=>{const m={};sn.docs.forEach(d=>{const x=d.data();if(x.pressId)m[x.pressId]={t:x.libProblem,at:x.libProblemAt||0,by:x.libProblemBy||''}});LIB.pprob=m;render()},e=>console.warn('pprob',e))}
 function libListen(){libStop();LIB.err='';
-  if(LIB.unsPcx)try{LIB.unsPcx()}catch(e){}LIB.unsPcx=LIB.fs.collection(FS_COLL).where('libStatus','==','cancelled').onSnapshot(sn=>{const m={};sn.docs.forEach(d=>{const x=d.data();if(x.pressId)m[x.pressId]={at:x.libAt||0,by:x.libBy||''}});LIB.pcx=m;render()},e=>console.warn('pcx',e));
   if(LIB.unsSched)try{LIB.unsSched()}catch(e){}LIB.unsSched=LIB.fs.collection('settings').doc('deliverySchedule').onSnapshot(d=>{if(d.exists)LIB.sched=d.data()},()=>{});
   /* كل طلب يظهر في المكتبة «جديد» يصل هنا — بما فيها طلبات متاجر الأساتذة والطلبات التي فيها مشكلة. مصدران: كل طلب حالته pending + آخر 150 طلب (مهما كانت حالته) — حتى لا يفوت طلب حالته مختلفة لكنه يظهر "جديد" في المكتبة */
   const A={},B={},ms=v=>v&&typeof v==='object'?(v.toMillis?v.toMillis():(v.seconds?v.seconds*1000:0)):(+v||0);
