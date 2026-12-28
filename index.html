@@ -2655,12 +2655,12 @@ const LIB_CFG={apiKey:"AIzaSyBJ-YT2-WmgvHm8MQ-tUgFoUFkhTyY9Ur8",authDomain:"mnsa
 const LIB={app:null,auth:null,fs:null,user:null,ready:false,orders:{},unsub:null,sched:null,err:'',reg:{},busy:{}};
 const LIB_SCHED_DEF={cutoffHour:18,cutoffMinute:0,daysBefore:1,daysAfter:2};
 function libOk(){const s=S.sess;return !!s&&(s.role==='admin'||(S.me&&((S.me.stages||[]).includes('entry')||(S.me.stages||[]).includes('social'))))}
-function libFull(){const s=S.sess;return !!s&&(s.role==='admin'||(S.me&&(S.me.stages||[]).includes('entry')))}
-function libInit(){if(LIB.app||!libOk())return;
+function libEntryOk(){const s=S.sess;return !!s&&(s.role==='admin'||(S.me&&(S.me.stages||[]).includes('entry')))}
+function libInit(){if(LIB.app){if(LIB.user&&!LIB.unsub&&libEntryOk())libListen();return}if(!libOk())return;
   if(!window.firebase||!firebase.firestore||!firebase.auth){LIB.err='تعذر تحميل اتصال المكتبة — تأكد من الإنترنت';LIB.ready=true;return}
   try{LIB.app=firebase.initializeApp(LIB_CFG,'KawtharLib');LIB.auth=LIB.app.auth();LIB.fs=LIB.app.firestore();
     try{LIB.fs.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
-    LIB.auth.onAuthStateChanged(u=>{LIB.user=u&&!u.isAnonymous&&u.email?u:null;LIB.ready=true;if(LIB.user&&libFull())libListen();else libStop();if(LIB.user){fsKick();libSide()}render()})
+    LIB.auth.onAuthStateChanged(u=>{LIB.user=u&&!u.isAnonymous&&u.email?u:null;LIB.ready=true;if(LIB.user&&libEntryOk())libListen();else libStop();if(LIB.user){fsKick();libSide()}render()})
   }catch(e){LIB.err=e.message;LIB.ready=true}}
 function libStop(){if(LIB.unsub){try{LIB.unsub()}catch(e){}LIB.unsub=null}LIB.orders={}}
 /* من المكتبة إلى برنامج الموظفين: الطلبات التي ألغتها المكتبة أثناء التوصيل (الزبون رفض) + مشاكل الطلبات — لأي جهاز مربوط */
