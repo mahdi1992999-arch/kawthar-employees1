@@ -480,6 +480,7 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .spr{display:grid;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.spr>*,.corkr>*,.rtr>*,.hvr>*,.hvn3>*{min-width:0}.spr .in{width:100%}#spSt{grid-template-columns:repeat(3,1fr)}#spSt .opt{min-width:0}
 .btn2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.btn2 .btn{min-width:0;white-space:normal;line-height:1.35;padding:10px 6px;font-size:13.5px}.stk-act .btn{min-width:0;white-space:normal;line-height:1.35}
 html,body{overflow-x:hidden;max-width:100%}.sheet{max-width:100%;overflow-x:hidden}.spnb{grid-template-columns:minmax(0,1fr) auto 62px 34px}.spkr{grid-template-columns:auto minmax(0,1fr) 70px 34px}.spp{display:flex}.spp button{padding:8px 8px;font-size:12.5px}
+.lkbar{display:block;width:100%;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:12px;padding:10px;font:inherit;font-weight:700;margin-bottom:10px;cursor:pointer}
 .eqbox{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#fef3c7;color:#92400e;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}.eqbox.ok{background:#dcfce7;color:#166534}
 .stk-big.mut{color:var(--muted)}
 .stkadd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.stkadd .btn{font-weight:700;font-size:13px;padding:10px 6px}.stkadd .link{grid-column:1/-1;justify-self:start}
@@ -1006,8 +1007,8 @@ function subscribe(){
   on(R.child('bundles'),s=>{S.bundles=s.val()||{};render()});
   on(R.child('subjects'),s=>{S.subjects=s.val()||{};render()});
   on(R.child('subjMeta'),s=>{S.subjMeta=s.val()||{};render()});
-  syncColl('corders',{full:()=>R.child('corders'),emit:d=>{S.corders=d;render();backfillCodes()}});
-  on(R.child('cbatches'),s=>{S.cbatches=s.val()||{};render();rsAlert()});
+  syncColl('corders',{full:()=>R.child('corders'),emit:d=>{S.corders=d;render();backfillCodes();fsKick()}});
+  on(R.child('cbatches'),s=>{S.cbatches=s.val()||{};render();rsAlert();fsKick()});
   on(R.child('stk'),s=>{S.stk=s.val()||{};render()});
   on(R.child('srcdone'),s=>{S.srcdone=s.val()||{};render()});
   if(!window.KW_LAN)on(R.child('config/lan'),s=>LANX.save(s.val()));
@@ -2031,6 +2032,42 @@ function coCheckContact(who){const phone=enPhone($('#coPhone').value),p2=enPhone
   if(p2){if(p2.length!==11)return {err:`الرقم الثاني لازم يكون 11 رقم بالضبط — هسه ${p2.length}`};if(!/^07\d{9}$/.test(p2))return {err:'الرقم الثاني لازم يبدأ بـ 07'};if(p2===phone)return {err:'الرقم الثاني نفس الرقم الأول'}}
   if(!gov)return {err:'اختار المحافظة'};if(city.length<2)return {err:'اكتب المدينة أو المنطقة'};
   return {phone,phone2:p2||null,gov,city,addr2:det||null,address:[gov,city,det].filter(Boolean).join(' — ')}}
+/* ═════════ رابط تتبع الطلب للزبون — يُخزَّن الطلب في موقع المكتبة (Firestore: pressOrders/{fsId}) ═════════
+   الزبون يفتح alkwther.github.io/Manast-Alkwther/#p=fsId ويرى: قيد التنفيذ ← قيد التجهيز (بعد "تم الإدخال") ← قيد التوصيل (9 صباح يوم التوصيل) ← تم التسليم
+   المزامنة تلقائية من أي جهاز مربوط بحساب المكتبة: يكتب فقط ما تغيّر (ذاكرة محلية للبصمة) — ولا تُقرأ أي بيانات من المكتبة */
+const TRACK_URL='https://alkwther.github.io/Manast-Alkwther/#p=',FS_COLL='pressOrders',FSH_KEY='kwFsH';
+const fsLinked=()=>!!(LIB.fs&&LIB.user);
+const fsUrl=c=>c&&c.fsId?TRACK_URL+c.fsId:'';
+function fsNewId(){try{if(LIB.fs)return LIB.fs.collection(FS_COLL).doc().id}catch(e){}const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';let s='';const r=crypto.getRandomValues(new Uint8Array(20));r.forEach(x=>s+=a[x%62]);return s}
+function fsDocOf(c){const d=c.out&&c.bid&&(S.cbatches||{})[c.bid]?batchDeliv(S.cbatches[c.bid]):curDeliv(),th=new Date(+d).setHours(9,0,0,0),now=Date.now();
+  const st=c.cx||c.ret?'cancelled':(c.out&&now>=th)?'delivering':'pending';
+  return {source:'press',pressId:c.id,pressCode:c.code||null,studentName:c.name||'',studentPhone:c.phone||'',altPhone:c.phone2||null,province:c.gov||'',district:c.city||'',landmark:c.addr2||'',address:c.address||'',
+    items:coLines(c),totalPrice:+c.price||0,createdAt:c.ts||now,status:st,processingAt:(c.reg||c.out)?(c.regTs||c.outTs||c.ts||now):null,deliveringThresholdAt:th,deliveringAt:st==='delivering'?th:null,returned:!!c.ret,cancelledAt:c.cx||null}}
+let FSH=null;const fsH=()=>{if(!FSH){try{FSH=JSON.parse(localStorage.getItem(FSH_KEY)||'{}')}catch(e){FSH={}}}return FSH};
+const fsHSave=()=>{try{localStorage.setItem(FSH_KEY,JSON.stringify(FSH||{}))}catch(e){}};
+async function fsPush(c){if(!fsLinked()||!c||!c.fsId)return false;const doc=fsDocOf(c),h=JSON.stringify(doc),H=fsH();if(H[c.id]&&H[c.id].h===h)return true;
+  try{await LIB.fs.collection(FS_COLL).doc(c.fsId).set(doc);H[c.id]={f:c.fsId,h,t:Date.now()};fsHSave();return true}catch(e){console.warn('fsPush',e);return false}}
+let FSB=false;
+async function fsSweep(){if(FSB||!fsLinked()||!S.corders)return;FSB=true;
+  try{const since=Date.now()-6*864e5,H=fsH();
+    for(const c of Object.values(S.corders)){if(!c.fsId||!((c.ts||0)>=since||(c.outTs||0)>=since||(c.cx||0)>=since||(c.ret&&c.ret.ts>=since)))continue;await fsPush(c)}
+    const gone=Object.keys(H).filter(id=>!S.corders[id]);
+    if(gone.length&&gone.length<=50)for(const id of gone){try{await LIB.fs.collection(FS_COLL).doc(H[id].f).delete()}catch(e){}delete H[id]}
+    Object.keys(H).forEach(id=>{if(H[id].t<Date.now()-30*864e5)delete H[id]});fsHSave()}
+  finally{FSB=false}}
+let FST=null;function fsKick(){clearTimeout(FST);FST=setTimeout(fsSweep,1500)}
+setInterval(fsSweep,5*60e3);
+/* رسالة الزبون (زر "نسخ الطلب") — فيها رابط التتبع */
+function coCustText(c){return ['تم تثبيت حجز طلبكم ✅','يرجى التأكد من الطلب ورقم الهاتف والعنوان','',c.code?`رقم الطلب: ${c.code}`:'',`الاسم: ${c.name}`,`الطلب: ${coLines(c).join('، ')}`,c.price?`السعر الكلي: ${fmt(c.price)} د.ع`:'',
+  c.address?`العنوان: ${c.address}`:'',`الهاتف: ${c.phone}${c.phone2?' — '+c.phone2:''}`,c.fsId?'':null,c.fsId?'اضغط على الرابط لتتبع طلبك:':null,c.fsId?fsUrl(c):null].filter(x=>x!=null&&x!==false).join('\n').replace(/\n{3,}/g,'\n\n')}
+async function coCopyCust(id){const c=S.corders[id];if(!c)return;
+  if(!c.fsId){const f=fsNewId();try{await R.child(`corders/${id}/fsId`).set(f);c.fsId=f}catch(e){}}
+  const ok=await fsPush(c);copyTxt(coCustText(c),ok?'نُسخ الطلب مع رابط التتبع':'نُسخ الطلب');
+  if(!ok)setTimeout(()=>toast(fsLinked()?'⚠️ رابط التتبع لم يُحفظ بعد — تأكد من الإنترنت ثم انسخ مرة أخرى':'⚠️ رابط التتبع لا يعمل: هذا الهاتف غير مربوط بحساب المكتبة — اربطه من زر "ربط المكتبة"',true),1800)}
+function libLinkSheet(){libInit();sheet(`<h2>🔗 ربط حساب المكتبة</h2><p class="sub" style="margin-bottom:10px">مطلوب حتى يعمل رابط تتبع الطلب للزبون. استعمل حساب موظف المكتبة (اسم المستخدم وكلمة السر)، أو اترك الاسم فارغاً لحساب المدير.</p>
+  ${fsLinked()?`<div class="wa-ok">✓ مربوط: ${esc(LIB.user.email.split('@')[0])}</div><div class="acts"><button class="btn" onclick="closeSheet()">إغلاق</button><button class="btn danger" onclick="LIB.auth.signOut();closeSheet()">فك الربط</button></div>`
+  :`<div class="f"><label for="libU">اسم المستخدم</label><input class="in" id="libU" dir="ltr" autocomplete="username"></div><div class="f"><label for="libP">كلمة السر</label><input class="in" id="libP" type="password" dir="ltr" autocomplete="current-password"></div>
+  <div class="acts"><button class="btn" onclick="closeSheet()">إلغاء</button><button class="btn pri" onclick="libLogin().then(()=>{if(fsLinked()){closeSheet();fsKick()}})">ربط</button></div>`}`)}
 function coText(c){return [c.code?`رقم الطلب: ${c.code}`:'',`الاسم: ${c.name}`,`الهاتف: ${c.phone}`,c.phone2?`هاتف آخر: ${c.phone2}`:'',`الطلب: ${coLines(c).join('، ')}`,c.price?`السعر مع التوصيل: ${fmt(c.price)}`:'',c.address?`العنوان: ${c.address}`:'',c.acc?`حساب الرسائل: ${c.acc} (${c.plat==='ig'?'انستغرام':'فيسبوك'})`:'',c.page?`صفحة الزبون: ${c.page}`:'',c.notes?`ملاحظات: ${c.notes}`:''].filter(Boolean).join('\n')}
 function coForm(id){
   const c=id?S.corders[id]:null;window._cot=isRc(c)?c.type:'books';window._plat=c?.plat||'fb';const mz=(canMlz()&&!(S.sess.role!=='admin'&&UI.wStage==='social'))||isRc(c);
@@ -2146,7 +2183,7 @@ async function saveCo(id){
   const t=(np?1:0)+(ns?1:0)+(nn?1:0)+(nk?1:0)>1?'mix':np?'pkg':ns?'single':nn?'nb':'kr';
   const pe=priceErr($('#coPrice').value);if(pe)return toast(pe,true);
   const dup=coDup({name,phone,pkgs,singles,nbs,krs},id);if(dup){coDupWarn(dup);return toast(`⚠️ الطلب مُدخل مسبقاً اليوم — رقمه ${dup.code||''}`,true)}
-  const adm=S.sess.role==='admin',data={type:t,link,page,acc,plat,name,phone,phone2,gov,city,addr2,pkgs:np?pkgs:null,singles:ns?singles:null,nbs:nn?nbs:null,krs:nk?krs:null,price,address,notes:notes||null,teacher:null,rc:null,per:null};
+  const adm=S.sess.role==='admin',data={type:t,link,page,...(!(id&&S.corders[id]&&S.corders[id].fsId)?{fsId:fsNewId()}:{}),acc,plat,name,phone,phone2,gov,city,addr2,pkgs:np?pkgs:null,singles:ns?singles:null,nbs:nn?nbs:null,krs:nk?krs:null,price,address,notes:notes||null,teacher:null,rc:null,per:null};
   $('#coBtn').disabled=true;
   try{
     if(id){const old=S.corders[id];if(old?.out&&!(batchToday(old)&&canLate())){$('#coBtn').disabled=false;return toast(batchToday(old)?'الطلبات بعد التصفير يعدّلها موظف الإدخال أو المدير فقط':'خرج هذا الطلب للتوصيل، لا يمكن تعديله',true)}
@@ -2311,7 +2348,7 @@ function coCard(c,mode){
     <ul class="co-l">${isRc(c)?(()=>{const a=rcAmts(c);return `<li><span class="gt mlz">${RCK[c.type].lbl}</span> ${RCK[c.type].who} <b>${esc(c.name)}</b> · ${fmt(a.length)} وصل</li>${a.map((x,i)=>`<li class="rcl"><span>${a.length===1?'الوصل':'الوصل '+(RC_ORD[i]||i+1)}</span><b>${money(x)}</b></li>`).join('')}<li class="rcl tot"><span>المجموع شامل التوصيل</span><b>${money(c.price||0)}</b></li>`})():''}${coPk(c).map(([g0,n])=>`<li><span class="gt pkg">بكج</span> ${esc(g0)} <b>× ${fmt(n)}</b></li>`).join('')}${coSg(c).map(x=>`<li><span class="gt mix">مفرد</span> ${esc(x.title)} <span class="muted">${esc(x.grade)}</span> <b>× ${fmt(x.qty)}</b></li>`).join('')}${coNb(c).map(x=>`<li><span class="gt nbk">دفتر</span> ${esc(x.title)} <span class="muted">${fmt(x.pages)} صفحة</span> <b>× ${fmt(x.qty)}</b></li>`).join('')}${coKr(c).map(x=>`<li><span class="gt krk">كراسة</span> ${esc(x.title)} <span class="muted">${esc(x.stage)}</span> <b>× ${fmt(x.qty)}</b></li>`).join('')}</ul>
     ${c.address?`<div class="co-a">📍 ${esc(c.address)}</div>`:''}${c.notes?`<div class="co-a">📝 ${esc(c.notes)}</div>`:''}
     ${sh.length&&isEntry?`<div class="co-w">المخزون غير كافٍ: ${esc(sh.join('، '))}</div>`:''}
-    <div class="co-act">${isEntry?`<button class="btn sm dlb" onclick="dlCopy('${c.id}')">📋 نسخ للتوصيل</button>`:''}<button class="btn sm" onclick="copyTxt(coText(S.corders['${c.id}']),'نُسخ الطلب كاملاً')">نسخ الطلب</button>
+    <div class="co-act">${isEntry?`<button class="btn sm dlb" onclick="dlCopy('${c.id}')">📋 نسخ للتوصيل</button>`:''}<button class="btn sm" onclick="coCopyCust('${c.id}')">نسخ الطلب</button>
       ${(mode==='social'||adm)&&!c.out&&!isRc(c)?`<button class="btn sm cxo" onclick="cxOrder('${c.id}')">❌ إلغاء الطلب</button>`:''}${canEdit?`<button class="btn sm" onclick="coForm('${c.id}')">✏️ طلب تعديل</button>${(!c.reg&&(mode!=='social'||c.by===S.me?.id))||adm||mode==='entry'?`<button class="btn sm danger" onclick="delCo('${c.id}')">مسح</button>`:''}`:''}
       ${c.out&&!c.reg&&isEntry?`<button class="btn sm danger" onclick="delCo('${c.id}')">مسح</button>`:''}${c.out&&adm?`<button class="btn sm" onclick="unshipCo('${c.id}')">إرجاعه للدفعة الحالية</button>`:''}${isEntry&&!c.reg?`<button class="btn regb" onclick="regCo('${c.id}')">تم الإدخال</button>`:''}${isEntry&&c.reg&&!c.out?`<button class="btn sm" onclick="regCo('${c.id}')">↩ إرجاع إلى الطلبات</button>`:''}</div></div>`;
 }
@@ -2612,12 +2649,13 @@ function myReqs(me){const bs=Object.values(S.bundles||{}).filter(b=>b.by===me.id
 const LIB_CFG={apiKey:"AIzaSyBJ-YT2-WmgvHm8MQ-tUgFoUFkhTyY9Ur8",authDomain:"mnsat-alkwther.firebaseapp.com",projectId:"mnsat-alkwther",storageBucket:"mnsat-alkwther.firebasestorage.app",messagingSenderId:"276288995799",appId:"1:276288995799:web:262f8a466f6c6409814b92"};
 const LIB={app:null,auth:null,fs:null,user:null,ready:false,orders:{},unsub:null,sched:null,err:'',reg:{},busy:{}};
 const LIB_SCHED_DEF={cutoffHour:18,cutoffMinute:0,daysBefore:1,daysAfter:2};
-function libOk(){const s=S.sess;return !!s&&(s.role==='admin'||(S.me&&(S.me.stages||[]).includes('entry')))}
+function libOk(){const s=S.sess;return !!s&&(s.role==='admin'||(S.me&&((S.me.stages||[]).includes('entry')||(S.me.stages||[]).includes('social'))))}
+function libFull(){const s=S.sess;return !!s&&(s.role==='admin'||(S.me&&(S.me.stages||[]).includes('entry')))}
 function libInit(){if(LIB.app||!libOk())return;
   if(!window.firebase||!firebase.firestore||!firebase.auth){LIB.err='تعذر تحميل اتصال المكتبة — تأكد من الإنترنت';LIB.ready=true;return}
   try{LIB.app=firebase.initializeApp(LIB_CFG,'KawtharLib');LIB.auth=LIB.app.auth();LIB.fs=LIB.app.firestore();
     try{LIB.fs.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
-    LIB.auth.onAuthStateChanged(u=>{LIB.user=u&&!u.isAnonymous&&u.email?u:null;LIB.ready=true;if(LIB.user)libListen();else libStop();render()})
+    LIB.auth.onAuthStateChanged(u=>{LIB.user=u&&!u.isAnonymous&&u.email?u:null;LIB.ready=true;if(LIB.user&&libFull())libListen();else libStop();if(LIB.user)fsKick();render()})
   }catch(e){LIB.err=e.message;LIB.ready=true}}
 function libStop(){if(LIB.unsub){try{LIB.unsub()}catch(e){}LIB.unsub=null}LIB.orders={}}
 function libListen(){libStop();LIB.err='';
@@ -2884,7 +2922,8 @@ function vSocialOrders(me){
   const cur=curBatch().filter(c=>!isRc(c)),cxn=cxList().filter(c=>!isRc(c)).length,nw=chgFirst(cur.filter(c=>!c.reg).sort((a,b)=>b.ts-a.ts)),dn=chgFirst(cur.filter(c=>c.reg).sort((a,b)=>(b.regTs||b.ts)-(a.regTs||a.ts)));
   const t=['done','all','cx'].includes(UI.sTab2)?UI.sTab2:'new',mine=cur.filter(c=>c.by===me.id);
   const list=(a,empty)=>a.length?a.map((c,i)=>CW(i,coCard(c,'social'))).join(''):`<div class="panel"><div class="empty">${empty}</div></div>`;
-  return `<div class="sec"><div class="hd"><div><h2>طلبات الزبائن</h2><div class="sub">كل طلبات الدفعة الحالية ${fmt(cur.length)} — طلباتك ${fmt(mine.length)}</div></div></div>
+  libInit();const lkBar=LIB.ready&&!fsLinked()?`<button class="lkbar" onclick="libLinkSheet()">⚠️ روابط تتبع الطلب لا تعمل — اضغط لربط حساب المكتبة</button>`:'';
+  return `${lkBar}<div class="sec"><div class="hd"><div><h2>طلبات الزبائن</h2><div class="sub">كل طلبات الدفعة الحالية ${fmt(cur.length)} — طلباتك ${fmt(mine.length)}</div></div></div>
   <div class="dvhero"><span>أي طلب تضيفه الآن، توصيله</span><b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير: ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} الساعة ${hm(lastReset())}</small>`:''}</div>
   ${(()=>{const t0=+sod(new Date()),lr=lastReset(),td=coList().filter(c=>c.by===me.id&&c.ts>=t0),bf=lr>=t0?td.filter(c=>c.ts<lr).length:0;
     return `<div class="tiles"><div class="tile"><span>طلباتي اليوم</span><b>${fmt(td.length)}</b><small>طلب</small></div><div class="tile"><span>قبل التصفير</span><b>${fmt(bf)}</b><small>${lr>=t0?'صُفّر '+hm(lr):'لم يُصفّر اليوم'}</small></div><div class="tile"><span>بعد التصفير</span><b style="color:var(--ok)">${fmt(td.length-bf)}</b><small>الدفعة الحالية</small></div></div>`})()}
