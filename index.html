@@ -1042,7 +1042,7 @@ async function doLogin(){
       if(digits($('#lUser').value.trim())!==String(ad.user)||digits($('#lPass').value.trim())!==String(ad.pass))return err('اسم المستخدم أو كلمة المرور غير صحيحة');
       S.sess={role:'admin'};
     }else{
-      const phone=digits($('#lPhone').value).replace(/\D/g,''),pin=digits($('#lPin').value).trim();
+      const phone=enPhone($('#lPhone').value),pin=digits($('#lPin').value).trim();
       if(!phone)return err('اكتب رقم هاتفك');if(!pin)return err('اكتب الرقم السري');
       const snap=await R.child('workers').once('value');
       const w=Object.values(snap.val()||{}).find(x=>x.phone===phone);
@@ -1640,7 +1640,7 @@ function workerForm(id){
   const w=id?W(id):null;window._stg=new Set(w?.stages||[]);
   sheet(`<h2>${w?'تعديل بيانات الموظف':'إضافة موظف'}</h2><p class="sub" style="margin-bottom:14px">يدخل الموظف برقم هاتفه والرقم السري</p>
   <div class="f"><label for="wName">الاسم</label><input class="in" id="wName" value="${esc(w?.name||'')}"></div>
-  <div class="f"><label for="wPhone">رقم الهاتف</label><input class="in" id="wPhone" type="tel" inputmode="numeric" dir="ltr" value="${esc(w?.phone||'')}" placeholder="07xxxxxxxxx"></div>
+  <div class="f"><label for="wPhone">رقم الهاتف</label><input class="in" id="wPhone" type="tel" inputmode="numeric" dir="ltr" onblur="this.value=enPhone(this.value)" value="${esc(w?.phone||'')}" placeholder="07xxxxxxxxx"></div>
   <div class="f"><label for="wPin">الرقم السري</label><input class="in" id="wPin" inputmode="numeric" value="${esc(w?.pin||'')}" placeholder="4 إلى 6 أرقام"></div>
   <div class="f"><label>صلاحيات الموظف</label><div class="hint" style="margin:0 0 8px">اختر صلاحية واحدة أو أكثر. كل صلاحية تظهر للموظف خانة مستقلة</div>
     <div class="sub" style="margin-bottom:6px">مراحل الإنتاج — أجر لكل كتاب</div>
@@ -1652,7 +1652,7 @@ function workerForm(id){
 }
 function togStg(k,el){window._stg.has(k)?window._stg.delete(k):window._stg.add(k);el.classList.toggle('on')}
 async function saveWorker(id){
-  const name=$('#wName').value.trim(),phone=digits($('#wPhone').value).replace(/\D/g,''),pin=digits($('#wPin').value).trim();
+  const name=$('#wName').value.trim(),phone=enPhone($('#wPhone').value),pin=digits($('#wPin').value).trim();
   if(!name)return toast('اكتب اسم الموظف',true);if(phone.length<10)return toast('رقم الهاتف غير مكتمل',true);if(!/^\d{4,6}$/.test(pin))return toast('الرقم السري من 4 إلى 6 أرقام',true);
   if(!window._stg.size)return toast('اختر صلاحية واحدة على الأقل',true);
   if(Object.values(S.workers).some(x=>x.phone===phone&&x.id!==id))return toast('هذا الرقم مسجل لموظف آخر',true);
@@ -1978,7 +1978,8 @@ const RC_ORD=['الأول','الثاني','الثالث','الرابع','الخ�
 const RCK={mlz:{lst:'teachers',who:'الأستاذ',nw:'＋ أستاذ جديد',lbl:'ملازم'},sch:{lst:'schools',who:'المدرسة',nw:'＋ مدرسة جديدة',lbl:'وصولات مدرسة'}};
 const canMlz=()=>S.sess&&(S.sess.role==='admin'||(S.me&&(S.me.stages||[]).includes('entry')));
 const teacherList=(k='mlz')=>Object.values(S[RCK[k].lst]||{}).filter(t=>t&&t.name).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
-const enPhone=v=>digits(v).replace(/\D/g,'');
+/* رقم عراقي بصيغة 07xxxxxxxxx: يحذف المسافات والرموز، ويحوّل +964 / 00964 / 964 إلى 0، ويضيف 0 لرقم من 10 أرقام يبدأ بـ7 */
+const enPhone=v=>{let d=digits(v).replace(/\D/g,'');if(/^00964\d{10}$/.test(d))d='0'+d.slice(5);else if(/^964\d{10}$/.test(d))d='0'+d.slice(3);else if(/^9640\d{10}$/.test(d))d=d.slice(3);else if(/^7\d{9}$/.test(d))d='0'+d;return d};
 function copyTxt(t,msg){const done=()=>toast(msg||'نُسخ');
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(done).catch(()=>fb());else fb();
   function fb(){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:-1000px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast('تعذر النسخ',true)}ta.remove()}}
@@ -3294,7 +3295,7 @@ function vPrintStage(me){
   if(UI.bId)return vBundlePage(false);
   const list=Object.values(S.orders).filter(o=>unstarted(o)>0&&!o.bundleId).sort(natSort);const total=list.reduce((s,o)=>s+unstarted(o),0);
   const ob=openBundles(),bw=bundleWait();
-  return `${printTabs()}${lowBanner()}${printers().length?`<div class="hd" style="margin-bottom:6px"><h2>الطابعات</h2><span class="sub">${Object.keys(busyMap()).length} تطبع · ${printers().filter(p=>!busyMap()[prKey(p)]&&!prOff(p)).length} متاحة${printers().some(prOff)?` · ${printers().filter(p=>prOff(p)&&!busyMap()[prKey(p)]).length} خارج الخدمة`:''}</span></div>${printerBoard()}`:''}${ob.length?`<div class="hd"><div><h1>طلبات المدارس والبكجات</h1><div class="sub">${bw.books?`${fmt(bw.books)} كتاب بانتظار الطباعة · `:''}${bw.pk?`${fmt(bw.pk)} بكج · `:''}اضغط على الطلب لترى الصفوف والمواد</div></div></div>
+  return `${printTabs()}${printers().length?`<div class="hd" style="margin-bottom:6px"><h2>الطابعات</h2><span class="sub">${Object.keys(busyMap()).length} تطبع · ${printers().filter(p=>!busyMap()[prKey(p)]&&!prOff(p)).length} متاحة${printers().some(prOff)?` · ${printers().filter(p=>prOff(p)&&!busyMap()[prKey(p)]).length} خارج الخدمة`:''}</span></div>${printerBoard()}`:''}${ob.length?`<div class="hd"><div><h1>طلبات المدارس والبكجات</h1><div class="sub">${bw.books?`${fmt(bw.books)} كتاب بانتظار الطباعة · `:''}${bw.pk?`${fmt(bw.pk)} بكج · `:''}اضغط على الطلب لترى الصفوف والمواد</div></div></div>
   ${bw.noSub?`<div class="note warn" style="margin:-4px 0 10px">${bw.noSub} صف بكج لم تُضف مواده بعد. ادخل على الطلب ثم الصف، واضغط "إضافة مادة" ليظهر عدد الكتب</div>`:''}<div class="panel" style="margin-bottom:18px">${ob.map(bundleRow).join('')}</div>`:''}
   <div class="btn2"><button class="btn pri" onclick="orderForm()">+ إضافة كتاب للطباعة</button><button class="btn" onclick="bundleForm(true)">+ طباعة بكجات للمخزون</button><button class="btn" onclick="spSheet('nb')">+ طباعة دفاتر مدرسية للمخزون</button><button class="btn" onclick="spSheet('kr')">+ طباعة كراسات للمخزون</button></div>
   <div class="hd"><div><h1>بانتظار الطباعة</h1><div class="sub">${list.length?`${fmt(total)} بانتظار الطباعة في ${list.length} طلب`:'لا يوجد شيء بانتظارك الآن'}</div></div>
