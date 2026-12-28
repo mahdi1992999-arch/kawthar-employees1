@@ -476,6 +476,7 @@ textarea.in{padding:10px 12px;min-height:70px;resize:vertical}
 .sfgr.wait{color:var(--muted)}.nyl{opacity:.85}.nyr{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px dashed var(--line);font-size:13.5px}.nyr:last-child{border-bottom:0}.nyr b{flex:1;font-weight:600}.nyr span{font-weight:800;color:var(--muted)}.nyr em{font-style:normal;font-size:12px;background:#f1f5f9;border-radius:8px;padding:2px 8px;color:#475569;white-space:nowrap}.lgact{display:flex;gap:6px;margin-top:8px}.lgact .btn{flex:1}
 .acthero{background:linear-gradient(135deg,#065f46,#047857);color:#fff;border-radius:18px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.acthero>span{grid-column:1/-1;font-size:13px;opacity:.9}.acthero b{display:block;font-size:24px}.acthero small{opacity:.85;font-size:12px}
 .actl{display:grid;gap:8px}.actc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.actc>b{font-size:14px}.actc>div{display:flex;justify-content:space-between;margin-top:6px}.actc i{font-style:normal;font-weight:800;font-size:18px;color:var(--ok)}.actc small{color:var(--muted);font-size:12px}
+.retban.wait{background:#fef3c7;color:#92400e;display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:space-between}.retban.wait .btn{background:#fff}
 .retban{background:#fee2e2;color:#991b1b;border-radius:12px 12px 0 0;padding:6px 10px;font-size:13px;margin-bottom:-6px}
 .spr{display:grid;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.spr>*,.corkr>*,.rtr>*,.hvr>*,.hvn3>*{min-width:0}.spr .in{width:100%}#spSt{grid-template-columns:repeat(3,1fr)}#spSt .opt{min-width:0}
 .btn2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.btn2 .btn{min-width:0;white-space:normal;line-height:1.35;padding:10px 6px;font-size:13.5px}.stk-act .btn{min-width:0;white-space:normal;line-height:1.35}
@@ -1259,7 +1260,7 @@ const srcRow=adm=>e=>`<button class="row" data-q="${esc(srcLabel(e).toLowerCase(
 function ordersHead(){return `<div class="hd"><h1>الطلبات</h1><div style="display:flex;gap:6px"><button class="btn" onclick="bundleForm()">حسب الصفوف</button><button class="btn pri" onclick="orderForm()">طلب جديد</button></div></div>
   <div class="chips">${[['stock','المخزون'],['prints','المطبوعات'],['active','على الخط'],['done','منجزة'],['all','الكل'],['jobs','أوامر الطباعة'],['bundles','طلبات الرزم'],['src','حسب الجهة'],['subjects','مواد الصفوف']].map(([k,l])=>`<button class="chip ${UI.oFilter===k?'on':''}" onclick="UI.oFilter='${k}';${k==='prints'?'UI.pv=null;UI.pk=null;loadPLogs();':''}${k==='stock'?'UI.stv=null;UI.stk=null;UI.stkG=null;':''}render()">${l}</button>`).join('')}</div>`}
 function vAdminCo(){
-  const u=UI.per.unit,r=range(u,UI.per.anchor),st=coStats(r),t=['cur','lib','hist','all','cx','act'].includes(UI.coTab)?UI.coTab:'cur';libInit();const ln=libNew(),cxn=cxList().length;
+  const u=UI.per.unit,r=range(u,UI.per.anchor),st=coStats(r),t=['cur','lib','hist','all','cx','act'].includes(UI.coTab)?UI.coTab:'cur';libInit();const ln=libNew(),cxn=cxList().length+retWait().length;
   const byS={};coList().filter(c=>c.ts>=r.s&&c.ts<r.e).forEach(c=>{(byS[c.byName||'—']=byS[c.byName||'—']||{n:0,a:0}).n++;byS[c.byName||'—'].a+=+c.price||0});
   return `<div class="hd"><div><h1>طلبات الزبائن</h1><div class="sub">يضيفها التواصل الاجتماعي والمدير، ويُدخلها موظف الإدخال</div></div><button class="btn pri" onclick="coForm()">+ إضافة طلب</button></div>
   ${coSearchBox('admin')}<div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
@@ -2040,13 +2041,13 @@ const fsLinked=()=>!!(LIB.fs&&LIB.user);
 const fsUrl=c=>c&&c.fsId?TRACK_URL+c.fsId:'';
 function fsNewId(){try{if(LIB.fs)return LIB.fs.collection(FS_COLL).doc().id}catch(e){}const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';let s='';const r=crypto.getRandomValues(new Uint8Array(20));r.forEach(x=>s+=a[x%62]);return s}
 function fsDocOf(c){const d=c.out&&c.bid&&(S.cbatches||{})[c.bid]?batchDeliv(S.cbatches[c.bid]):curDeliv(),th=new Date(+d).setHours(9,0,0,0),now=Date.now();
-  const st=c.cx||c.ret?'cancelled':(c.out&&now>=th)?'delivering':'pending';
-  return {source:'press',pressId:c.id,pressCode:c.code||null,studentName:c.name||'',studentPhone:c.phone||'',altPhone:c.phone2||null,province:c.gov||'',district:c.city||'',landmark:c.addr2||'',address:c.address||'',
-    items:coLines(c),totalPrice:+c.price||0,createdAt:c.ts||now,status:st,processingAt:(c.reg||c.out)?(c.regTs||c.outTs||c.ts||now):null,deliveringThresholdAt:th,deliveringAt:st==='delivering'?th:null,returned:!!c.ret,cancelledAt:c.cx||null}}
+  const st=c.cx||c.ret?'cancelled':'pending';/* قيد التوصيل يُحسب عند العرض من processingAt + deliveringThresholdAt — وتم التوصيل/التأجيل/الإلغاء عند التوصيل بيد المكتبة (libStatus) */
+  return {source:'press',addedBy:c.byName||(c.by==='admin'?'المدير':''),enteredBy:c.regByName||'',pressId:c.id,pressCode:c.code||null,studentName:c.name||'',studentPhone:c.phone||'',altPhone:c.phone2||null,province:c.gov||'',district:c.city||'',landmark:c.addr2||'',address:c.address||'',
+    items:coLines(c),totalPrice:+c.price||0,createdAt:c.ts||now,status:st,processingAt:(c.reg||c.out)?(c.regTs||c.outTs||c.ts||now):null,deliveringThresholdAt:th,returned:!!c.ret,cancelledAt:c.cx||null}}
 let FSH=null;const fsH=()=>{if(!FSH){try{FSH=JSON.parse(localStorage.getItem(FSH_KEY)||'{}')}catch(e){FSH={}}}return FSH};
 const fsHSave=()=>{try{localStorage.setItem(FSH_KEY,JSON.stringify(FSH||{}))}catch(e){}};
 async function fsPush(c){if(!fsLinked()||!c||!c.fsId)return false;const doc=fsDocOf(c),h=JSON.stringify(doc),H=fsH();if(H[c.id]&&H[c.id].h===h)return true;
-  try{await LIB.fs.collection(FS_COLL).doc(c.fsId).set(doc);H[c.id]={f:c.fsId,h,t:Date.now()};fsHSave();return true}catch(e){console.warn('fsPush',e);return false}}
+  try{await LIB.fs.collection(FS_COLL).doc(c.fsId).set(doc,{merge:true});H[c.id]={f:c.fsId,h,t:Date.now()};fsHSave();return true}catch(e){console.warn('fsPush',e);return false}}
 let FSB=false;
 async function fsSweep(){if(FSB||!fsLinked()||!S.corders)return;FSB=true;
   try{const since=Date.now()-6*864e5,H=fsH();
@@ -2229,7 +2230,7 @@ function cxDone(id){const c=S.corders[id];if(!c)return;
 /* ═════════ الطلبات الفعلية (للمدير): خرجت للتوصيل بالتصفير، بدون الراجع والملغى (الممسوح محذوف أصلاً) ═════════ */
 function vActual(){const P=UI.actP||'month',r=P==='all'?null:range(P,new Date()),inP=ts=>!r||(ts>=r.s&&ts<r.e);
   const sec={a:{n:'البكجات والكتب والدفاتر والكراسات',c:0,m:0,lib:0,libm:0},m:{n:'طلبات الملازم',c:0,m:0},s:{n:'طلبات المدارس',c:0,m:0}};let ret=0,retm=0,cx=0,sent=0;
-  coList().forEach(c=>{if(!c.out)return;const ts=c.outTs||c.ts;if(!inP(ts))return;sent++;if(c.ret){ret++;retm+=+c.price||0;return}if(c.cx){cx++;return}
+  coList().forEach(c=>{if(!c.out)return;const ts=c.outTs||c.ts;if(!inP(ts))return;sent++;if(c.ret||pcxOf(c)){ret++;retm+=+c.price||0;return}if(c.cx){cx++;return}
     const k=c.type==='mlz'?'m':c.type==='sch'?'s':'a';sec[k].c++;sec[k].m+=+c.price||0});
   Object.values(LIB.reg||{}).forEach(x=>{if(!x.out)return;const ts=x.outTs||x.ts;if(!inP(ts))return;sent++;sec.a.c++;sec.a.lib++;sec.a.m+=+x.total||0;sec.a.libm+=+x.total||0});
   const tc=sec.a.c+sec.m.c+sec.s.c,tm=sec.a.m+sec.m.m+sec.s.m;
@@ -2237,10 +2238,13 @@ function vActual(){const P=UI.actP||'month',r=P==='all'?null:range(P,new Date())
   <section class="acthero"><span>الطلبات الفعلية — ${{day:'اليوم',week:'هذا الأسبوع',month:'هذا الشهر',year:'هذه السنة',all:'كل المدة'}[P]}</span><div><b>${fmt(tc)}</b><small>طلب وصل للزبون</small></div><div><b>${money(tm)}</b><small>المجموع الكلي</small></div></section>
   <div class="actl">${Object.values(sec).map(x=>`<div class="actc"><b>${x.n}</b><div><span><i>${fmt(x.c)}</i> طلب</span><span><i>${money(x.m)}</i></span></div>${x.lib!=null&&x.lib?`<small>منها المكتبة ${fmt(x.lib)} طلب — ${money(x.libm)}</small>`:''}</div>`).join('')}</div>
   <div class="note" style="margin-top:10px">خرج للتوصيل ${fmt(sent)} طلب — منها <b>راجع ${fmt(ret)}</b>${ret?` (${money(retm)})`:''}${cx?` · ملغى ${fmt(cx)}`:''}. الطلبات الممسوحة لا تُحسب. التاريخ حسب يوم التصفير.</div>`}
-function cxView(mode){const L=cxList().filter(c=>mode!=='social'||!isRc(c)),RT=coList().filter(c=>c.ret&&(mode!=='social'||!isRc(c))).sort((a,b)=>b.ret.ts-a.ret.ts),t=UI.cxT==='ret'?'ret':'cx';
-  const sw=`<div class="chips" style="margin-bottom:10px"><button class="chip ${t==='cx'?'on':''}" onclick="UI.cxT='cx';render()">❌ الملغية <span>${L.length}</span></button><button class="chip ${t==='ret'?'on':''}" onclick="UI.cxT='ret';render()">↩️ الراجعة <span>${RT.length}</span></button></div>`;
+const pcxOf=c=>(LIB.pcx||{})[c.id];
+const retWait=()=>coList().filter(c=>pcxOf(c)&&!c.ret);
+function cxView(mode){const L=cxList().filter(c=>mode!=='social'||!isRc(c)),RT=coList().filter(c=>(c.ret||pcxOf(c))&&(mode!=='social'||!isRc(c))).sort((a,b)=>(!a.ret-!b.ret)||((b.ret?b.ret.ts:pcxOf(b).at)-(a.ret?a.ret.ts:pcxOf(a).at))),t=UI.cxT==='ret'?'ret':'cx',rw=RT.filter(c=>!c.ret).length;
+  const sw=`<div class="chips" style="margin-bottom:10px"><button class="chip ${t==='cx'?'on':''}" onclick="UI.cxT='cx';render()">❌ الملغية <span>${L.length}</span></button><button class="chip ${t==='ret'?'on':''}" onclick="UI.cxT='ret';render()">↩️ الراجعة <span>${RT.length}</span>${rw?` <i class="nbdg">${rw}</i>`:''}</button></div>`;
   if(t==='ret')return sw+`<div class="osec"><b>الطلبات الراجعة</b><i>${RT.length}</i></div><div class="sub" style="margin:-4px 2px 8px">الطلبات التي رفضها الزبون ورجعت للمخزون — الأحدث أولاً</div>`
-    +(RT.length?RT.slice(0,200).map((c,i)=>CW(i,`<div class="retban">↩️ راجع — أرجعه <b>${esc(c.ret.byName||'')}</b> ${DAY_AR[new Date(c.ret.ts).getDay()]} ${dm(c.ret.ts)} ${hm(c.ret.ts)}</div>`+coCard(c,mode))).join(''):'<div class="panel"><div class="empty">لا توجد طلبات راجعة</div></div>');
+    +(RT.length?RT.slice(0,200).map((c,i)=>{const px=pcxOf(c);return CW(i,(c.ret?`<div class="retban">↩️ راجع — وصل · أدخله <b>${esc(c.ret.byName||'')}</b> ${DAY_AR[new Date(c.ret.ts).getDay()]} ${dm(c.ret.ts)} ${hm(c.ret.ts)}${px?' · <small>ألغته المكتبة: الزبون رفض</small>':''}</div>`
+      :`<div class="retban wait">⏳ ملغى من المكتبة — الزبون رفض ولم يستلم · بانتظار وصول الراجع${px.by?` · <small>${esc(px.by)} ${px.at?dm(px.at):''}</small>`:''}${mode!=='social'&&stkCan()?`<button class="btn sm" onclick="retSheet();setTimeout(()=>retOrder('${c.id}'),120)">↩️ وصل — أضفه للمخزون</button>`:''}</div>`)+coCard(c,mode))}).join(''):'<div class="panel"><div class="empty">لا توجد طلبات راجعة</div></div>');
   return sw+`<div class="osec cx"><b>الطلبات الملغية</b><i>${L.length}</i></div><div class="sub" style="margin:-4px 2px 8px">${mode==='social'?'تستطيع التراجع عن الإلغاء قبل التصفير، وقبل أن يؤكده موظف الإدخال':'ألغِ الطلب في برنامج التوصيل إن كان مُدخلاً، ثم اضغط "تم الإلغاء" فيُمسح من البرنامج'}</div>`
    +(L.length?L.map((c,i)=>CW(i,coCard(c,mode))).join(''):'<div class="panel"><div class="empty">لا توجد طلبات ملغية</div></div>')}
 function wipeCo(){const n=coList().length;closeSheet();
@@ -2659,6 +2663,7 @@ function libInit(){if(LIB.app||!libOk())return;
   }catch(e){LIB.err=e.message;LIB.ready=true}}
 function libStop(){if(LIB.unsub){try{LIB.unsub()}catch(e){}LIB.unsub=null}LIB.orders={}}
 function libListen(){libStop();LIB.err='';
+  if(LIB.unsPcx)try{LIB.unsPcx()}catch(e){}LIB.unsPcx=LIB.fs.collection(FS_COLL).where('libStatus','==','cancelled').onSnapshot(sn=>{const m={};sn.docs.forEach(d=>{const x=d.data();if(x.pressId)m[x.pressId]={at:x.libAt||0,by:x.libBy||''}});LIB.pcx=m;render()},e=>console.warn('pcx',e));
   if(LIB.unsSched)try{LIB.unsSched()}catch(e){}LIB.unsSched=LIB.fs.collection('settings').doc('deliverySchedule').onSnapshot(d=>{if(d.exists)LIB.sched=d.data()},()=>{});
   /* كل طلب يظهر في المكتبة «جديد» يصل هنا — بما فيها طلبات متاجر الأساتذة والطلبات التي فيها مشكلة. مصدران: كل طلب حالته pending + آخر 150 طلب (مهما كانت حالته) — حتى لا يفوت طلب حالته مختلفة لكنه يظهر "جديد" في المكتبة */
   const A={},B={},ms=v=>v&&typeof v==='object'?(v.toMillis?v.toMillis():(v.seconds?v.seconds*1000:0)):(+v||0);
@@ -2901,7 +2906,7 @@ function rqLine(x,o){const qty=+x.qty||0;
 function vEntry(me){
   const r=range('day',new Date()),tl=logsOf(me.id).filter(l=>l.stage==='entry'&&inR(l,r)),earn=tl.reduce((s,l)=>s+l.amount,0);
   if(UI.eTab==='cur')UI.eTab='orders';
-  const t=['orders','lib','hist','all','cx'].includes(UI.eTab)?UI.eTab:'orders';libInit();const cxn=cxList().length;
+  const t=['orders','lib','hist','all','cx'].includes(UI.eTab)?UI.eTab:'orders';libInit();const cxn=cxList().length+retWait().length;
   const pend=pendAll(),done=doneAll(),ln=libNewList().length;
   const resetBar=`<div class="dvbar rst"><span>الدفعة الحالية — التوصيل <b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</span><span class="rsbtns">${lastReset()&&canLate()?`<button class="btn sm2" onclick="undoReset()" title="الرجوع بالتصفير">↩️ رجوع</button>`:''}<button class="btn danger resetb sm2" onclick="resetBatch()">تصفير</button></span></div>`;
   return `<div class="hd"><div><h1>إدخال الطلبات</h1><div class="sub">أدخل الطلب في برنامج التوصيل ثم اضغط "تم الإدخال"</div></div>
