@@ -2687,7 +2687,7 @@ function libThreshold(createdAt){const sc=LIB.sched||LIB_SCHED_DEF,int=(x,d)=>Nu
   const t=new Date(ds);t.setDate(t.getDate()+days);t.setHours(8,0,0,0);return t.getTime()}
 const libList=()=>Object.values(LIB.orders).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
 const libNew=()=>LIB.user?libList().length:0;
-const libKind=it=>{const b=it.bookId||'';return b.startsWith('pkg_')?['pkg','بكج','📦']:b.startsWith('subj_')?['subj','كتاب','📗']:b.startsWith('nb_')?['nb','دفتر','📓']:['mlz','ملزمة','📕']};
+const libKind=it=>{const b=it.bookId||'';return b.startsWith('pkg_')?['pkg','بكج','📦']:b.startsWith('subj_')?['subj','كتاب','📗']:b.startsWith('nb_')?['nb','دفتر','📓']:b.startsWith('wb_')?['wb','كراسة','📔']:['mlz','ملزمة','📕']};
 /* مطابقة مواد طلب المكتبة مع مخزون المطبعة (الصف والمادة واسم الدفتر) */
 const arNorm=x=>String(x||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\u0600-\u06FFA-Za-z0-9]+/g,' ').trim();
 const gNorm=x=>arNorm(x).split(' ').map(w=>w.replace(/^ال(?=..)/,'')).join('');
@@ -2695,7 +2695,7 @@ const libGrade=t=>{const n=gNorm(t);return n?GRADES.find(g0=>gNorm(g0)===n)||nul
 const libSubj=(g0,t)=>{const n=gNorm(t),x=subjOf(g0).find(z=>gNorm(z.n)===n);return x?x.n:null};
 function libNb(t){const n=gNorm(t);if(!n)return null;const all=nbStock(true);return all.find(x=>gNorm(x.title)===n)||all.find(x=>{const m=gNorm(x.title);return m&&(n.includes(m)||m.includes(n))})||null}
 function libParse(o){const pk={},sg={},nb={},un=[];
-  (o.items||[]).forEach(it=>{const q=+it.qty||0;if(!(q>0))return;const k=libKind(it)[0];if(k==='mlz')return;
+  (o.items||[]).forEach(it=>{const q=+it.qty||0;if(!(q>0))return;const k=libKind(it)[0];if(k==='mlz'||k==='wb')return;
     const raw=String(it.title||'').replace(/^[^\u0600-\u06FFA-Za-z0-9]+/,'').trim(),pr=raw.split(/\s+[—–-]\s+/);
     if(k==='pkg'){const g0=libGrade(pr[pr.length-1]);if(g0)pk[g0]=(pk[g0]||0)+q;else un.push(raw)}
     else if(k==='subj'){const g0=pr.length>1?libGrade(pr[pr.length-1]):null,t=g0&&libSubj(g0,pr.slice(0,-1).join(' '));if(t){const kk=gKey(g0)+'__'+prKey(t);sg[kk]={grade:g0,title:t,qty:((sg[kk]||{}).qty||0)+q}}else un.push(raw)}
@@ -2706,10 +2706,10 @@ function libParse(o){const pk={},sg={},nb={},un=[];
 function libStockEach(fn){Object.values(LIB.reg||{}).forEach(r=>{if(r.pk||r.sg||r.nb)fn(r,'out')});
   if(LIB.user)libList().forEach(o=>{if(!LIB.reg[o.id])fn(libParse(o),'res')})}
 function libText(o){const its=o.items||[],cd=libCode(o.id,o),L=['📚 مكتبة الكوثر'+(cd?` — رقم الطلب ${cd}`:''),'————————————————',`👤 ${o.studentName||''}`,''];
-  ['pkg','subj','mlz','nb'].forEach(k=>{const g=its.filter(it=>libKind(it)[0]===k);if(g.length){g.forEach(it=>L.push(`${libKind(it)[2]} ${it.qty} × ${it.title} — ${((+it.price||0)*(+it.qty||0)).toLocaleString()} د.ع`));L.push('')}});
+  ['pkg','subj','mlz','nb','wb'].forEach(k=>{const g=its.filter(it=>libKind(it)[0]===k);if(g.length){g.forEach(it=>L.push(`${libKind(it)[2]} ${it.qty} × ${it.title} — ${((+it.price||0)*(+it.qty||0)).toLocaleString()} د.ع`));L.push('')}});
   L.push(`🚚 التوصيل: ${o.deliveryFee?(+o.deliveryFee).toLocaleString()+' د.ع':'مجاني'}`);L.push(`💰 المبلغ الكلي: ${(+o.totalPrice||0).toLocaleString()} د.ع`);L.push('————————————————');
   L.push(`📍 العنوان: ${o.province||''} - ${o.district||''}`);if(o.landmark)L.push(`📌 أقرب نقطة دالّة: ${o.landmark}`);
-  L.push(`📞 رقم الهاتف: ${o.phone||o.studentPhone||''}`);if(o.altPhone)L.push(`📞 رقم هاتف آخر: ${o.altPhone}`);
+  L.push(`📞 رقم الهاتف: ${o.phone||o.studentPhone||''}`);if(o.altPhone)L.push(`📞 رقم هاتف آخر: ${o.altPhone}`);if(o.notes)L.push(`📝 ملاحظة: ${o.notes}`);
   L.push('————————————————');L.push(`🕒 ${new Date(o.createdAt||Date.now()).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'})}`);return L.join('\n')}
 function libCopy(id){const o=LIB.orders[id];if(o)copyTxt(libText(o),'نُسخ الطلب — لا يتغير شيء حتى تضغط "تم الإدخال"')}
 /* رقم الطلب لطلبات المكتبة: من نفس تسلسل أرقام طلبات الزبائن (00001…)، ويُكتب أيضاً داخل الطلب في برنامج المكتبة (pressCode) */
@@ -2727,7 +2727,7 @@ async function libAssign(){if(!LIB.user||!S.sess)return;
       LIB.fs.collection('orders').doc(id).update({pressCode:code}).catch(()=>{});
     }catch(e){}finally{delete LIB.assigning[id]}}}
 const libSnap=o=>({studentName:o.studentName||'',phone:o.phone||o.studentPhone||'',altPhone:o.altPhone||'',province:o.province||'',district:o.district||'',landmark:o.landmark||'',
-  items:(o.items||[]).map(it=>({bookId:it.bookId||'',title:it.title||'',qty:+it.qty||0,price:+it.price||0})),deliveryFee:+o.deliveryFee||0,totalPrice:+o.totalPrice||0,createdAt:o.createdAt||0,deliveringThresholdAt:o.deliveringThresholdAt||0,externalPlatform:o.externalPlatform||''});
+  items:(o.items||[]).map(it=>({bookId:it.bookId||'',title:it.title||'',qty:+it.qty||0,price:+it.price||0})),deliveryFee:+o.deliveryFee||0,totalPrice:+o.totalPrice||0,createdAt:o.createdAt||0,deliveringThresholdAt:o.deliveringThresholdAt||0,externalPlatform:o.externalPlatform||'',source:o.source||'',promoterName:o.promoterName||'',notes:o.notes||''});
 LIB.full={};
 function libFull(x){if(x.o)return x.o;if(LIB.full[x.id])return LIB.full[x.id];
   if(LIB.user&&LIB.full[x.id]!==0){LIB.full[x.id]=0;LIB.fs.collection('orders').doc(x.id).get().then(d=>{if(d.exists){LIB.full[x.id]=libSnap(d.data());render()}}).catch(()=>{})}return null}
@@ -2737,17 +2737,18 @@ function libBody(o,id){const its=o.items||[],ph=o.phone||o.studentPhone||'',th=o
     <div class="co-ph"><span dir="ltr">${esc(ph)}</span><button class="btn sm" onclick="copyTxt('${esc(ph)}','نُسخ الرقم')">نسخ الرقم</button></div>
     ${o.altPhone?`<div class="co-ph"><span dir="ltr">${esc(o.altPhone)}</span><button class="btn sm" onclick="copyTxt('${esc(o.altPhone)}','نُسخ الرقم')">رقم آخر</button></div>`:''}
     <ul class="co-l">${its.map(it=>{const k=libKind(it);return `<li><span class="gt ${k[0]==='pkg'?'pkg':'mix'}">${k[1]}</span> ${esc(it.title||'')} <b>× ${fmt(+it.qty||0)}</b> <small class="muted">${fmt((+it.price||0)*(+it.qty||0))}</small></li>`}).join('')}</ul>
-    <div class="co-a">📍 ${esc([o.province,o.district].filter(Boolean).join(' - '))}${o.landmark?' — '+esc(o.landmark):''}</div>`}
+    <div class="co-a">📍 ${esc([o.province,o.district].filter(Boolean).join(' - '))}${o.landmark?' — '+esc(o.landmark):''}</div>${o.notes?`<div class="co-a">📝 ${esc(o.notes)}</div>`:''}`}
+const libPromTag=o=>o&&o.source==='promoter'?` <span class="cot" style="background:#fbf5e6;color:#7a5a17">🎯 مروّج: ${esc(o.promoterName||'')}</span>`:'';
 const libWhen=t=>t?(dk(t)===dk(Date.now())?'اليوم':DAY_AR[new Date(t).getDay()]+' '+dm(t))+' '+hm(t):'';
 function libCard(o){const b=LIB.busy[o.id];
-  return `<div class="co unreg lco"><div class="co-h"><div><b class="co-n">${esc(o.studentName||'—')}</b> <span class="cot lib">مكتبة${o.externalPlatform?' · '+esc(o.externalPlatform):''}</span>${o.fulfillment==='teacher'?` <span class="cot" style="background:#fef3c7;color:#92400e">يوصّله الأستاذ ${esc(o.fulfillmentTeacherName||'')}</span>`:''}${o.hasProblem?' <span class="cot" style="background:#fee2e2;color:#b91c1c">⚠️ فيه مشكلة</span>':''}</div><div class="co-p">${money(+o.totalPrice||0)}</div></div>
+  return `<div class="co unreg lco"><div class="co-h"><div><b class="co-n">${esc(o.studentName||'—')}</b> <span class="cot lib">مكتبة${o.externalPlatform?' · '+esc(o.externalPlatform):''}</span>${libPromTag(o)}${o.fulfillment==='teacher'?` <span class="cot" style="background:#fef3c7;color:#92400e">يوصّله الأستاذ ${esc(o.fulfillmentTeacherName||'')}</span>`:''}${o.hasProblem?' <span class="cot" style="background:#fee2e2;color:#b91c1c">⚠️ فيه مشكلة</span>':''}</div><div class="co-p">${money(+o.totalPrice||0)}</div></div>
     <div class="co-by"><span>حُجز ${libWhen(o.createdAt)}</span><span class="cst no">جديد — لم يُدخل</span></div>
     ${libBody(o,o.id)}
     ${(()=>{const u=libParse(o).un;return u.length?`<div class="co-w">لن يُخصم من المخزون (غير موجود في مخزون المطبعة): ${esc(u.join('، '))}</div>`:''})()}
     <div class="co-act"><button class="btn sm dlb" onclick="dlCopy('${o.id}',1)">📋 نسخ للتوصيل</button><button class="btn sm" onclick="libCopy('${o.id}')">نسخ الطلب</button><button class="btn sm danger" onclick="libCancel('${o.id}')">مسح</button><button class="btn regb" ${b?'disabled':''} onclick="libReg('${o.id}')">${b?'جارٍ الحفظ…':'تم الإدخال'}</button></div></div>`}
 function libCopyReg(id){const x=LIB.reg[id],o=x&&libFull(x);if(o)copyTxt(libText({...o,id}),'نُسخ الطلب');else toast('جارٍ جلب التفاصيل…')}
 function libRegCard(x){const mine=S.sess.role==='admin'||x.by===S.me?.id,o=libFull(x);
-  return `<div class="co reg lco"><div class="co-h"><div><b class="co-n">${esc(x.name||'—')}</b> <span class="cot lib">مكتبة</span></div><div class="co-p">${money(+x.total||0)}</div></div>
+  return `<div class="co reg lco"><div class="co-h"><div><b class="co-n">${esc(x.name||'—')}</b> <span class="cot lib">مكتبة</span>${libPromTag(o)}</div><div class="co-p">${money(+x.total||0)}</div></div>
     <div class="co-by">${o&&o.createdAt?`<span>حُجز ${libWhen(o.createdAt)}</span>`:''}<span class="cst ok">✓ ${x.out?'أُدخل · خرج بالتصفير':'تم الإدخال'} — ${esc(x.byName||'')} ${hm(x.ts)}</span></div>
     ${o?libBody(o,x.id):'<div class="co-dv muted">جارٍ جلب تفاصيل الطلب…</div>'}
     <div class="co-act">${o?`<button class="btn sm dlb" onclick="dlCopy('${x.id}',1)">📋 نسخ للتوصيل</button><button class="btn sm" onclick="libCopyReg('${x.id}')">نسخ الطلب</button>`:''}${mine&&!x.out?`<button class="btn sm danger" onclick="libCancel('${x.id}')">مسح</button><button class="btn sm" onclick="libUnreg('${x.id}')">↩ إرجاع إلى الطلبات</button>`:''}</div></div>`}
