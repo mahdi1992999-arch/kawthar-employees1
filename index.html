@@ -2036,6 +2036,28 @@ const coKr=c=>Object.values(c.krs||{}).filter(x=>+x.qty>0).sort((a,b)=>KRS.index
 function coLbl(c){if(isRc(c))return RCK[c.type].lbl;const a=[];if(coPk(c).length)a.push('بكج');if(coSg(c).length)a.push('مفرد');const b=a.length?['كتب · '+a.join(' + ')]:[];if(coNb(c).length)b.push('دفاتر');if(coKr(c).length)b.push('كراسات');return b.join(' + ')||'طلب'}
 function coLines(c){if(isRc(c)){const a=rcAmts(c);return [`${c.type==='sch'?(/^مدرس/.test(c.name)?'وصولات':'وصولات مدرسة'):'ملازم الأستاذ'} ${c.name}: ${fmt(a.length)} وصل (${a.map(fmt).join(' + ')})`]}return [...coNb(c).map(x=>`${/^دفتر/.test(x.title)?'':'دفتر '}${x.title} (${x.pages} صفحة) × ${fmt(x.qty)}`),...coKr(c).map(x=>`${krT(x.title)} (${x.stage}) × ${fmt(x.qty)}`),...coPk(c).map(([g0,n])=>`بكج ${g0} × ${fmt(n)}`),...coSg(c).map(x=>`${x.title} (${x.grade}) × ${fmt(x.qty)}`)]}
 const IQ_GOV=['بغداد','البصرة','نينوى','أربيل','النجف','كربلاء','بابل','ذي قار','ميسان','واسط','الديوانية','المثنى','ديالى','الأنبار','صلاح الدين','كركوك','السليمانية','دهوك','حلبجة'];
+
+/* ═════ محافظات ومناطق «مدن» (تُحدَّث من أداة مدن ← settings/modonGeo) — حتى يُكتب الطلب كما يريده مدن ═════ */
+const MD_ALIAS={'بغداد':1,'كربلاء':2,'الانبار':3,'بابل':4,'البصره':5,'دهوك':6,'ديالي':7,'اربيل':8,'كركوك':9,'ميسان':10,'المثني':11,'النجف':12,'نينوي':13,'الديوانيه':14,'القادسيه':14,'صلاح الدين':15,'السليمانيه':16,'حلبجه':16,'ذي قار':17,'واسط':18};
+const mdN=t=>String(t||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
+let MDG=null;try{MDG=JSON.parse(localStorage.getItem('kwMdGeo')||'null')}catch(e){}
+let mdGeoAsked=false;
+function mdGeoRefresh(){if(mdGeoAsked||!(typeof LIB!=='undefined'&&LIB.fs))return;mdGeoAsked=true;
+  LIB.fs.collection('settings').doc('modonGeo').get().then(d=>{if(!d.exists)return;const x=d.data();if(MDG&&MDG.at===x.at)return;
+    let rg={};try{rg=typeof x.regions==='string'?JSON.parse(x.regions):(x.regions||{})}catch(e){}
+    MDG={at:x.at,cities:x.cities||[],regions:rg};try{localStorage.setItem('kwMdGeo',JSON.stringify(MDG))}catch(e){}}).catch(()=>{mdGeoAsked=false})}
+function mdCityId(gov){return MD_ALIAS[mdN(gov)]||0}
+function mdRegs(gov){const id=mdCityId(gov);return id&&MDG&&MDG.regions?(MDG.regions[id]||MDG.regions[String(id)]||[]):[]}
+function mdCityField(c){mdGeoRefresh();const list=mdRegs(c?.gov||'');
+  if(!list.length)return `<input class="in" id="coCity" value="${esc(c?.city||'')}" placeholder="المدينة / القضاء / المنطقة">`;
+  const cur=String(c?.mreg||''),cn=mdN(c?.city||'');let has=false;
+  const ops=list.map(r=>{const sel=(cur&&String(r[0])===cur)||(!cur&&cn&&mdN(r[1])===cn);if(sel)has=true;return `<option value="${esc(r[1])}" data-id="${esc(r[0])}" ${sel?'selected':''}>${esc(r[1])}</option>`}).join('');
+  return `<select class="in" id="coCity"><option value="">القضاء / المنطقة (حسب مدن)</option>${ops}${!has&&c?.city?`<option value="${esc(c.city)}" selected>${esc(c.city)} (غير موجود في مدن)</option>`:''}</select>`}
+function mdOnGov(){const el=$('#coCity');if(!el)return;const w=document.createElement('div');w.innerHTML=mdCityField({gov:($('#coGov')||{}).value||'',city:el.tagName==='INPUT'?el.value:''});el.replaceWith(w.firstElementChild)}
+function mdSel(){const el=$('#coCity'),g=($('#coGov')||{}).value||'';if(!el||el.tagName!=='SELECT')return {mcity:null,mreg:null};const o=el.selectedOptions[0];return {mcity:mdCityId(g)||null,mreg:(o&&o.dataset.id)||null}}
+/* بعد «تم الإدخال»: اختياري — إرسال الطلب تلقائياً لمدن (يُرسل من أداة مدن ← قائمة الطلبات المنتظرة) */
+function mdAskSend(name,fn){if(typeof LIB==='undefined'||!LIB.fs)return;
+  ask('📤 إرسال إلى مدن؟',`هل تريد إرسال طلب <b>${esc(name||'')}</b> إلى مدن تلقائياً؟<br><small class="muted">اختر «لا» إذا أدخلته بيدك في مدن.</small>`,'📤 نعم، أرسله لمدن',async()=>{try{await fn();toast('📤 أُضيف لقائمة الإرسال لمدن')}catch(e){toast('تعذر: '+(e.message||''),true)}},false,'لا، أدخلته بيدي')}
 /* المبلغ: صفر أو 1000 فما فوق — ما ينقبل 1 أو 10 أو 100 */
 function priceErr(raw,lbl='السعر'){raw=String(raw??'').trim();if(raw==='')return 'اكتب '+lbl+' (صفر إذا مجاني)';const n=Math.floor(toNum(raw));
   if(!(n>=0))return lbl+' غير صحيح';if(n>0&&n<1000)return `${lbl} ${fmt(n)} غلط — أقل مبلغ 1,000 دينار (أو صفر)`;return ''}
@@ -2046,8 +2068,8 @@ function phHint(el){const n=el.value.length,h=el.parentNode.querySelector('.ph-h
 function coCheckContact(who){const phone=enPhone($('#coPhone').value),p2=enPhone(($('#coPhone2')||{}).value||''),gov=($('#coGov')||{}).value||'',city=(($('#coCity')||{}).value||'').trim().replace(/\s+/g,' '),det=$('#coAddr').value.trim().replace(/\s+/g,' ');
   if(!phone)return {err:'اكتب رقم '+who};if(phone.length!==11)return {err:`رقم ${who} لازم يكون 11 رقم بالضبط — هسه ${phone.length} ${phone.length<11?'(ناقص)':'(زايد)'}`};if(!/^07\d{9}$/.test(phone))return {err:'رقم '+who+' لازم يبدأ بـ 07'};
   if(p2){if(p2.length!==11)return {err:`الرقم الثاني لازم يكون 11 رقم بالضبط — هسه ${p2.length}`};if(!/^07\d{9}$/.test(p2))return {err:'الرقم الثاني لازم يبدأ بـ 07'};if(p2===phone)return {err:'الرقم الثاني نفس الرقم الأول'}}
-  if(!gov)return {err:'اختار المحافظة'};if(city.length<2)return {err:'اكتب المدينة أو المنطقة'};
-  return {phone,phone2:p2||null,gov,city,addr2:det||null,address:[gov,city,det].filter(Boolean).join(' — ')}}
+  if(!gov)return {err:'اختار المحافظة'};if(city.length<2)return {err:$('#coCity')&&$('#coCity').tagName==='SELECT'?'اختار القضاء أو المنطقة':'اكتب المدينة أو المنطقة'};
+  const M=mdSel();return {phone,phone2:p2||null,gov,city,addr2:det||null,address:[gov,city,det].filter(Boolean).join(' — '),mcity:M.mcity,mreg:M.mreg}}
 /* ═════════ رابط تتبع الطلب للزبون — يُخزَّن الطلب في موقع المكتبة (Firestore: pressOrders/{fsId}) ═════════
    الزبون يفتح alkwther.github.io/Manast-Alkwther/#p=fsId ويرى: قيد التنفيذ ← قيد التجهيز (بعد "تم الإدخال") ← قيد التوصيل (9 صباح يوم التوصيل) ← تم التسليم
    المزامنة تلقائية من أي جهاز مربوط بحساب المكتبة: يكتب فقط ما تغيّر (ذاكرة محلية للبصمة) — ولا تُقرأ أي بيانات من المكتبة */
@@ -2057,7 +2079,7 @@ const fsUrl=c=>c&&c.fsId?TRACK_URL+c.fsId:'';
 function fsNewId(){try{if(LIB.fs)return LIB.fs.collection(FS_COLL).doc().id}catch(e){}const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';let s='';const r=crypto.getRandomValues(new Uint8Array(20));r.forEach(x=>s+=a[x%62]);return s}
 function fsDocOf(c){const d=c.out&&c.bid&&(S.cbatches||{})[c.bid]?batchDeliv(S.cbatches[c.bid]):curDeliv(),th=new Date(+d).setHours(9,0,0,0),now=Date.now();
   const st=c.cx||c.ret?'cancelled':'pending';/* قيد التوصيل يُحسب عند العرض من processingAt + deliveringThresholdAt — وتم التوصيل/التأجيل/الإلغاء عند التوصيل بيد المكتبة (libStatus) */
-  return {source:'press',addedBy:c.byName||(c.by==='admin'?'المدير':''),enteredBy:c.regByName||'',pressId:c.id,pressCode:c.code||null,studentName:c.name||'',studentPhone:c.phone||'',altPhone:c.phone2||null,province:c.gov||'',district:c.city||'',landmark:c.addr2||'',address:c.address||'',
+  return {source:'press',addedBy:c.byName||(c.by==='admin'?'المدير':''),enteredBy:c.regByName||'',pressId:c.id,pressCode:c.code||null,studentName:c.name||'',studentPhone:c.phone||'',altPhone:c.phone2||null,province:c.gov||'',district:c.city||'',receipts:isRc(c)&&rcAmts(c).length>1?rcAmts(c):null,modonCityId:c.mcity||null,modonRegionId:c.mreg||null,landmark:c.addr2||'',address:c.address||'',
     items:coLines(c),totalPrice:+c.price||0,createdAt:c.ts||now,status:st,processingAt:(c.reg||c.out)?(c.regTs||c.outTs||c.ts||now):null,deliveringThresholdAt:th,returned:!!c.ret,cancelledAt:c.cx||null}}
 let FSH=null;const fsH=()=>{if(!FSH){try{FSH=JSON.parse(localStorage.getItem(FSH_KEY)||'{}')}catch(e){FSH={}}}return FSH};
 const fsHSave=()=>{try{localStorage.setItem(FSH_KEY,JSON.stringify(FSH||{}))}catch(e){}};
@@ -2105,7 +2127,7 @@ function coForm(id){
     <div class="bkadd"><button class="btn sm" onclick="addCoPk()">+ أضف صف <small>(بكج)</small></button><button class="btn sm" onclick="addCoSg()">+ أضف كتاب مفرد</button><button class="btn sm nbadd" onclick="addCoNb()">+ أضف دفاتر مدرسية</button><button class="btn sm nbadd kradd" onclick="krPick(this)">+ أضف كراسات تعليمية</button></div><div class="krpick" id="krPick" hidden><span>اختر المرحلة:</span>${KRS.map(x=>`<button class="btn sm" onclick="addCoKr('${x}');$('#krPick').hidden=true">${x}</button>`).join('')}</div></div>
   <div class="f" id="coPriceW"><label for="coPrice">السعر مع التوصيل (دينار)</label><input class="in" id="coPrice" inputmode="numeric" value="${!isRc(c)?(c?.price??''):''}" oninput="prHint(this)"><div class="hint pr-h"></div></div>
   <div class="f"><label for="coGov">العنوان <small class="muted">(المحافظة والمدينة إجباري)</small></label>
-    <div class="addr2"><select class="in" id="coGov"><option value="">المحافظة</option>${IQ_GOV.map(g=>`<option ${g===(c?.gov||'')?'selected':''}>${g}</option>`).join('')}</select><input class="in" id="coCity" value="${esc(c?.city||'')}" placeholder="المدينة / القضاء / المنطقة"></div>
+    <div class="addr2"><select class="in" id="coGov" onchange="mdOnGov()"><option value="">المحافظة</option>${IQ_GOV.map(g=>`<option ${g===(c?.gov||'')?'selected':''}>${g}</option>`).join('')}</select>${mdCityField(c)}</div>
     <input class="in" id="coAddr" style="margin-top:6px" value="${esc(c?(c.gov?(c.addr2||''):(c.address||'')):'')}" placeholder="أقرب نقطة دالة (اختياري)"></div>
   <div class="f" id="coAccW"><label for="coAcc">اسم حساب الزبون في الرسائل <small class="muted">(كما يظهر في أدوات الأعمال)</small></label>
     <div class="plat">${[['fb','فيسبوك'],['ig','انستغرام']].map(([k,l])=>`<button class="opt ${(c?.plat||'fb')===k?'on':''}" style="--c:${k==='fb'?'#0866FF':'#C13584'}" onclick="window._plat='${k}';this.parentNode.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',b===this))">${l}</button>`).join('')}</div>
@@ -2162,7 +2184,7 @@ async function saveMlz(id){const ty=window._cot,R0=RCK[ty];if(!canMlz())return t
   if(!(rc>0))return toast('اكتب عدد الوصولات',true);
   const amtEls=[...document.querySelectorAll('#mzAm .mzA')],amts=amtEls.map(x=>Math.floor(toNum(x.value)));
   for(let bi=0;bi<amtEls.length;bi++){const e=priceErr(amtEls[bi].value,rc===1?'مبلغ الوصل':'مبلغ الوصل '+(RC_ORD[bi]||bi+1));if(e)return toast(e,true)}
-  const price=amts.reduce((a,b)=>a+b,0),adm=S.sess.role==='admin',tk=prKey(name),data={type:ty,name,phone,phone2,gov,city,addr2,address,rc,amts,per:null,price,teacher:tk,notes:notes||null,pkgs:null,singles:null,nbs:null,acc:null,link:null};
+  const price=amts.reduce((a,b)=>a+b,0),adm=S.sess.role==='admin',tk=prKey(name),data={type:ty,name,phone,phone2,gov,city,addr2,address,mcity:K.mcity||null,mreg:K.mreg||null,rc,amts,per:null,price,teacher:tk,notes:notes||null,pkgs:null,singles:null,nbs:null,acc:null,link:null};
   $('#coBtn').disabled=true;
   try{const up={[R0.lst+'/'+tk]:{k:tk,name,phone,phone2,gov,city,addr2,address,ts:Date.now()}};
     if(id){const old=S.corders[id];if(old?.out&&!(batchToday(old)&&canLate())){$('#coBtn').disabled=false;return toast(batchToday(old)?'الطلبات بعد التصفير يعدّلها موظف الإدخال أو المدير فقط':'خرج هذا الطلب للتوصيل، لا يمكن تعديله',true)}
@@ -2199,7 +2221,7 @@ async function saveCo(id){
   const t=(np?1:0)+(ns?1:0)+(nn?1:0)+(nk?1:0)>1?'mix':np?'pkg':ns?'single':nn?'nb':'kr';
   const pe=priceErr($('#coPrice').value);if(pe)return toast(pe,true);
   const dup=coDup({name,phone,pkgs,singles,nbs,krs},id);if(dup){coDupWarn(dup);return toast(`⚠️ الطلب مُدخل مسبقاً اليوم — رقمه ${dup.code||''}`,true)}
-  const adm=S.sess.role==='admin',data={type:t,link,page,...(!(id&&S.corders[id]&&S.corders[id].fsId)?{fsId:fsNewId()}:{}),acc,plat,name,phone,phone2,gov,city,addr2,pkgs:np?pkgs:null,singles:ns?singles:null,nbs:nn?nbs:null,krs:nk?krs:null,price,address,notes:notes||null,teacher:null,rc:null,per:null};
+  const adm=S.sess.role==='admin',data={type:t,link,page,...(!(id&&S.corders[id]&&S.corders[id].fsId)?{fsId:fsNewId()}:{}),acc,plat,name,phone,phone2,gov,city,addr2,mcity:K.mcity||null,mreg:K.mreg||null,pkgs:np?pkgs:null,singles:ns?singles:null,nbs:nn?nbs:null,krs:nk?krs:null,price,address,notes:notes||null,teacher:null,rc:null,per:null};
   $('#coBtn').disabled=true;
   try{
     if(id){const old=S.corders[id];if(old?.out&&!(batchToday(old)&&canLate())){$('#coBtn').disabled=false;return toast(batchToday(old)?'الطلبات بعد التصفير يعدّلها موظف الإدخال أو المدير فقط':'خرج هذا الطلب للتوصيل، لا يمكن تعديله',true)}
@@ -2226,6 +2248,7 @@ async function regCo(id){const c=S.corders[id];if(!c)return;
     if(!adm&&(me.stages||[]).includes('entry')){const rate=rateFor(me,'entry'),lk=R.child('logs').push().key;
       await R.update({['logs/'+lk]:{id:lk,stage:'entry',corderId:id,title:c.name,grade:'طلب زبون — '+coLbl(c),workerId:me.id,workerName:me.name,qty:1,rate,amount:rate,ts:now,day:dk(now)},[`corders/${id}/logId`]:lk})}
     toast('✓ تم الإدخال');
+    {const cc=S.corders[id]||c;if(cc&&cc.fsId)mdAskSend(cc.name,async()=>{await fsPush(cc);await LIB.fs.collection(FS_COLL).doc(cc.fsId).set({modonQueue:true,modonQueuedAt:Date.now(),modonQueuedBy:adm?'المدير':me.name},{merge:true})})}
   }catch(e){toast('تعذر الحفظ. تأكد من الاتصال',true)}
 }
 async function ackChange(id){try{await R.child(`corders/${id}`).update({changed:null,chg:null,chgOldPrice:null,chgTs:null,chgByName:null});toast('✓ تم تحديثه')}catch(e){toast('تعذر الحفظ',true)}}
@@ -2777,7 +2800,8 @@ async function libReg(id){const o=LIB.orders[id];if(!o||LIB.busy[id])return;LIB.
   const up={};if(!adm&&(me.stages||[]).includes('entry')){const rate=rateFor(me,'entry'),lk=R.child('logs').push().key;rec.logId=lk;
     up['logs/'+lk]={id:lk,stage:'entry',libOrderId:id,title:o.studentName||'',grade:'طلب المكتبة',workerId:me.id,workerName:me.name,qty:1,rate,amount:rate,ts:now,day:dk(now)}}
   up['libreg/'+id]=rec;try{await R.update(up)}catch(e){}
-  delete LIB.busy[id];toast('✓ أُدخل — صار "قيد التنفيذ" في برنامج المكتبة');render()}
+  delete LIB.busy[id];toast('✓ أُدخل — صار "قيد التنفيذ" في برنامج المكتبة');render();
+  mdAskSend(o.studentName,async()=>{await LIB.fs.collection('orders').doc(id).update({modonQueue:true,modonQueuedAt:Date.now(),modonQueuedBy:adm?'المدير':me.name,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})})}
 function libUnreg(id){const x=LIB.reg[id];if(!x)return;if(x.out)return toast('خرج هذا الطلب بالتصفير',true);
   ask('إرجاع إلى الطلبات',`يرجع طلب <b>${esc(x.name)}</b> إلى "جديد" في برنامج المكتبة${x.logId?' وينقص أجره':''}. هل أنت متأكد؟`,'نعم، أرجعه',async()=>{
     const l=x.logId&&S.logs[x.logId];if(l&&l.sid)return toast('تم التحاسب على هذا الطلب، راجع المدير',true);
