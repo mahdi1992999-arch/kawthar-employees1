@@ -1281,7 +1281,7 @@ function vAdminCo(){
   const u=UI.per.unit,r=range(u,UI.per.anchor),st=coStats(r),t=['cur','lib','hist','all','cx','act'].includes(UI.coTab)?UI.coTab:'cur';libInit();const ln=libNew(),cxn=cxList().length+retWait().length;
   const byS={};coList().filter(c=>c.ts>=r.s&&c.ts<r.e).forEach(c=>{(byS[c.byName||'—']=byS[c.byName||'—']||{n:0,a:0}).n++;byS[c.byName||'—'].a+=+c.price||0});
   return `<div class="hd"><div><h1>طلبات الزبائن</h1><div class="sub">يضيفها التواصل الاجتماعي والمدير، ويُدخلها موظف الإدخال</div></div><button class="btn pri" onclick="coForm()">+ إضافة طلب</button></div>
-  ${coSearchBox('admin')}<div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
+  ${dupBar()}${coSearchBox('admin')}<div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
   ${periodBar()}
   <div class="tiles" style="margin-top:12px"><div class="tile"><span>طلبات ${u==='day'?'اليوم':'الفترة'}</span><b>${fmt(st.n)}</b><small>${money(st.amt)}</small></div><div class="tile"><span>خرجت للتوصيل</span><b style="color:var(--ok)">${fmt(st.out)}</b><small>${money(st.outAmt)}</small></div><div class="tile"><span>الدفعة الحالية</span><b>${fmt(st.cur)}</b><small><span class="neg">${fmt(st.unreg)} لم يُدخل</span></small></div></div>
   ${Object.keys(byS).length?`<div class="row-s" style="margin:8px 2px">${Object.entries(byS).map(([n,x])=>`<span class="bchip">${esc(n)} <b>${x.n}</b></span>`).join('')}</div>`:''}
@@ -2076,13 +2076,64 @@ function mdSel(){const el=$('#coCity'),g=($('#coGov')||{}).value||'';if(!el||!el
   if(!el.dataset.id){const ex=mdIndex(g).find(r=>r.j===mdNorm(el.value).join(' '));if(ex){el.dataset.id=ex.id;el.value=ex.name}}
   return {mcity:mdCityId(g)||null,mreg:el.dataset.id||null}}
 /* بعد «تم الإدخال»: اختياري — إرسال الطلب تلقائياً لمدن (يُرسل من أداة مدن ← قائمة الطلبات المنتظرة) */
+/* إضافة لقائمة مدن — يمسح علامة «أُرسل» السابقة (إذا مُسح الطلب من مدن ويُعاد إرساله) */
+async function mdQueueDoc(ref,extra){const FV=firebase.firestore.FieldValue;let old=[];
+  try{const d=await ref.get();if(d.exists){const x=d.data();if(x.modonId)String(x.modonId).split(',').forEach(v=>v&&old.push(String(v)));Object.values(x.modonSentParts||{}).forEach(v=>{if(typeof v==='string'||typeof v==='number')old.push(String(v))})}}catch(e){}
+  const adm=S.sess.role==='admin',up={modonQueue:true,modonQueuedAt:Date.now(),modonQueuedBy:adm?'المدير':S.me.name,modonSentAt:FV.delete(),modonId:FV.delete(),modonSentParts:FV.delete(),...(extra||{})};
+  if(old.length)up.modonOldIds=FV.arrayUnion(...old);await ref.update(up)}
+const MD_NOREG='لا يمكن رفعه لمدن: القضاء/الناحية غير مطابق لمدن — اضغط «✏️ طلب تعديل» واختر المنطقة من قائمة مدن';
 async function mdQueueCo(id){const c=S.corders[id];if(!c)throw new Error('الطلب غير موجود');if(!fsLinked())throw new Error('هذا الهاتف غير مربوط بحساب المكتبة');
+  if(!c.mreg)throw new Error(MD_NOREG);
   if(!c.fsId){const f=fsNewId();await R.child(`corders/${id}/fsId`).set(f);c.fsId=f}
   const H=fsH();delete H[c.id];if(!await fsPush(c))throw new Error('تعذّر رفع الطلب — تأكد من الإنترنت');
-  const adm=S.sess.role==='admin';await LIB.fs.collection(FS_COLL).doc(c.fsId).set({modonQueue:true,modonQueuedAt:Date.now(),modonQueuedBy:adm?'المدير':S.me.name},{merge:true});
+  await mdQueueDoc(LIB.fs.collection(FS_COLL).doc(c.fsId));
   await R.child(`corders/${id}/mdq`).set(Date.now())}
-function mdSendCo(id){const c=S.corders[id];if(!c)return;if(c.mdq&&!confirm('هذا الطلب موجود في قائمة مدن مسبقاً. إرساله مرة أخرى؟'))return;
+async function mdQueueLib(id){const x=LIB.reg[id],o=(x&&libFull(x))||LIB.orders[id]||{};
+  const d=await LIB.fs.collection('orders').doc(id).get();if(!d.exists)throw new Error('الطلب غير موجود');const y=d.data();
+  if(!y.modonRegionId&&mdRegs(y.province).length)throw new Error('القضاء/الناحية غير مطابق لمدن — صحّحه أولاً');
+  await mdQueueDoc(LIB.fs.collection('orders').doc(id),{updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  try{await R.child(`libreg/${id}/mdq`).set(Date.now())}catch(e){}}
+function mdSendLib(id){const x=LIB.reg[id];if(x&&x.mdq&&!confirm('هذا الطلب أُرسل لمدن سابقاً. هل مسحته من مدن وتريد إرساله مرة أخرى؟'))return;
+  const go=()=>mdQueueLib(id).then(()=>toast('📤 أُضيف لقائمة الإرسال لمدن')).catch(e=>toast('تعذر: '+(e.message||''),true));
+  LIB.fs.collection('orders').doc(id).get().then(d=>{const y=d.exists?d.data():{};if(!y.modonRegionId&&mdRegs(y.province).length)return mdFixSheet(y.province,y.district,async(rid,nm)=>{await mdSaveLibReg(id,y,rid,nm);go()});go()}).catch(e=>toast('تعذر: '+(e.message||''),true))}
+function mdSendCo(id){const c=S.corders[id];if(!c)return;if(!c.mreg)return toast(MD_NOREG,true);if(c.mdq&&!confirm('هذا الطلب أُرسل لمدن سابقاً. هل مسحته من مدن وتريد إرساله مرة أخرى؟'))return;
   mdQueueCo(id).then(()=>toast('📤 أُضيف لقائمة الإرسال لمدن')).catch(e=>toast('تعذر: '+(e.message||''),true))}
+/* ── الطلبات المكررة: طلبات الزبائن فقط (بدون ملازم ووصولات)، في نفس اليوم: نفس الهاتف + نفس العنوان + نفس الطلب ── */
+const dupN=t=>mdNorm(t).join(' '),dupPh=p=>enPhone(String(p||'')).replace(/\D/g,'').slice(-10);
+let _DUP=null,_DUPt=0;
+function dupItems(){const t0=+sod(new Date()),L=[];
+  coList().forEach(c=>{if(!c||isRc(c)||c.cx||c.ret||(c.ts||0)<t0)return;L.push({k:'co',id:c.id,code:c.code||'',name:c.name||'',phone:c.phone||'',addr:[c.gov,c.city].filter(Boolean).join(' - '),lines:coLines(c),ph:dupPh(c.phone),ad:dupN(c.gov)+'|'+dupN(c.city),sig:coLines(c).map(dupN).sort().join('#'),pr:+c.price||0,ts:c.ts})});
+  const lo=(id,o,code)=>{if(!o||o.fulfillment==='teacher'||o.status==='cancelled')return;const ts=+o.createdAt||0;if(ts<t0)return;if((o.items||[]).some(i=>i.teacherName))return;
+    L.push({k:'lib',id,code:code||'',name:o.studentName||'',phone:o.phone||o.studentPhone||'',addr:[o.province,o.district].filter(Boolean).join(' - '),lines:(o.items||[]).map(i=>(i.title||'')+' × '+(+i.qty||1)),ph:dupPh(o.phone||o.studentPhone),ad:dupN(o.province)+'|'+dupN(o.district),sig:(o.items||[]).map(i=>dupN(i.title)+'x'+(+i.qty||1)).sort().join('#'),pr:+o.totalPrice||0,ts})};
+  Object.entries(LIB.orders||{}).forEach(([id,o])=>lo(id,o,libCode(id,o)));
+  Object.values(LIB.reg||{}).forEach(r=>{if(!r||(LIB.orders&&LIB.orders[r.id]))return;const o=libFull(r);if(o)lo(r.id,o,libCode(r.id,o))});
+  return L}
+function dupGet(){if(_DUP&&Date.now()-_DUPt<1500)return _DUP;const L=dupItems(),by={},pairs=[];
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(!a.ph||a.ph!==b.ph||a.ad!==b.ad)continue;
+    if(a.k!==b.k||a.sig!==b.sig||!a.sig)continue;pairs.push([a,b]);(by[a.id]=by[a.id]||[]).push(b);(by[b.id]=by[b.id]||[]).push(a)}
+  _DUPt=Date.now();return _DUP={by,pairs}}
+function dupBadge(id){const d=dupGet().by[id];if(!d)return '';return `<div class="retban" style="margin:6px 0;cursor:pointer" onclick="dupSheet()">⚠️ طلب مكرر مع ${d.map(x=>'<b>'+esc(x.code||x.name)+'</b>').join('، ')} — اضغط للمقارنة</div>`}
+function dupBar(){const n=dupGet().pairs.length;return n?`<button class="lkbar" style="background:#fee2e2;color:#b91c1c;border-color:#fca5a5" onclick="dupSheet()">⚠️ طلبات مكررة اليوم (${n}) — اضغط للمقارنة</button>`:''}
+function dupCol(x){return `<div style="flex:1;min-width:0;border:1px solid #e5e7eb;border-radius:12px;padding:8px;font-size:13px;background:#fff">
+  <b style="font-size:15px" dir="ltr">${esc(x.code||'—')}</b> <span class="cot ${x.k==='lib'?'lib':''}">${x.k==='lib'?'مكتبة':'زبائن'}</span><div><b>${esc(x.name)}</b></div><div dir="ltr" style="text-align:right">${esc(x.phone)}</div>
+  <div class="muted">📍 ${esc(x.addr)}</div><div style="margin:4px 0">${x.lines.map(l=>'• '+esc(l)).join('<br>')}</div><div><b>${money(x.pr)}</b> · ${hm(x.ts)}</div>
+  <button class="btn sm danger" style="margin-top:6px;width:100%" onclick="${x.k==='lib'?`libCancel('${x.id}')`:`delCo('${x.id}')`}">مسح هذا</button></div>`}
+function dupSheet(){_DUP=null;const P=dupGet().pairs;
+  sheet(`<h2>⚠️ طلبات مكررة اليوم (${P.length})</h2><p class="sub" style="margin:4px 0 10px">نفس الهاتف + نفس العنوان + نفس الطلب، ورقم الطلب مختلف. الملازم والوصولات لا تُفحص.</p>
+  ${P.length?P.map(([a,b])=>`<div style="display:flex;gap:6px;margin-bottom:10px">${dupCol(a)}${dupCol(b)}</div>`).join(''):'<div class="empty">لا توجد طلبات مكررة ✅</div>'}
+  <div class="acts"><button class="btn" onclick="closeSheet()">إغلاق</button></div>`)}
+/* تصحيح القضاء/الناحية حسب مدن (طلب كتب الزبون منطقته بيده) */
+function mdFixSheet(gov,text,onPick,skip){mdGeoRefresh();window._mdFix={gov,onPick,skip};
+  sheet(`<h2>⚠️ القضاء أو الناحية غير مطابق لمدن</h2><p class="sub" style="margin:6px 0 10px">كتب الزبون: <b>${esc(text||'—')}</b> — ${esc(gov||'')}<br>اختر المنطقة الصحيحة من قائمة مدن:</p>
+  <div class="mdBox"><input class="in" id="coCity" autocomplete="off" data-mdgov="${esc(gov||'')}" data-id="" value="${esc(text||'')}" placeholder="🔎 ابحث عن القضاء أو المنطقة" oninput="this.dataset.id='';mdShow(this)" onfocus="mdShow(this)"><span class="mdOk" id="mdOk"></span><div class="mdList" id="mdList" style="position:static;max-height:240px"></div></div>
+  <div class="acts" style="margin-top:12px">${skip?`<button class="btn" onclick="const k=window._mdFix.skip;closeSheet();k&&k()">إدخال بدون مدن</button>`:`<button class="btn" onclick="closeSheet()">إلغاء</button>`}<button class="btn pri" onclick="mdFixOk()">✓ حفظ المنطقة</button></div>`);
+  setTimeout(()=>{const el=$('#coCity');if(el)mdShow(el)},60)}
+function mdFixOk(){const el=$('#coCity'),F=window._mdFix;if(!el||!F)return;let id=el.dataset.id;
+  if(!id){const ex=mdIndex(F.gov).find(r=>r.j===mdNorm(el.value).join(' '));if(ex)id=ex.id}
+  if(!id)return toast('اختر المنطقة من القائمة (اضغط عليها)',true);const r=mdIndex(F.gov).find(x=>x.id===String(id));closeSheet();
+  Promise.resolve(F.onPick(String(id),r?r.name:el.value)).catch(e=>toast('تعذر: '+(e.message||''),true))}
+async function mdSaveLibReg(id,o,rid,nm){const up={modonCityId:mdCityId(o.province)||null,modonRegionId:String(rid),district:nm,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  if(o.district&&o.district!==nm)up.districtOrig=o.district;await LIB.fs.collection('orders').doc(id).update(up);Object.assign(o,up,{updatedAt:Date.now()});toast('✓ حُفظت المنطقة حسب مدن')}
 function mdAskSend(name,fn){if(typeof LIB==='undefined'||!LIB.fs)return;
   ask('📤 إرسال إلى مدن؟',`هل تريد إرسال طلب <b>${esc(name||'')}</b> إلى مدن تلقائياً؟<br><small class="muted">اختر «لا» إذا أدخلته بيدك في مدن.</small>`,'📤 نعم، أرسله لمدن',async()=>{try{await fn();toast('📤 أُضيف لقائمة الإرسال لمدن')}catch(e){toast('تعذر: '+(e.message||''),true)}},false,'لا، أدخلته بيدي')}
 /* المبلغ: صفر أو 1000 فما فوق — ما ينقبل 1 أو 10 أو 100 */
@@ -2275,7 +2326,7 @@ async function regCo(id){const c=S.corders[id];if(!c)return;
     if(!adm&&(me.stages||[]).includes('entry')){const rate=rateFor(me,'entry'),lk=R.child('logs').push().key;
       await R.update({['logs/'+lk]:{id:lk,stage:'entry',corderId:id,title:c.name,grade:'طلب زبون — '+coLbl(c),workerId:me.id,workerName:me.name,qty:1,rate,amount:rate,ts:now,day:dk(now)},[`corders/${id}/logId`]:lk})}
     toast('✓ تم الإدخال');
-    {const cc=S.corders[id]||c;if(cc)mdAskSend(cc.name,()=>mdQueueCo(id))}
+    {const cc=S.corders[id]||c;if(cc&&cc.mreg)mdAskSend(cc.name,()=>mdQueueCo(id));else if(cc)setTimeout(()=>toast('⚠️ '+MD_NOREG,true),900)}
   }catch(e){toast('تعذر الحفظ. تأكد من الاتصال',true)}
 }
 async function ackChange(id){try{await R.child(`corders/${id}`).update({changed:null,chg:null,chgOldPrice:null,chgTs:null,chgByName:null});toast('✓ تم تحديثه')}catch(e){toast('تعذر الحفظ',true)}}
@@ -2408,7 +2459,7 @@ function coCard(c,mode){
     <div class="co-act">${(mode==='social'||adm)&&cxCanUndo(c)?`<button class="btn sm" onclick="cxUndo('${c.id}')">↩ تراجع عن الإلغاء</button>`:''}${isEntry?`<button class="btn regb cxb" onclick="cxDone('${c.id}')">تم الإلغاء</button>`:''}</div></div>`;
   const pp=(LIB.pprob||{})[c.id];
   return `${pp?`<div class="retban">⚠️ مشكلة من المكتبة: <b>${esc(pp.t)}</b>${pp.by?` <small>— ${esc(pp.by)}</small>`:''}</div>`:''}<div class="co ${c.out?'out':c.reg?'reg':'unreg'}${isChg(c)?' chg':''}">
-    <div class="co-h"><div><b class="co-n">${esc(c.name)}</b> <span class="cot">${coLbl(c)}</span>${c.ret?` <span class="tag" style="--c:var(--danger)">↩️ راجع ${dm(c.ret.ts)}</span>`:''}</div><div class="co-p">${money(c.price)}</div></div>
+    <div class="co-h"><div><b class="co-n">${esc(c.name)}</b> <span class="cot">${coLbl(c)}</span>${c.ret?` <span class="tag" style="--c:var(--danger)">↩️ راجع ${dm(c.ret.ts)}</span>`:''}</div><div class="co-p">${money(c.price)}</div></div>${dupBadge(c.id)}
     ${c.code?`<div class="co-code"><span>رقم الطلب</span><b dir="ltr">${c.code}</b>${isEntry?`<button class="btn sm" onclick="copyTxt('${c.code}','نُسخ رقم الطلب')">نسخ</button>`:''}</div>`:''}
     <div class="co-by"><span>أضافه <b>${esc(c.byName||'')}</b> · ${dk(c.ts)===dk(Date.now())?'اليوم':DAY_AR[new Date(c.ts).getDay()]+' '+dm(c.ts)} ${hm(c.ts)}</span>${st}</div>
     ${isChg(c)?`<div class="co-chg red"><div><b>⚠️ طلب تعديل: ${esc(chgMsg(c))}</b><small>${esc(c.chgByName||c.editByName||'')}${c.chgTs?' · '+hm(c.chgTs):''}${c.reg?' — حدّثه في برنامج التوصيل':''}</small></div>${isEntry?`<button class="btn sm" onclick="ackChange('${c.id}')">✓ تم تحديثه</button>`:''}</div>`:''}
@@ -2806,18 +2857,21 @@ function libBody(o,id){const its=o.items||[],ph=o.phone||o.studentPhone||'',th=o
 const libPromTag=o=>o&&o.source==='promoter'?` <span class="cot" style="background:#fbf5e6;color:#7a5a17">🎯 مروّج: ${esc(o.promoterName||'')}</span>`:'';
 const libWhen=t=>t?(dk(t)===dk(Date.now())?'اليوم':DAY_AR[new Date(t).getDay()]+' '+dm(t))+' '+hm(t):'';
 function libCard(o){const b=LIB.busy[o.id];
-  return `<div class="co unreg lco"><div class="co-h"><div><b class="co-n">${esc(o.studentName||'—')}</b> <span class="cot lib">مكتبة${o.externalPlatform?' · '+esc(o.externalPlatform):''}</span>${libPromTag(o)}${o.fulfillment==='teacher'?` <span class="cot" style="background:#fef3c7;color:#92400e">يوصّله الأستاذ ${esc(o.fulfillmentTeacherName||'')}</span>`:''}${o.hasProblem?' <span class="cot" style="background:#fee2e2;color:#b91c1c">⚠️ فيه مشكلة</span>':''}</div><div class="co-p">${money(+o.totalPrice||0)}</div></div>
+  return `<div class="co unreg lco"><div class="co-h"><div><b class="co-n">${esc(o.studentName||'—')}</b> <span class="cot lib">مكتبة${o.externalPlatform?' · '+esc(o.externalPlatform):''}</span>${libPromTag(o)}${o.fulfillment==='teacher'?` <span class="cot" style="background:#fef3c7;color:#92400e">يوصّله الأستاذ ${esc(o.fulfillmentTeacherName||'')}</span>`:''}${o.hasProblem?' <span class="cot" style="background:#fee2e2;color:#b91c1c">⚠️ فيه مشكلة</span>':''}${o.modonRegionId?' <span class="cot" style="background:#dcfce7;color:#166534">✓ منطقة مدن</span>':mdRegs(o.province).length?' <span class="cot" style="background:#fef3c7;color:#92400e">⚠️ المنطقة غير مطابقة لمدن</span>':''}</div><div class="co-p">${money(+o.totalPrice||0)}</div></div>${dupBadge(o.id)}
     <div class="co-by"><span>حُجز ${libWhen(o.createdAt)}</span><span class="cst no">جديد — لم يُدخل</span></div>
     ${libBody(o,o.id)}
     ${(()=>{const u=libParse(o).un;return u.length?`<div class="co-w">لن يُخصم من المخزون (غير موجود في مخزون المطبعة): ${esc(u.join('، '))}</div>`:''})()}
     <div class="co-act"><button class="btn sm dlb" onclick="dlCopy('${o.id}',1)">📋 نسخ للتوصيل</button><button class="btn sm" onclick="libCopy('${o.id}')">نسخ الطلب</button><button class="btn sm danger" onclick="libCancel('${o.id}')">مسح</button><button class="btn regb" ${b?'disabled':''} onclick="libReg('${o.id}')">${b?'جارٍ الحفظ…':'تم الإدخال'}</button></div></div>`}
 function libCopyReg(id){const x=LIB.reg[id],o=x&&libFull(x);if(o)copyTxt(libText({...o,id}),'نُسخ الطلب');else toast('جارٍ جلب التفاصيل…')}
 function libRegCard(x){const mine=S.sess.role==='admin'||x.by===S.me?.id,o=libFull(x);
-  return `<div class="co reg lco"><div class="co-h"><div><b class="co-n">${esc(x.name||'—')}</b> <span class="cot lib">مكتبة</span>${libPromTag(o)}</div><div class="co-p">${money(+x.total||0)}</div></div>
+  return `<div class="co reg lco"><div class="co-h"><div><b class="co-n">${esc(x.name||'—')}</b> <span class="cot lib">مكتبة</span>${libPromTag(o)}</div><div class="co-p">${money(+x.total||0)}</div></div>${dupBadge(x.id)}
     <div class="co-by">${o&&o.createdAt?`<span>حُجز ${libWhen(o.createdAt)}</span>`:''}<span class="cst ok">✓ ${x.out?'أُدخل · خرج بالتصفير':'تم الإدخال'} — ${esc(x.byName||'')} ${hm(x.ts)}</span></div>
     ${o?libBody(o,x.id):'<div class="co-dv muted">جارٍ جلب تفاصيل الطلب…</div>'}
-    <div class="co-act">${o?`<button class="btn sm dlb" onclick="dlCopy('${x.id}',1)">📋 نسخ للتوصيل</button><button class="btn sm" onclick="libCopyReg('${x.id}')">نسخ الطلب</button>`:''}${mine&&!x.out?`<button class="btn sm danger" onclick="libCancel('${x.id}')">مسح</button><button class="btn sm" onclick="libUnreg('${x.id}')">↩ إرجاع إلى الطلبات</button>`:''}</div></div>`}
-async function libReg(id){const o=LIB.orders[id];if(!o||LIB.busy[id])return;LIB.busy[id]=1;render();
+    <div class="co-act">${o?`<button class="btn sm dlb" onclick="dlCopy('${x.id}',1)">📋 نسخ للتوصيل</button><button class="btn sm" onclick="libCopyReg('${x.id}')">نسخ الطلب</button>`:''}${mine&&!x.out?`<button class="btn sm danger" onclick="libCancel('${x.id}')">مسح</button><button class="btn sm" onclick="libUnreg('${x.id}')">↩ إرجاع إلى الطلبات</button>`:''}${o?`<button class="btn sm" onclick="mdSendLib('${x.id}')">${x.mdq?'📤 في قائمة مدن ✓':'📤 إرسال لمدن'}</button>`:''}</div></div>`}
+function libReg(id){const o=LIB.orders[id];if(!o||LIB.busy[id])return;mdGeoRefresh();
+  if(!o.modonRegionId&&mdRegs(o.province).length)return mdFixSheet(o.province,o.district,async(rid,nm)=>{await mdSaveLibReg(id,o,rid,nm);libReg0(id)},()=>libReg0(id,true));
+  return libReg0(id)}
+async function libReg0(id,noMd){const o=LIB.orders[id];if(!o||LIB.busy[id])return;LIB.busy[id]=1;render();
   const adm=S.sess.role==='admin',me=S.me,now=Date.now(),ref=LIB.fs.collection('orders').doc(id);let thr=false;
   try{await LIB.fs.runTransaction(async tx=>{const d=await tx.get(ref);if(!d.exists)throw new Error('الطلب غير موجود — ربما مُسح');const x=d.data();
       if(x.processingAt)throw new Error('أُدخل هذا الطلب مسبقاً (نُسخ من برنامج المكتبة)');if(x.status==='cancelled')throw new Error('هذا الطلب ملغى');
@@ -2828,7 +2882,7 @@ async function libReg(id){const o=LIB.orders[id];if(!o||LIB.busy[id])return;LIB.
     up['logs/'+lk]={id:lk,stage:'entry',libOrderId:id,title:o.studentName||'',grade:'طلب المكتبة',workerId:me.id,workerName:me.name,qty:1,rate,amount:rate,ts:now,day:dk(now)}}
   up['libreg/'+id]=rec;try{await R.update(up)}catch(e){}
   delete LIB.busy[id];toast('✓ أُدخل — صار "قيد التنفيذ" في برنامج المكتبة');render();
-  mdAskSend(o.studentName,async()=>{await LIB.fs.collection('orders').doc(id).update({modonQueue:true,modonQueuedAt:Date.now(),modonQueuedBy:adm?'المدير':me.name,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})})}
+  if(!noMd&&(o.modonRegionId||!mdRegs(o.province).length))mdAskSend(o.studentName,()=>mdQueueLib(id))}
 function libUnreg(id){const x=LIB.reg[id];if(!x)return;if(x.out)return toast('خرج هذا الطلب بالتصفير',true);
   ask('إرجاع إلى الطلبات',`يرجع طلب <b>${esc(x.name)}</b> إلى "جديد" في برنامج المكتبة${x.logId?' وينقص أجره':''}. هل أنت متأكد؟`,'نعم، أرجعه',async()=>{
     const l=x.logId&&S.logs[x.logId];if(l&&l.sid)return toast('تم التحاسب على هذا الطلب، راجع المدير',true);
@@ -2984,7 +3038,7 @@ function vEntry(me){
     <div class="row-end"><b style="color:var(--c-entry)">${fmt(rateFor(me,'entry'))}</b><small>د.ع للطلب</small></div></div>
   <div class="topreset"><div><span>التوصيل الحالي</span><b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</div><div class="trb">${lastReset()?`<button class="btn" onclick="undoReset()">↩️ رجوع</button>`:''}<button class="btn danger" onclick="resetBatch()">🔄 تصفير</button></div></div>
   <div class="tiles"><div class="tile" style="cursor:pointer" onclick="UI.eTab='orders';UI.eSub='pend';render()"><span>لم تُدخل</span><b style="color:${pend.length?'var(--danger)':'inherit'}">${fmt(pend.length)}</b><small>${ln?`منها مكتبة ${fmt(ln)}`:'طلب'}</small></div><div class="tile" style="cursor:pointer" onclick="UI.eTab='orders';UI.eSub='done';render()"><span>الطلبات المدخلة</span><b style="color:var(--ok)">${fmt(done.length)}</b><small>من آخر تصفير</small></div><div class="tile"><span>أجري اليوم</span><b>${fmt(earn)}</b><small>د.ع</small></div></div>
-  ${lowBanner()}<div style="margin-top:12px">${coSearchBox('entry')}</div><div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
+  ${lowBanner()}${dupBar()}<div style="margin-top:12px">${coSearchBox('entry')}</div><div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
   <div class="seg-ctl seg5" style="grid-template-columns:repeat(5,1fr);margin:12px 0">${[['orders',`الطلبات${pend.length?` <i class="nbdg">${pend.length}</i>`:''}`],['lib',`المكتبة${ln?` <i class="nbdg">${ln}</i>`:''}`],['cx',`ملغية وراجعة${cxn?` <i class="nbdg">${cxn}</i>`:''}`],['all','📦 كل الطلبات'],['hist','الدفعات']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="UI.eTab='${k}';UI.stv=null;UI.stk=null;UI.stkG=null;render()">${l}</button>`).join('')}</div>
   ${t==='lib'?vLib():t==='cx'?cxView('entry'):t==='all'?vAllOrders('entry'):t==='mat'?subjectsBody():t==='stock'?stockHead()+myReqs(me)+vStock():t==='hist'?statsBlock(outItems(),'stU','الطلبات المُدخلة والمُصفّرة','عدد الطلبات التي أُدخلت في برنامج التوصيل وخرجت بالتصفير')+`<div class="hd" style="margin-top:16px"><h2>آخر دفعة</h2></div>`+lastBatchView('entry')
    :`<button class="btn pri block" style="margin-bottom:10px;min-height:48px" onclick="coForm()">+ إضافة طلب (كتب، ملازم، وصولات مدرسة)</button>`+resetBar+(LIB.ready&&!LIB.user?`<button class="libhint" onclick="UI.eTab='lib';render()">📚 طلبات المكتبة لا تظهر هنا — اضغط لربط حساب المكتبة</button>`:'')
