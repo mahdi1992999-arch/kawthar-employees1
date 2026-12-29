@@ -594,6 +594,9 @@ html,body{overflow-x:hidden;max-width:100%}.sheet{max-width:100%;overflow-x:hidd
 .hist{margin-top:10px}
 .hist summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--gold);padding:6px 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.mdBox{position:relative}.mdOk{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#16a34a;font-weight:900;pointer-events:none}
+.mdList{display:none;position:absolute;z-index:60;left:0;right:0;top:100%;margin-top:4px;max-height:260px;overflow:auto;background:#fff;border:1px solid #d7dde8;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.18)}
+.mdIt{padding:11px 14px;border-bottom:1px solid #f1f3f7;cursor:pointer;font-size:15px;color:#14213D}.mdIt:active,.mdIt:hover{background:#fff7e0}.mdNo{padding:12px 14px;color:#8a90a3;font-size:13px}
 </style>
 </head>
 <body>
@@ -2048,13 +2051,30 @@ function mdGeoRefresh(){if(mdGeoAsked||!(typeof LIB!=='undefined'&&LIB.fs))retur
     MDG={at:x.at,cities:x.cities||[],regions:rg};try{localStorage.setItem('kwMdGeo',JSON.stringify(MDG))}catch(e){}}).catch(()=>{mdGeoAsked=false})}
 function mdCityId(gov){return MD_ALIAS[mdN(gov)]||0}
 function mdRegs(gov){const id=mdCityId(gov);return id&&MDG&&MDG.regions?(MDG.regions[id]||MDG.regions[String(id)]||[]):[]}
-function mdCityField(c){mdGeoRefresh();const list=mdRegs(c?.gov||'');
+/* بحث احترافي في مناطق مدن: يتجاهل «ال» والهمزات والتاء المربوطة والتشكيل، ويقبل أخطاء حرف واحد */
+function mdNorm(t){return String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064Aa-z0-9]+/gi,' ').trim().toLowerCase()
+  .split(' ').filter(Boolean).map(w=>w.length>3&&w.startsWith('ال')?w.slice(2):(w.length>4&&w.startsWith('وال')?w.slice(3):w))}
+function mdLev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
+let MD_IDX={};
+function mdIndex(gov){const id=mdCityId(gov);if(MD_IDX[id])return MD_IDX[id];return MD_IDX[id]=mdRegs(gov).map(r=>{const w=mdNorm(r[1]);return {id:String(r[0]),name:r[1],w,j:w.join(' ')}})}
+function mdFind(gov,q){const L=mdIndex(gov),qw=mdNorm(q);if(!qw.length)return L.slice(0,40).map(x=>({...x,sc:0}));const qj=qw.join(' ');const out=[];
+  for(const r of L){let sc=0,ok=true;
+    for(const w of qw){let best=0;for(const rw of r.w){if(rw===w)best=Math.max(best,6);else if(rw.startsWith(w))best=Math.max(best,4);else if(rw.includes(w))best=Math.max(best,2);else if(w.length>=4&&(mdLev1(rw,w)||mdLev1(rw.slice(0,w.length),w)))best=Math.max(best,1)}
+      if(!best&&r.j.replace(/ /g,'').includes(w))best=1;if(!best){ok=false;break}sc+=best}
+    if(!ok)continue;if(r.j===qj)sc+=100;else if(r.j.startsWith(qj))sc+=30;out.push({...r,sc})}
+  return out.sort((a,b)=>b.sc-a.sc||a.name.length-b.name.length).slice(0,40)}
+function mdCityField(c){mdGeoRefresh();const gov=c?.gov||'',list=mdRegs(gov);
   if(!list.length)return `<input class="in" id="coCity" value="${esc(c?.city||'')}" placeholder="المدينة / القضاء / المنطقة">`;
-  const cur=String(c?.mreg||''),cn=mdN(c?.city||'');let has=false;
-  const ops=list.map(r=>{const sel=(cur&&String(r[0])===cur)||(!cur&&cn&&mdN(r[1])===cn);if(sel)has=true;return `<option value="${esc(r[1])}" data-id="${esc(r[0])}" ${sel?'selected':''}>${esc(r[1])}</option>`}).join('');
-  return `<select class="in" id="coCity"><option value="">القضاء / المنطقة (حسب مدن)</option>${ops}${!has&&c?.city?`<option value="${esc(c.city)}" selected>${esc(c.city)} (غير موجود في مدن)</option>`:''}</select>`}
-function mdOnGov(){const el=$('#coCity');if(!el)return;const w=document.createElement('div');w.innerHTML=mdCityField({gov:($('#coGov')||{}).value||'',city:el.tagName==='INPUT'?el.value:''});el.replaceWith(w.firstElementChild)}
-function mdSel(){const el=$('#coCity'),g=($('#coGov')||{}).value||'';if(!el||el.tagName!=='SELECT')return {mcity:null,mreg:null};const o=el.selectedOptions[0];return {mcity:mdCityId(g)||null,mreg:(o&&o.dataset.id)||null}}
+  let id=String(c?.mreg||'');if(!id&&c?.city){const ex=mdIndex(gov).find(r=>r.j===mdNorm(c.city).join(' '));if(ex)id=ex.id}
+  return `<div class="mdBox"><input class="in" id="coCity" autocomplete="off" data-mdgov="${esc(gov)}" data-id="${esc(id)}" value="${esc(c?.city||'')}" placeholder="🔎 ابحث عن القضاء أو المنطقة (حسب مدن)" oninput="this.dataset.id='';mdShow(this)" onfocus="mdShow(this)" onblur="setTimeout(mdHide,180)"><span class="mdOk" id="mdOk">${id?'✓':''}</span><div class="mdList" id="mdList"></div></div>`}
+function mdShow(el){const box=$('#mdList');if(!box)return;const res=mdFind(el.dataset.mdgov,el.value);$('#mdOk').textContent=el.dataset.id?'✓':'';
+  box.innerHTML=res.length?res.map(r=>`<div class="mdIt" onmousedown="event.preventDefault()" onclick="mdPick('${esc(r.id)}')">📍 ${esc(r.name)}</div>`).join(''):`<div class="mdNo">لا توجد منطقة بهذا الاسم في مدن — جرّب جزءاً من الاسم</div>`;box.style.display='block'}
+function mdPick(id){const el=$('#coCity');if(!el)return;const r=mdIndex(el.dataset.mdgov).find(x=>x.id===String(id));if(!r)return;el.value=r.name;el.dataset.id=r.id;$('#mdOk').textContent='✓';mdHide();el.blur()}
+function mdHide(){const b=$('#mdList');if(b)b.style.display='none'}
+function mdOnGov(){const el=$('#coCity');if(!el)return;const w=document.createElement('div');w.innerHTML=mdCityField({gov:($('#coGov')||{}).value||'',city:''});const old=el.closest('.mdBox')||el;old.replaceWith(w.firstElementChild)}
+function mdSel(){const el=$('#coCity'),g=($('#coGov')||{}).value||'';if(!el||!el.dataset.mdgov)return {mcity:null,mreg:null};
+  if(!el.dataset.id){const ex=mdIndex(g).find(r=>r.j===mdNorm(el.value).join(' '));if(ex){el.dataset.id=ex.id;el.value=ex.name}}
+  return {mcity:mdCityId(g)||null,mreg:el.dataset.id||null}}
 /* بعد «تم الإدخال»: اختياري — إرسال الطلب تلقائياً لمدن (يُرسل من أداة مدن ← قائمة الطلبات المنتظرة) */
 function mdAskSend(name,fn){if(typeof LIB==='undefined'||!LIB.fs)return;
   ask('📤 إرسال إلى مدن؟',`هل تريد إرسال طلب <b>${esc(name||'')}</b> إلى مدن تلقائياً؟<br><small class="muted">اختر «لا» إذا أدخلته بيدك في مدن.</small>`,'📤 نعم، أرسله لمدن',async()=>{try{await fn();toast('📤 أُضيف لقائمة الإرسال لمدن')}catch(e){toast('تعذر: '+(e.message||''),true)}},false,'لا، أدخلته بيدي')}
@@ -2068,7 +2088,7 @@ function phHint(el){const n=el.value.length,h=el.parentNode.querySelector('.ph-h
 function coCheckContact(who){const phone=enPhone($('#coPhone').value),p2=enPhone(($('#coPhone2')||{}).value||''),gov=($('#coGov')||{}).value||'',city=(($('#coCity')||{}).value||'').trim().replace(/\s+/g,' '),det=$('#coAddr').value.trim().replace(/\s+/g,' ');
   if(!phone)return {err:'اكتب رقم '+who};if(phone.length!==11)return {err:`رقم ${who} لازم يكون 11 رقم بالضبط — هسه ${phone.length} ${phone.length<11?'(ناقص)':'(زايد)'}`};if(!/^07\d{9}$/.test(phone))return {err:'رقم '+who+' لازم يبدأ بـ 07'};
   if(p2){if(p2.length!==11)return {err:`الرقم الثاني لازم يكون 11 رقم بالضبط — هسه ${p2.length}`};if(!/^07\d{9}$/.test(p2))return {err:'الرقم الثاني لازم يبدأ بـ 07'};if(p2===phone)return {err:'الرقم الثاني نفس الرقم الأول'}}
-  if(!gov)return {err:'اختار المحافظة'};if(city.length<2)return {err:$('#coCity')&&$('#coCity').tagName==='SELECT'?'اختار القضاء أو المنطقة':'اكتب المدينة أو المنطقة'};
+  if(!gov)return {err:'اختار المحافظة'};if(city.length<2)return {err:$('#coCity')&&$('#coCity').dataset.mdgov?'اختار القضاء أو المنطقة':'اكتب المدينة أو المنطقة'};if($('#coCity')&&$('#coCity').dataset.mdgov&&!mdSel().mreg)return {err:'اختار المنطقة من قائمة مدن (اكتب جزءاً من الاسم واضغط عليها)'};
   const M=mdSel();return {phone,phone2:p2||null,gov,city,addr2:det||null,address:[gov,city,det].filter(Boolean).join(' — '),mcity:M.mcity,mreg:M.mreg}}
 /* ═════════ رابط تتبع الطلب للزبون — يُخزَّن الطلب في موقع المكتبة (Firestore: pressOrders/{fsId}) ═════════
    الزبون يفتح alkwther.github.io/Manast-Alkwther/#p=fsId ويرى: قيد التنفيذ ← قيد التجهيز (بعد "تم الإدخال") ← قيد التوصيل (9 صباح يوم التوصيل) ← تم التسليم
