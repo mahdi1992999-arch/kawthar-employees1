@@ -2076,6 +2076,13 @@ function mdSel(){const el=$('#coCity'),g=($('#coGov')||{}).value||'';if(!el||!el
   if(!el.dataset.id){const ex=mdIndex(g).find(r=>r.j===mdNorm(el.value).join(' '));if(ex){el.dataset.id=ex.id;el.value=ex.name}}
   return {mcity:mdCityId(g)||null,mreg:el.dataset.id||null}}
 /* بعد «تم الإدخال»: اختياري — إرسال الطلب تلقائياً لمدن (يُرسل من أداة مدن ← قائمة الطلبات المنتظرة) */
+async function mdQueueCo(id){const c=S.corders[id];if(!c)throw new Error('الطلب غير موجود');if(!fsLinked())throw new Error('هذا الهاتف غير مربوط بحساب المكتبة');
+  if(!c.fsId){const f=fsNewId();await R.child(`corders/${id}/fsId`).set(f);c.fsId=f}
+  const H=fsH();delete H[c.id];if(!await fsPush(c))throw new Error('تعذّر رفع الطلب — تأكد من الإنترنت');
+  const adm=S.sess.role==='admin';await LIB.fs.collection(FS_COLL).doc(c.fsId).set({modonQueue:true,modonQueuedAt:Date.now(),modonQueuedBy:adm?'المدير':S.me.name},{merge:true});
+  await R.child(`corders/${id}/mdq`).set(Date.now())}
+function mdSendCo(id){const c=S.corders[id];if(!c)return;if(c.mdq&&!confirm('هذا الطلب موجود في قائمة مدن مسبقاً. إرساله مرة أخرى؟'))return;
+  mdQueueCo(id).then(()=>toast('📤 أُضيف لقائمة الإرسال لمدن')).catch(e=>toast('تعذر: '+(e.message||''),true))}
 function mdAskSend(name,fn){if(typeof LIB==='undefined'||!LIB.fs)return;
   ask('📤 إرسال إلى مدن؟',`هل تريد إرسال طلب <b>${esc(name||'')}</b> إلى مدن تلقائياً؟<br><small class="muted">اختر «لا» إذا أدخلته بيدك في مدن.</small>`,'📤 نعم، أرسله لمدن',async()=>{try{await fn();toast('📤 أُضيف لقائمة الإرسال لمدن')}catch(e){toast('تعذر: '+(e.message||''),true)}},false,'لا، أدخلته بيدي')}
 /* المبلغ: صفر أو 1000 فما فوق — ما ينقبل 1 أو 10 أو 100 */
@@ -2204,7 +2211,7 @@ async function saveMlz(id){const ty=window._cot,R0=RCK[ty];if(!canMlz())return t
   if(!(rc>0))return toast('اكتب عدد الوصولات',true);
   const amtEls=[...document.querySelectorAll('#mzAm .mzA')],amts=amtEls.map(x=>Math.floor(toNum(x.value)));
   for(let bi=0;bi<amtEls.length;bi++){const e=priceErr(amtEls[bi].value,rc===1?'مبلغ الوصل':'مبلغ الوصل '+(RC_ORD[bi]||bi+1));if(e)return toast(e,true)}
-  const price=amts.reduce((a,b)=>a+b,0),adm=S.sess.role==='admin',tk=prKey(name),data={type:ty,name,phone,phone2,gov,city,addr2,address,mcity:K.mcity||null,mreg:K.mreg||null,rc,amts,per:null,price,teacher:tk,notes:notes||null,pkgs:null,singles:null,nbs:null,acc:null,link:null};
+  const price=amts.reduce((a,b)=>a+b,0),adm=S.sess.role==='admin',tk=prKey(name),data={type:ty,...(!(id&&S.corders[id]&&S.corders[id].fsId)?{fsId:fsNewId()}:{}),name,phone,phone2,gov,city,addr2,address,mcity:K.mcity||null,mreg:K.mreg||null,rc,amts,per:null,price,teacher:tk,notes:notes||null,pkgs:null,singles:null,nbs:null,acc:null,link:null};
   $('#coBtn').disabled=true;
   try{const up={[R0.lst+'/'+tk]:{k:tk,name,phone,phone2,gov,city,addr2,address,ts:Date.now()}};
     if(id){const old=S.corders[id];if(old?.out&&!(batchToday(old)&&canLate())){$('#coBtn').disabled=false;return toast(batchToday(old)?'الطلبات بعد التصفير يعدّلها موظف الإدخال أو المدير فقط':'خرج هذا الطلب للتوصيل، لا يمكن تعديله',true)}
@@ -2268,7 +2275,7 @@ async function regCo(id){const c=S.corders[id];if(!c)return;
     if(!adm&&(me.stages||[]).includes('entry')){const rate=rateFor(me,'entry'),lk=R.child('logs').push().key;
       await R.update({['logs/'+lk]:{id:lk,stage:'entry',corderId:id,title:c.name,grade:'طلب زبون — '+coLbl(c),workerId:me.id,workerName:me.name,qty:1,rate,amount:rate,ts:now,day:dk(now)},[`corders/${id}/logId`]:lk})}
     toast('✓ تم الإدخال');
-    {const cc=S.corders[id]||c;if(cc&&cc.fsId)mdAskSend(cc.name,async()=>{await fsPush(cc);await LIB.fs.collection(FS_COLL).doc(cc.fsId).set({modonQueue:true,modonQueuedAt:Date.now(),modonQueuedBy:adm?'المدير':me.name},{merge:true})})}
+    {const cc=S.corders[id]||c;if(cc)mdAskSend(cc.name,()=>mdQueueCo(id))}
   }catch(e){toast('تعذر الحفظ. تأكد من الاتصال',true)}
 }
 async function ackChange(id){try{await R.child(`corders/${id}`).update({changed:null,chg:null,chgOldPrice:null,chgTs:null,chgByName:null});toast('✓ تم تحديثه')}catch(e){toast('تعذر الحفظ',true)}}
@@ -2413,7 +2420,7 @@ function coCard(c,mode){
     ${sh.length&&isEntry?`<div class="co-w">المخزون غير كافٍ: ${esc(sh.join('، '))}</div>`:''}
     <div class="co-act">${isEntry?`<button class="btn sm dlb" onclick="dlCopy('${c.id}')">📋 نسخ للتوصيل</button>`:''}<button class="btn sm" onclick="coCopyCust('${c.id}')">نسخ الطلب</button>
       ${(mode==='social'||adm)&&!c.out&&!isRc(c)?`<button class="btn sm cxo" onclick="cxOrder('${c.id}')">❌ إلغاء الطلب</button>`:''}${canEdit?`<button class="btn sm" onclick="coForm('${c.id}')">✏️ طلب تعديل</button>${(!c.reg&&(mode!=='social'||c.by===S.me?.id))||adm||mode==='entry'?`<button class="btn sm danger" onclick="delCo('${c.id}')">مسح</button>`:''}`:''}
-      ${c.out&&!c.reg&&isEntry?`<button class="btn sm danger" onclick="delCo('${c.id}')">مسح</button>`:''}${c.out&&adm?`<button class="btn sm" onclick="unshipCo('${c.id}')">إرجاعه للدفعة الحالية</button>`:''}${isEntry&&!c.reg?`<button class="btn regb" onclick="regCo('${c.id}')">تم الإدخال</button>`:''}${isEntry&&c.reg&&!c.out?`<button class="btn sm" onclick="regCo('${c.id}')">↩ إرجاع إلى الطلبات</button>`:''}</div></div>`;
+      ${c.out&&!c.reg&&isEntry?`<button class="btn sm danger" onclick="delCo('${c.id}')">مسح</button>`:''}${c.out&&adm?`<button class="btn sm" onclick="unshipCo('${c.id}')">إرجاعه للدفعة الحالية</button>`:''}${isEntry&&!c.reg?`<button class="btn regb" onclick="regCo('${c.id}')">تم الإدخال</button>`:''}${isEntry&&c.reg&&!c.out?`<button class="btn sm" onclick="regCo('${c.id}')">↩ إرجاع إلى الطلبات</button>`:''}${isEntry&&c.reg?`<button class="btn sm" onclick="mdSendCo('${c.id}')">${c.mdq?'📤 في قائمة مدن ✓':'📤 إرسال لمدن'}</button>`:''}</div></div>`;
 }
 function coStats(r){const l=coList().filter(c=>c.ts>=r.s&&c.ts<r.e),o=coList().filter(c=>c.out&&c.outTs>=r.s&&c.outTs<r.e),cur=curBatch();
   return{n:l.length,out:o.length,wait:cur.length,cur:cur.length,reg:cur.filter(c=>c.reg).length,unreg:cur.filter(c=>!c.reg).length,curAmt:cur.reduce((s,c)=>s+(+c.price||0),0),amt:l.reduce((s,c)=>s+(+c.price||0),0),outAmt:o.reduce((s,c)=>s+(+c.price||0),0)}}
