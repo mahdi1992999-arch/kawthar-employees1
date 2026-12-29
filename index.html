@@ -19,6 +19,21 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script>/* وقت آخر تعديل لطلبات المكتبة (للمزامنة: الأجهزة تجلب الجديد فقط) */
+(function kwUpdatedHook() {
+  try {
+    const fs = firebase.firestore, C = fs.CollectionReference.prototype, D = fs.DocumentReference.prototype, B = fs.WriteBatch.prototype, T = fs.Transaction && fs.Transaction.prototype;
+    const isOrd = r => { try { return r && r.parent && r.parent.path === 'orders'; } catch (e) { return false; } };
+    const stamp = v => (v && typeof v === 'object' && !Array.isArray(v)) ? Object.assign({}, v, { updatedAt: fs.FieldValue.serverTimestamp() }) : v;
+    const a0 = C.add; C.add = function (v) { if (this.path === 'orders') return a0.call(this, stamp(v)); return a0.apply(this, arguments); };
+    ['set', 'update'].forEach(n => {
+      const o = D[n]; D[n] = function (v) { if (isOrd(this) && typeof v === 'object') { const args = [...arguments]; args[0] = stamp(v); return o.apply(this, args); } return o.apply(this, arguments); };
+      const ob = B[n]; if (ob) B[n] = function (ref, v) { if (isOrd(ref) && typeof v === 'object') { const args = [...arguments]; args[1] = stamp(v); return ob.apply(this, args); } return ob.apply(this, arguments); };
+      if (T && T[n]) { const ot = T[n]; T[n] = function (ref, v) { if (isOrd(ref) && typeof v === 'object') { const args = [...arguments]; args[1] = stamp(v); return ot.apply(this, args); } return ot.apply(this, arguments); }; }
+    });
+  } catch (e) { console.warn('updatedAt hook', e); }
+})();
+</script>
 <style>
 .rqb{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}.rqb summary{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
 .rqb summary small{display:block;color:var(--muted);font-size:12px}.rqp{text-align:center}.rqp b{display:block;font-size:20px;color:var(--c-entry)}.rqp small{font-size:11px;color:var(--muted)}.rqok{font-size:12px;color:var(--ok)}
