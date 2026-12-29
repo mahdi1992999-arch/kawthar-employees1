@@ -594,6 +594,7 @@ html,body{overflow-x:hidden;max-width:100%}.sheet{max-width:100%;overflow-x:hidd
 .hist{margin-top:10px}
 .hist summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--gold);padding:6px 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}.bchk{display:flex;align-items:center;gap:8px;margin:10px 4px -4px;font-size:14px;font-weight:700;color:#14213D}.bchk input{width:20px;height:20px}.bchk.dis{color:#b45309;font-weight:600;font-size:12.5px}.bfoot{position:sticky;bottom:84px;z-index:30;margin:8px 0;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
 .mdBox{position:relative}.mdOk{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#16a34a;font-weight:900;pointer-events:none}
 .mdList{display:none;position:absolute;z-index:60;left:0;right:0;top:100%;margin-top:4px;max-height:260px;overflow:auto;background:#fff;border:1px solid #d7dde8;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.18)}
 .mdIt{padding:11px 14px;border-bottom:1px solid #f1f3f7;cursor:pointer;font-size:15px;color:#14213D}.mdIt:active,.mdIt:hover{background:#fff7e0}.mdNo{padding:12px 14px;color:#8a90a3;font-size:13px}
@@ -747,7 +748,7 @@ const ic={
 };
 const I=(n,cls='i')=>`<svg class="${cls}" viewBox="0 0 24 24">${ic[n]}</svg>`;
 
-function toast(msg,err){const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=msg;$('#toastRoot').innerHTML='';$('#toastRoot').appendChild(t);setTimeout(()=>t.remove(),2800)}
+function toast(msg,err){if(window._quiet)return;const t=document.createElement('div');t.className='toast'+(err?' err':'');t.textContent=msg;$('#toastRoot').innerHTML='';$('#toastRoot').appendChild(t);setTimeout(()=>t.remove(),2800)}
 /* ═ زر الرجوع في الهاتف: يغلق النافذة المفتوحة أو يرجع للصفحة السابقة ═ */
 const NAVK=['tmF','tab','wTab','wStage','wSrc','oFilter','eTab','coTab','sTab','sTab2','pTab','stv','stk','stkG','pk','pv','bId','bGrade','viewWorker','viewSrc','repStage','srcF'];
 const navSnap=()=>{const o={};NAVK.forEach(k=>o[k]=UI[k]===undefined?null:UI[k]);return o};
@@ -2093,10 +2094,10 @@ async function mdQueueLib(id){const x=LIB.reg[id],o=(x&&libFull(x))||LIB.orders[
   if(!y.modonRegionId&&mdRegs(y.province).length)throw new Error('القضاء/الناحية غير مطابق لمدن — صحّحه أولاً');
   await mdQueueDoc(LIB.fs.collection('orders').doc(id),{updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   try{await R.child(`libreg/${id}/mdq`).set(Date.now())}catch(e){}}
-function mdSendLib(id){const x=LIB.reg[id];if(x&&x.mdq&&!confirm('هذا الطلب أُرسل لمدن سابقاً. هل مسحته من مدن وتريد إرساله مرة أخرى؟'))return;
+function mdSendLib(id){const x=LIB.reg[id];if(x&&x.mdq&&!confirm('هذا الطلب أُرسل لمدن سابقاً.\nإذا مسحته من مدن سيُرفع من جديد — وإذا ما زال موجوداً في مدن لن يُكرر.\nإضافته لقائمة الإرسال؟'))return;
   const go=()=>mdQueueLib(id).then(()=>toast('📤 أُضيف لقائمة الإرسال لمدن')).catch(e=>toast('تعذر: '+(e.message||''),true));
   LIB.fs.collection('orders').doc(id).get().then(d=>{const y=d.exists?d.data():{};if(!y.modonRegionId&&mdRegs(y.province).length)return mdFixSheet(y.province,y.district,async(rid,nm)=>{await mdSaveLibReg(id,y,rid,nm);go()});go()}).catch(e=>toast('تعذر: '+(e.message||''),true))}
-function mdSendCo(id){const c=S.corders[id];if(!c)return;if(!c.mreg)return toast(MD_NOREG,true);if(c.mdq&&!confirm('هذا الطلب أُرسل لمدن سابقاً. هل مسحته من مدن وتريد إرساله مرة أخرى؟'))return;
+function mdSendCo(id){const c=S.corders[id];if(!c)return;if(!c.mreg)return toast(MD_NOREG,true);if(c.mdq&&!confirm('هذا الطلب أُرسل لمدن سابقاً.\nإذا مسحته من مدن سيُرفع من جديد — وإذا ما زال موجوداً في مدن لن يُكرر.\nإضافته لقائمة الإرسال؟'))return;
   mdQueueCo(id).then(()=>toast('📤 أُضيف لقائمة الإرسال لمدن')).catch(e=>toast('تعذر: '+(e.message||''),true))}
 /* ── الطلبات المكررة: طلبات الزبائن فقط (بدون ملازم ووصولات)، في نفس اليوم: نفس الهاتف + نفس العنوان + نفس الطلب ── */
 const dupN=t=>mdNorm(t).join(' '),dupPh=p=>enPhone(String(p||'')).replace(/\D/g,'').slice(-10);
@@ -2122,6 +2123,28 @@ function dupSheet(){_DUP=null;const P=dupGet().pairs;
   sheet(`<h2>⚠️ طلبات مكررة اليوم (${P.length})</h2><p class="sub" style="margin:4px 0 10px">نفس الهاتف + نفس العنوان + نفس الطلب، ورقم الطلب مختلف. الملازم والوصولات لا تُفحص.</p>
   ${P.length?P.map(([a,b])=>`<div style="display:flex;gap:6px;margin-bottom:10px">${dupCol(a)}${dupCol(b)}</div>`).join(''):'<div class="empty">لا توجد طلبات مكررة ✅</div>'}
   <div class="acts"><button class="btn" onclick="closeSheet()">إغلاق</button></div>`)}
+/* ── تحديد عدة طلبات من «لم تُدخل» ← إدخال + إرسال لمدن دفعة واحدة ── */
+const bKey=x=>(x.k==='co'?'co:'+x.c.id:'lib:'+(x.o&&x.o.id));
+function bWhy(x){if(x.k==='co'){const c=x.c;if(!c||c.reg||c.cx)return 'x';if(!c.mreg&&mdRegs(c.gov).length)return 'المنطقة غير مطابقة لمدن — اضغط «تم الإدخال» لتصحيحها';return ''}
+  const o=x.o;if(!o)return 'x';if(LIB.busy[o.id])return 'x';if(!o.modonRegionId&&mdRegs(o.province).length)return 'المنطقة غير مطابقة لمدن — اضغط «تم الإدخال» لتصحيحها';return ''}
+function bSel(){if(!(UI.bsel instanceof Set))UI.bsel=new Set();return UI.bsel}
+function bTog(k,on){const S2=bSel();on?S2.add(k):S2.delete(k);render()}
+function bAll(keys){const S2=bSel(),all=keys.split(',').filter(Boolean),allOn=all.length&&all.every(k=>S2.has(k));all.forEach(k=>allOn?S2.delete(k):S2.add(k));render()}
+function bChk(x){const k=bKey(x),w=bWhy(x);if(w==='x')return '';const on=!w&&bSel().has(k);
+  return `<label class="bchk${w?' dis':''}"><input type="checkbox" ${on?'checked':''} ${w?'disabled':''} onchange="bTog('${k}',this.checked)"> ${w?'⚠️ '+esc(w):'تحديد للإرسال إلى مدن'}</label>`}
+function bBar(pend){const ok=pend.filter(x=>!bWhy(x)).map(bKey),S2=bSel();[...S2].forEach(k=>{if(!ok.includes(k))S2.delete(k)});if(!ok.length)return '';const n=S2.size,allOn=n&&ok.every(k=>S2.has(k));
+  return `<div class="bbar"><button class="btn sm" onclick="bAll('${ok.join(',')}')">${allOn?'☐ إلغاء التحديد':'☑️ تحديد الكل ('+ok.length+')'}</button><span>${n?'محدد: <b>'+n+'</b>':''}</span></div>`
+   +(n?`<div class="bfoot"><button class="btn pri block" ${UI.bbusy?'disabled':''} onclick="bulkMd()">${UI.bbusy?'⏳ '+esc(UI.bbusy):'📤 إرسال إلى مدن ('+n+')'}</button></div>`:'')}
+function bulkMd(){const keys=[...bSel()];if(!keys.length||UI.bbusy)return;if(!fsLinked())return toast('هذا الهاتف غير مربوط بحساب المكتبة — اربطه أولاً',true);
+  ask('📤 إدخال وإرسال إلى مدن',`إدخال <b>${keys.length}</b> طلب وإرسالها إلى مدن؟<br><small class="muted">تصير «تم الإدخال» ويُحسب الأجر لكل طلب، وتُضاف لقائمة الإرسال في أداة مدن.</small>`,'📤 نعم، أرسلها',async()=>{
+    let ok=0,i=0;const bad=[];
+    for(const k of keys){i++;UI.bbusy=`جارٍ الإدخال ${i} / ${keys.length}`;render();const [t,id]=k.split(':');let nm=id;window._quiet=1;
+      try{if(t==='co'){const c=S.corders[id];nm=c?c.code||c.name:id;if(await regCo(id,true)){try{await mdQueueCo(id);ok++}catch(e){ok++;bad.push(nm+': أُدخل لكن لم يُضف لمدن — '+(e.message||''))}}else bad.push(nm+': لم يُدخل')}
+        else{const o=LIB.orders[id];nm=o?(libCode(id,o)||o.studentName):id;if(await libReg0(id,true)){try{await mdQueueLib(id);ok++}catch(e){ok++;bad.push(nm+': أُدخل لكن لم يُضف لمدن — '+(e.message||''))}}else bad.push(nm+': لم يُدخل')}}
+      catch(e){bad.push(nm+': '+(e.message||'تعذر'))}finally{window._quiet=0}}
+    UI.bsel=new Set();UI.bbusy=0;render();
+    if(bad.length)sheet(`<h2>📤 أُدخل ${ok} من ${keys.length}</h2><div class="retban" style="margin:8px 0">${bad.map(esc).join('<br>')}</div><div class="acts"><button class="btn" onclick="closeSheet()">حسناً</button></div>`);
+    else toast(`✓ أُدخل ${ok} طلب وأُضيفت لقائمة مدن`)})}
 /* تصحيح القضاء/الناحية حسب مدن (طلب كتب الزبون منطقته بيده) */
 function mdFixSheet(gov,text,onPick,skip){mdGeoRefresh();window._mdFix={gov,onPick,skip};
   sheet(`<h2>⛔ لم يُدخل الطلب</h2><p class="sub" style="margin:6px 0 0;color:var(--danger);font-weight:700">القضاء أو الناحية غير مطابق لمدن — الطلب باقٍ في «لم تُدخل».</p><p class="sub" style="margin:6px 0 10px">المكتوب: <b>${esc(text||'—')}</b> — ${esc(gov||'')}<br>اختر المنطقة الصحيحة من قائمة مدن:</p>
@@ -2315,21 +2338,23 @@ function delCo(id){const c=S.corders[id];if(!c)return;if(c.out&&c.reg)return toa
     const up={['corders/'+id]:null};if(c.logId)up['logs/'+c.logId]=null;try{await R.update(up);toast('تم المسح')}catch(e){toast('تعذر المسح: '+e.message,true)}},true,'لا')}
 /* ✓ = خرج لشركة التوصيل: ينقص المخزون، ويُحسب أجر الطلب لموظف الإدخال */
 /* "تم الإدخال": موظف الإدخال سجّل الطلب في برنامج شركة التوصيل — أحمر ← أخضر، ويُحسب له أجر الطلب */
-async function regCo(id){const c=S.corders[id];if(!c)return;
+async function regCo(id,bulk){const c=S.corders[id];if(!c)return false;
+  if(c.reg&&bulk)return false;
   if(c.reg)return ask('إرجاع إلى الطلبات',`هل تريد إرجاع طلب <b>${esc(c.name)}</b> إلى "لم يُدخل"؟${c.logId?` وينقص أجره من ${esc(c.regByName||'')}`:''}`,'نعم، أرجعه',async()=>{
     const l=c.logId&&S.logs[c.logId];if(l&&l.sid)return toast('تم التحاسب على هذا الطلب، راجع المدير',true);
     const up={[`corders/${id}/reg`]:false,[`corders/${id}/regTs`]:null,[`corders/${id}/regBy`]:null,[`corders/${id}/regByName`]:null,[`corders/${id}/logId`]:null,[`corders/${id}/changed`]:null};if(c.logId)up['logs/'+c.logId]=null;
     try{await R.update(up);toast('رجع إلى "لم يُدخل"')}catch(e){toast('تعذر الحفظ: '+e.message,true)}},true,'لا');
-  mdGeoRefresh();if(!c.mreg&&mdRegs(c.gov).length)return mdFixSheet(c.gov,c.city,async(rid,nm)=>{await R.child('corders/'+id).update({mreg:String(rid),mcity:mdCityId(c.gov)||null,city:nm,address:[c.gov,nm,c.addr2].filter(Boolean).join(' — '),...(c.city&&c.city!==nm?{cityOrig:c.city}:{})});
+  mdGeoRefresh();if(!c.mreg&&mdRegs(c.gov).length&&bulk)return false;if(!c.mreg&&mdRegs(c.gov).length)return mdFixSheet(c.gov,c.city,async(rid,nm)=>{await R.child('corders/'+id).update({mreg:String(rid),mcity:mdCityId(c.gov)||null,city:nm,address:[c.gov,nm,c.addr2].filter(Boolean).join(' — '),...(c.city&&c.city!==nm?{cityOrig:c.city}:{})});
     const cc=S.corders[id];if(cc){cc.mreg=String(rid);cc.city=nm;cc.address=[c.gov,nm,c.addr2].filter(Boolean).join(' — ')}toast('✓ حُفظت المنطقة حسب مدن');regCo(id)});
   const adm=S.sess.role==='admin',me=S.me,now=Date.now();let ok=false;
   try{const res=await R.child('corders/'+id).transaction(x=>{ok=false;if(x===null)return null;if(x.reg)return;ok=true;x.reg=true;x.regTs=now;x.regBy=adm?'admin':me.id;x.regByName=adm?'المدير':me.name;x.changed=null;x.chg=null;x.chgOldPrice=null;return x});
-    if(!res.committed||!ok){const v=res.snapshot&&res.snapshot.val();return toast(!v?'هذا الطلب انمسح':'أُدخل هذا الطلب مسبقاً',true)}
+    if(!res.committed||!ok){const v=res.snapshot&&res.snapshot.val();toast(!v?'هذا الطلب انمسح':'أُدخل هذا الطلب مسبقاً',true);return false}
     if(!adm&&(me.stages||[]).includes('entry')){const rate=rateFor(me,'entry'),lk=R.child('logs').push().key;
       await R.update({['logs/'+lk]:{id:lk,stage:'entry',corderId:id,title:c.name,grade:'طلب زبون — '+coLbl(c),workerId:me.id,workerName:me.name,qty:1,rate,amount:rate,ts:now,day:dk(now)},[`corders/${id}/logId`]:lk})}
-    toast('✓ تم الإدخال');
+    toast('✓ تم الإدخال');if(bulk)return true;
     {const cc=S.corders[id]||c;if(cc&&cc.mreg)mdAskSend(cc.name,()=>mdQueueCo(id));else if(cc)setTimeout(()=>toast('⚠️ '+MD_NOREG,true),900)}
-  }catch(e){toast('تعذر الحفظ. تأكد من الاتصال',true)}
+    return true
+  }catch(e){toast('تعذر الحفظ. تأكد من الاتصال',true);return false}
 }
 async function ackChange(id){try{await R.child(`corders/${id}`).update({changed:null,chg:null,chgOldPrice:null,chgTs:null,chgByName:null});toast('✓ تم تحديثه')}catch(e){toast('تعذر الحفظ',true)}}
 /* تصفير: كل طلبات الدفعة الحالية تخرج للتوصيل، وتُقفل عن التعديل، وينقص المخزون. ما يُضاف بعده يبدأ دفعة جديدة */
@@ -2903,7 +2928,7 @@ async function libReg0(id,noMd){const o=LIB.orders[id];if(!o||LIB.busy[id])retur
     up['logs/'+lk]={id:lk,stage:'entry',libOrderId:id,title:o.studentName||'',grade:'طلب المكتبة',workerId:me.id,workerName:me.name,qty:1,rate,amount:rate,ts:now,day:dk(now)}}
   up['libreg/'+id]=rec;try{await R.update(up)}catch(e){}
   delete LIB.busy[id];toast('✓ أُدخل — صار "قيد التنفيذ" في برنامج المكتبة');render();
-  if(!noMd&&(o.modonRegionId||!mdRegs(o.province).length))mdAskSend(o.studentName,()=>mdQueueLib(id))}
+  if(!noMd&&(o.modonRegionId||!mdRegs(o.province).length))mdAskSend(o.studentName,()=>mdQueueLib(id));return true}
 function libUnreg(id){const x=LIB.reg[id];if(!x)return;if(x.out)return toast('خرج هذا الطلب بالتصفير',true);
   ask('إرجاع إلى الطلبات',`يرجع طلب <b>${esc(x.name)}</b> إلى "جديد" في برنامج المكتبة${x.logId?' وينقص أجره':''}. هل أنت متأكد؟`,'نعم، أرجعه',async()=>{
     const l=x.logId&&S.logs[x.logId];if(l&&l.sid)return toast('تم التحاسب على هذا الطلب، راجع المدير',true);
@@ -3008,7 +3033,7 @@ function coPD(mode,pend,done){pend=chgFirst(pend);done=chgFirst(done);const lr=l
   return `<div class="seg-ctl esub esub3" style="grid-template-columns:repeat(${pb?3:2},1fr);margin:12px 0 8px">${tb('pend','لم تُدخل',pend.length,'var(--danger)')}${tb('done','✓ المدخلة بعد التصفير',done.length,'var(--ok)')}${pb?tb('prev','المدخلة قبل التصفير',prev.length,'#64748b'):''}</div>`
   +(sub==='pend'
     ?`<div class="osec"><b>طلبات لم تُدخل</b><i>${pend.length}</i></div>`
-     +(pend.length?pend.slice(0,PN).map((x,i)=>(x.k==='co'&&x.c.out?`<div class="oldtag">من دفعة مُصفّرة</div>`:'')+card(x,i)).join('')+more(pend.length):'<div class="panel"><div class="empty"><b>لا توجد طلبات جديدة</b>طلبات التواصل الاجتماعي والمكتبة تظهر هنا فوراً</div></div>')
+     +bBar(pend)+(pend.length?pend.slice(0,PN).map((x,i)=>(x.k==='co'&&x.c.out?`<div class="oldtag">من دفعة مُصفّرة</div>`:'')+bChk(x)+card(x,i)).join('')+more(pend.length):'<div class="panel"><div class="empty"><b>لا توجد طلبات جديدة</b>طلبات التواصل الاجتماعي والمكتبة تظهر هنا فوراً</div></div>')
     :sub==='prev'
     ?`<div class="osec"><b>المدخلة قبل آخر تصفير</b><i>${prev.length}</i></div><div class="sub" style="margin:-4px 2px 8px">${pb2?'من '+when(pb2.ts)+' ':''}لحد ${when(pb.ts)} — خرجت للتوصيل بتصفير ${when(pb.ts)}${pb.byName?' ('+esc(pb.byName)+')':''}</div>`
      +(prev.length?prev.slice(0,PN).map(card).join('')+more(prev.length):'<div class="panel"><div class="empty">ما كو طلبات مدخلة بهذي الدفعة</div></div>')
