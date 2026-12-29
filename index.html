@@ -2124,9 +2124,9 @@ function dupSheet(){_DUP=null;const P=dupGet().pairs;
   <div class="acts"><button class="btn" onclick="closeSheet()">إغلاق</button></div>`)}
 /* تصحيح القضاء/الناحية حسب مدن (طلب كتب الزبون منطقته بيده) */
 function mdFixSheet(gov,text,onPick,skip){mdGeoRefresh();window._mdFix={gov,onPick,skip};
-  sheet(`<h2>⚠️ القضاء أو الناحية غير مطابق لمدن</h2><p class="sub" style="margin:6px 0 10px">كتب الزبون: <b>${esc(text||'—')}</b> — ${esc(gov||'')}<br>اختر المنطقة الصحيحة من قائمة مدن:</p>
+  sheet(`<h2>⛔ لم يُدخل الطلب</h2><p class="sub" style="margin:6px 0 0;color:var(--danger);font-weight:700">القضاء أو الناحية غير مطابق لمدن — الطلب باقٍ في «لم تُدخل».</p><p class="sub" style="margin:6px 0 10px">المكتوب: <b>${esc(text||'—')}</b> — ${esc(gov||'')}<br>اختر المنطقة الصحيحة من قائمة مدن:</p>
   <div class="mdBox"><input class="in" id="coCity" autocomplete="off" data-mdgov="${esc(gov||'')}" data-id="" value="${esc(text||'')}" placeholder="🔎 ابحث عن القضاء أو المنطقة" oninput="this.dataset.id='';mdShow(this)" onfocus="mdShow(this)"><span class="mdOk" id="mdOk"></span><div class="mdList" id="mdList" style="position:static;max-height:240px"></div></div>
-  <div class="acts" style="margin-top:12px">${skip?`<button class="btn" onclick="const k=window._mdFix.skip;closeSheet();k&&k()">إدخال بدون مدن</button>`:`<button class="btn" onclick="closeSheet()">إلغاء</button>`}<button class="btn pri" onclick="mdFixOk()">✓ حفظ المنطقة</button></div>`);
+  <div class="acts" style="margin-top:12px"><button class="btn" onclick="closeSheet()">إلغاء — يبقى لم يُدخل</button><button class="btn pri" onclick="mdFixOk()">✓ حفظ المنطقة وإدخال</button></div>`);
   setTimeout(()=>{const el=$('#coCity');if(el)mdShow(el)},60)}
 function mdFixOk(){const el=$('#coCity'),F=window._mdFix;if(!el||!F)return;let id=el.dataset.id;
   if(!id){const ex=mdIndex(F.gov).find(r=>r.j===mdNorm(el.value).join(' '));if(ex)id=ex.id}
@@ -2320,6 +2320,8 @@ async function regCo(id){const c=S.corders[id];if(!c)return;
     const l=c.logId&&S.logs[c.logId];if(l&&l.sid)return toast('تم التحاسب على هذا الطلب، راجع المدير',true);
     const up={[`corders/${id}/reg`]:false,[`corders/${id}/regTs`]:null,[`corders/${id}/regBy`]:null,[`corders/${id}/regByName`]:null,[`corders/${id}/logId`]:null,[`corders/${id}/changed`]:null};if(c.logId)up['logs/'+c.logId]=null;
     try{await R.update(up);toast('رجع إلى "لم يُدخل"')}catch(e){toast('تعذر الحفظ: '+e.message,true)}},true,'لا');
+  mdGeoRefresh();if(!c.mreg&&mdRegs(c.gov).length)return mdFixSheet(c.gov,c.city,async(rid,nm)=>{await R.child('corders/'+id).update({mreg:String(rid),mcity:mdCityId(c.gov)||null,city:nm,address:[c.gov,nm,c.addr2].filter(Boolean).join(' — '),...(c.city&&c.city!==nm?{cityOrig:c.city}:{})});
+    const cc=S.corders[id];if(cc){cc.mreg=String(rid);cc.city=nm;cc.address=[c.gov,nm,c.addr2].filter(Boolean).join(' — ')}toast('✓ حُفظت المنطقة حسب مدن');regCo(id)});
   const adm=S.sess.role==='admin',me=S.me,now=Date.now();let ok=false;
   try{const res=await R.child('corders/'+id).transaction(x=>{ok=false;if(x===null)return null;if(x.reg)return;ok=true;x.reg=true;x.regTs=now;x.regBy=adm?'admin':me.id;x.regByName=adm?'المدير':me.name;x.changed=null;x.chg=null;x.chgOldPrice=null;return x});
     if(!res.committed||!ok){const v=res.snapshot&&res.snapshot.val();return toast(!v?'هذا الطلب انمسح':'أُدخل هذا الطلب مسبقاً',true)}
@@ -2869,7 +2871,7 @@ function libRegCard(x){const mine=S.sess.role==='admin'||x.by===S.me?.id,o=libFu
     ${o?libBody(o,x.id):'<div class="co-dv muted">جارٍ جلب تفاصيل الطلب…</div>'}
     <div class="co-act">${o?`<button class="btn sm dlb" onclick="dlCopy('${x.id}',1)">📋 نسخ للتوصيل</button><button class="btn sm" onclick="libCopyReg('${x.id}')">نسخ الطلب</button>`:''}${mine&&!x.out?`<button class="btn sm danger" onclick="libCancel('${x.id}')">مسح</button><button class="btn sm" onclick="libUnreg('${x.id}')">↩ إرجاع إلى الطلبات</button>`:''}${o?`<button class="btn sm" onclick="mdSendLib('${x.id}')">${x.mdq?'📤 في قائمة مدن ✓':'📤 إرسال لمدن'}</button>`:''}</div></div>`}
 function libReg(id){const o=LIB.orders[id];if(!o||LIB.busy[id])return;mdGeoRefresh();
-  if(!o.modonRegionId&&mdRegs(o.province).length)return mdFixSheet(o.province,o.district,async(rid,nm)=>{await mdSaveLibReg(id,o,rid,nm);libReg0(id)},()=>libReg0(id,true));
+  if(!o.modonRegionId&&mdRegs(o.province).length)return mdFixSheet(o.province,o.district,async(rid,nm)=>{await mdSaveLibReg(id,o,rid,nm);libReg0(id)});
   return libReg0(id)}
 async function libReg0(id,noMd){const o=LIB.orders[id];if(!o||LIB.busy[id])return;LIB.busy[id]=1;render();
   const adm=S.sess.role==='admin',me=S.me,now=Date.now(),ref=LIB.fs.collection('orders').doc(id);let thr=false;
