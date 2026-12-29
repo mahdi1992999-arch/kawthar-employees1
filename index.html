@@ -1281,7 +1281,7 @@ function vAdminCo(){
   const u=UI.per.unit,r=range(u,UI.per.anchor),st=coStats(r),t=['cur','lib','hist','all','cx','act'].includes(UI.coTab)?UI.coTab:'cur';libInit();const ln=libNew(),cxn=cxList().length+retWait().length;
   const byS={};coList().filter(c=>c.ts>=r.s&&c.ts<r.e).forEach(c=>{(byS[c.byName||'—']=byS[c.byName||'—']||{n:0,a:0}).n++;byS[c.byName||'—'].a+=+c.price||0});
   return `<div class="hd"><div><h1>طلبات الزبائن</h1><div class="sub">يضيفها التواصل الاجتماعي والمدير، ويُدخلها موظف الإدخال</div></div><button class="btn pri" onclick="coForm()">+ إضافة طلب</button></div>
-  ${dupBar()}${coSearchBox('admin')}<div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
+  ${mdFailBar()}${dupBar()}${coSearchBox('admin')}<div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
   ${periodBar()}
   <div class="tiles" style="margin-top:12px"><div class="tile"><span>طلبات ${u==='day'?'اليوم':'الفترة'}</span><b>${fmt(st.n)}</b><small>${money(st.amt)}</small></div><div class="tile"><span>خرجت للتوصيل</span><b style="color:var(--ok)">${fmt(st.out)}</b><small>${money(st.outAmt)}</small></div><div class="tile"><span>الدفعة الحالية</span><b>${fmt(st.cur)}</b><small><span class="neg">${fmt(st.unreg)} لم يُدخل</span></small></div></div>
   ${Object.keys(byS).length?`<div class="row-s" style="margin:8px 2px">${Object.entries(byS).map(([n,x])=>`<span class="bchip">${esc(n)} <b>${x.n}</b></span>`).join('')}</div>`:''}
@@ -2079,7 +2079,7 @@ function mdSel(){const el=$('#coCity'),g=($('#coGov')||{}).value||'';if(!el||!el
 /* إضافة لقائمة مدن — يمسح علامة «أُرسل» السابقة (إذا مُسح الطلب من مدن ويُعاد إرساله) */
 async function mdQueueDoc(ref,extra){const FV=firebase.firestore.FieldValue;let old=[];
   try{const d=await ref.get();if(d.exists){const x=d.data();if(x.modonId)String(x.modonId).split(',').forEach(v=>v&&old.push(String(v)));Object.values(x.modonSentParts||{}).forEach(v=>{if(typeof v==='string'||typeof v==='number')old.push(String(v))})}}catch(e){}
-  const adm=S.sess.role==='admin',up={modonQueue:true,modonQueuedAt:Date.now(),modonQueuedBy:adm?'المدير':S.me.name,modonSentAt:FV.delete(),modonId:FV.delete(),modonSentParts:FV.delete(),...(extra||{})};
+  const adm=S.sess.role==='admin',up={modonQueue:true,modonQueuedAt:Date.now(),modonQueuedBy:adm?'المدير':S.me.name,modonFail:FV.delete(),modonFailWhy:FV.delete(),modonFailAt:FV.delete(),modonSentAt:FV.delete(),modonId:FV.delete(),modonSentParts:FV.delete(),...(extra||{})};
   if(old.length)up.modonOldIds=FV.arrayUnion(...old);await ref.update(up)}
 const MD_NOREG='لا يمكن رفعه لمدن: القضاء/الناحية غير مطابق لمدن — اضغط «✏️ طلب تعديل» واختر المنطقة من قائمة مدن';
 async function mdQueueCo(id){const c=S.corders[id];if(!c)throw new Error('الطلب غير موجود');if(!fsLinked())throw new Error('هذا الهاتف غير مربوط بحساب المكتبة');
@@ -2461,7 +2461,7 @@ function coCard(c,mode){
     <div class="co-act">${(mode==='social'||adm)&&cxCanUndo(c)?`<button class="btn sm" onclick="cxUndo('${c.id}')">↩ تراجع عن الإلغاء</button>`:''}${isEntry?`<button class="btn regb cxb" onclick="cxDone('${c.id}')">تم الإلغاء</button>`:''}</div></div>`;
   const pp=(LIB.pprob||{})[c.id];
   return `${pp?`<div class="retban">⚠️ مشكلة من المكتبة: <b>${esc(pp.t)}</b>${pp.by?` <small>— ${esc(pp.by)}</small>`:''}</div>`:''}<div class="co ${c.out?'out':c.reg?'reg':'unreg'}${isChg(c)?' chg':''}">
-    <div class="co-h"><div><b class="co-n">${esc(c.name)}</b> <span class="cot">${coLbl(c)}</span>${c.ret?` <span class="tag" style="--c:var(--danger)">↩️ راجع ${dm(c.ret.ts)}</span>`:''}</div><div class="co-p">${money(c.price)}</div></div>${dupBadge(c.id)}
+    <div class="co-h"><div><b class="co-n">${esc(c.name)}</b> <span class="cot">${coLbl(c)}</span>${c.ret?` <span class="tag" style="--c:var(--danger)">↩️ راجع ${dm(c.ret.ts)}</span>`:''}</div><div class="co-p">${money(c.price)}</div></div>${mdFailBan('press',c.id)}${dupBadge(c.id)}
     ${c.code?`<div class="co-code"><span>رقم الطلب</span><b dir="ltr">${c.code}</b>${isEntry?`<button class="btn sm" onclick="copyTxt('${c.code}','نُسخ رقم الطلب')">نسخ</button>`:''}</div>`:''}
     <div class="co-by"><span>أضافه <b>${esc(c.byName||'')}</b> · ${dk(c.ts)===dk(Date.now())?'اليوم':DAY_AR[new Date(c.ts).getDay()]+' '+dm(c.ts)} ${hm(c.ts)}</span>${st}</div>
     ${isChg(c)?`<div class="co-chg red"><div><b>⚠️ طلب تعديل: ${esc(chgMsg(c))}</b><small>${esc(c.chgByName||c.editByName||'')}${c.chgTs?' · '+hm(c.chgTs):''}${c.reg?' — حدّثه في برنامج التوصيل':''}</small></div>${isEntry?`<button class="btn sm" onclick="ackChange('${c.id}')">✓ تم تحديثه</button>`:''}</div>`:''}
@@ -2774,13 +2774,32 @@ const LIB={app:null,auth:null,fs:null,user:null,ready:false,orders:{},unsub:null
 const LIB_SCHED_DEF={cutoffHour:18,cutoffMinute:0,daysBefore:1,daysAfter:2};
 function libOk(){const s=S.sess;return !!s&&(s.role==='admin'||(S.me&&((S.me.stages||[]).includes('entry')||(S.me.stages||[]).includes('social'))))}
 function libEntryOk(){const s=S.sess;return !!s&&(s.role==='admin'||(S.me&&(S.me.stages||[]).includes('entry')))}
-function libInit(){if(LIB.app){if(LIB.user&&!LIB.unsub&&libEntryOk())libListen();return}if(!libOk())return;
+function libInit(){if(LIB.app){if(LIB.user&&!LIB.unsub&&libEntryOk())libListen();if(LIB.user&&libEntryOk())mdFailListen();return}if(!libOk())return;
   if(!window.firebase||!firebase.firestore||!firebase.auth){LIB.err='تعذر تحميل اتصال المكتبة — تأكد من الإنترنت';LIB.ready=true;return}
   try{LIB.app=firebase.initializeApp(LIB_CFG,'KawtharLib');LIB.auth=LIB.app.auth();LIB.fs=LIB.app.firestore();
     try{LIB.fs.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
-    LIB.auth.onAuthStateChanged(u=>{LIB.user=u&&!u.isAnonymous&&u.email?u:null;LIB.ready=true;if(LIB.user&&libEntryOk())libListen();else libStop();if(LIB.user){fsKick();libSide()}render()})
+    LIB.auth.onAuthStateChanged(u=>{LIB.user=u&&!u.isAnonymous&&u.email?u:null;LIB.ready=true;if(LIB.user&&libEntryOk()){libListen();mdFailListen()}else libStop();if(LIB.user){fsKick();libSide()}render()})
   }catch(e){LIB.err=e.message;LIB.ready=true}}
-function libStop(){if(LIB.unsub){try{LIB.unsub()}catch(e){}LIB.unsub=null}LIB.orders={}}
+function libStop(){if(LIB.unsub){try{LIB.unsub()}catch(e){}LIB.unsub=null}LIB.orders={};mdFailStop()}
+/* ── طلبات لم تُرفع لمدن (تكتبها أداة مدن مع السبب) — يقرأ فقط الطلبات الفاشلة ── */
+LIB.mdf={press:{},lib:{}};LIB.mdfU=null;
+function mdFailStop(){(LIB.mdfU||[]).forEach(u=>{try{u()}catch(e){}});LIB.mdfU=null;LIB.mdf={press:{},lib:{}}}
+function mdFailListen(){if(LIB.mdfU||!LIB.fs||!LIB.user)return;const on=(k,key)=>sn=>{const m={};sn.forEach(d=>{const x=d.data();m[key(d,x)]={...x,_id:d.id}});LIB.mdf[k]=m;render()};
+  LIB.mdfU=[LIB.fs.collection(FS_COLL).where('modonFail','==',true).limit(100).onSnapshot(on('press',(d,x)=>x.pressId||d.id),()=>{}),
+    LIB.fs.collection('orders').where('modonFail','==',true).limit(100).onSnapshot(on('lib',d=>d.id),()=>{})]}
+function mdFailOf(k,id){const x=(LIB.mdf&&LIB.mdf[k]||{})[id];return x&&x.modonFail?x:null}
+function mdFailBan(k,id){const x=mdFailOf(k,id);return x?`<div class="retban" style="margin:6px 0">⛔ لم يُرفع لمدن: <b>${esc(x.modonFailWhy||'')}</b><br><small>صحّح الطلب ثم اضغط «📤 إرسال لمدن»</small></div>`:''}
+function mdFailList(){const out=[];Object.entries(LIB.mdf.press||{}).forEach(([id,x])=>{const c=S.corders&&S.corders[id];out.push({k:'press',id,code:x.pressCode||(c&&c.code)||'',name:x.studentName||(c&&c.name)||'',why:x.modonFailWhy||'',at:x.modonFailAt||0})});
+  Object.entries(LIB.mdf.lib||{}).forEach(([id,x])=>out.push({k:'lib',id,code:x.pressCode||libCode(id,x)||'',name:x.studentName||'',why:x.modonFailWhy||'',at:x.modonFailAt||0}));return out.sort((a,b)=>b.at-a.at)}
+function mdFailBar(){const n=mdFailList().length;return n?`<button class="lkbar" style="background:#fee2e2;color:#b91c1c;border-color:#fca5a5" onclick="mdFailSheet()">⛔ طلبات لم تُرفع لمدن (${n}) — اضغط لمعرفة السبب</button>`:''}
+function mdFailSheet(){const L=mdFailList();
+  sheet(`<h2>⛔ طلبات لم تُرفع لمدن (${L.length})</h2><p class="sub" style="margin:4px 0 10px">صحّح الخطأ، ثم اضغط «📤 إرسال لمدن» حتى يرجع لقائمة الإرسال.</p>
+  ${L.length?L.map(x=>`<div class="panel" style="padding:10px;margin-bottom:8px"><b dir="ltr">${esc(x.code||'—')}</b> · <b>${esc(x.name)}</b> <span class="cot ${x.k==='lib'?'lib':''}">${x.k==='lib'?'مكتبة':'زبائن'}</span>
+    <div style="color:var(--danger);margin:6px 0;font-weight:700">السبب: ${esc(x.why)}</div><small class="muted">${x.at?hm(x.at)+' '+dm(x.at):''}</small>
+    <div class="acts" style="margin-top:6px">${x.k==='press'&&S.corders&&S.corders[x.id]?`<button class="btn sm" onclick="closeSheet();coForm('${x.id}')">✏️ تعديل</button><button class="btn sm pri" onclick="closeSheet();mdSendCo('${x.id}')">📤 إرسال لمدن</button>`:x.k==='lib'?`<button class="btn sm pri" onclick="closeSheet();mdSendLib('${x.id}')">📤 إرسال لمدن</button>`:''}<button class="btn sm" onclick="mdFailClear('${x.k}','${x.id}')">✓ أدخلته يدوياً</button></div></div>`).join(''):'<div class="empty">لا توجد ✅</div>'}
+  <div class="acts"><button class="btn" onclick="closeSheet()">إغلاق</button></div>`)}
+function mdFailClear(k,id){const x=mdFailOf(k,id);if(!x)return;const FV=firebase.firestore.FieldValue,up={modonFail:FV.delete(),modonFailWhy:FV.delete(),modonFailAt:FV.delete(),modonQueue:false};if(k==='lib')up.updatedAt=FV.serverTimestamp();
+  LIB.fs.collection(k==='lib'?'orders':FS_COLL).doc(x._id).update(up).then(()=>{toast('تم');closeSheet()}).catch(e=>toast('تعذر: '+(e.message||''),true))}
 /* من المكتبة إلى برنامج الموظفين: الطلبات التي ألغتها المكتبة أثناء التوصيل (الزبون رفض) + مشاكل الطلبات — لأي جهاز مربوط */
 function libSide(){if(LIB.sideOn||!LIB.fs)return;LIB.sideOn=true;
   LIB.fs.collection(FS_COLL).where('libStatus','==','cancelled').onSnapshot(sn=>{const m={};sn.docs.forEach(d=>{const x=d.data();if(x.pressId)m[x.pressId]={at:x.libAt||0,by:x.libBy||''}});LIB.pcx=m;render()},e=>console.warn('pcx',e));
@@ -2866,7 +2885,7 @@ function libCard(o){const b=LIB.busy[o.id];
     <div class="co-act"><button class="btn sm dlb" onclick="dlCopy('${o.id}',1)">📋 نسخ للتوصيل</button><button class="btn sm" onclick="libCopy('${o.id}')">نسخ الطلب</button><button class="btn sm danger" onclick="libCancel('${o.id}')">مسح</button><button class="btn regb" ${b?'disabled':''} onclick="libReg('${o.id}')">${b?'جارٍ الحفظ…':'تم الإدخال'}</button></div></div>`}
 function libCopyReg(id){const x=LIB.reg[id],o=x&&libFull(x);if(o)copyTxt(libText({...o,id}),'نُسخ الطلب');else toast('جارٍ جلب التفاصيل…')}
 function libRegCard(x){const mine=S.sess.role==='admin'||x.by===S.me?.id,o=libFull(x);
-  return `<div class="co reg lco"><div class="co-h"><div><b class="co-n">${esc(x.name||'—')}</b> <span class="cot lib">مكتبة</span>${libPromTag(o)}</div><div class="co-p">${money(+x.total||0)}</div></div>${dupBadge(x.id)}
+  return `<div class="co reg lco"><div class="co-h"><div><b class="co-n">${esc(x.name||'—')}</b> <span class="cot lib">مكتبة</span>${libPromTag(o)}</div><div class="co-p">${money(+x.total||0)}</div></div>${mdFailBan('lib',x.id)}${dupBadge(x.id)}
     <div class="co-by">${o&&o.createdAt?`<span>حُجز ${libWhen(o.createdAt)}</span>`:''}<span class="cst ok">✓ ${x.out?'أُدخل · خرج بالتصفير':'تم الإدخال'} — ${esc(x.byName||'')} ${hm(x.ts)}</span></div>
     ${o?libBody(o,x.id):'<div class="co-dv muted">جارٍ جلب تفاصيل الطلب…</div>'}
     <div class="co-act">${o?`<button class="btn sm dlb" onclick="dlCopy('${x.id}',1)">📋 نسخ للتوصيل</button><button class="btn sm" onclick="libCopyReg('${x.id}')">نسخ الطلب</button>`:''}${mine&&!x.out?`<button class="btn sm danger" onclick="libCancel('${x.id}')">مسح</button><button class="btn sm" onclick="libUnreg('${x.id}')">↩ إرجاع إلى الطلبات</button>`:''}${o?`<button class="btn sm" onclick="mdSendLib('${x.id}')">${x.mdq?'📤 في قائمة مدن ✓':'📤 إرسال لمدن'}</button>`:''}</div></div>`}
@@ -3040,7 +3059,7 @@ function vEntry(me){
     <div class="row-end"><b style="color:var(--c-entry)">${fmt(rateFor(me,'entry'))}</b><small>د.ع للطلب</small></div></div>
   <div class="topreset"><div><span>التوصيل الحالي</span><b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</div><div class="trb">${lastReset()?`<button class="btn" onclick="undoReset()">↩️ رجوع</button>`:''}<button class="btn danger" onclick="resetBatch()">🔄 تصفير</button></div></div>
   <div class="tiles"><div class="tile" style="cursor:pointer" onclick="UI.eTab='orders';UI.eSub='pend';render()"><span>لم تُدخل</span><b style="color:${pend.length?'var(--danger)':'inherit'}">${fmt(pend.length)}</b><small>${ln?`منها مكتبة ${fmt(ln)}`:'طلب'}</small></div><div class="tile" style="cursor:pointer" onclick="UI.eTab='orders';UI.eSub='done';render()"><span>الطلبات المدخلة</span><b style="color:var(--ok)">${fmt(done.length)}</b><small>من آخر تصفير</small></div><div class="tile"><span>أجري اليوم</span><b>${fmt(earn)}</b><small>د.ع</small></div></div>
-  ${lowBanner()}${dupBar()}<div style="margin-top:12px">${coSearchBox('entry')}</div><div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
+  ${lowBanner()}${mdFailBar()}${dupBar()}<div style="margin-top:12px">${coSearchBox('entry')}</div><div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
   <div class="seg-ctl seg5" style="grid-template-columns:repeat(5,1fr);margin:12px 0">${[['orders',`الطلبات${pend.length?` <i class="nbdg">${pend.length}</i>`:''}`],['lib',`المكتبة${ln?` <i class="nbdg">${ln}</i>`:''}`],['cx',`ملغية وراجعة${cxn?` <i class="nbdg">${cxn}</i>`:''}`],['all','📦 كل الطلبات'],['hist','الدفعات']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="UI.eTab='${k}';UI.stv=null;UI.stk=null;UI.stkG=null;render()">${l}</button>`).join('')}</div>
   ${t==='lib'?vLib():t==='cx'?cxView('entry'):t==='all'?vAllOrders('entry'):t==='mat'?subjectsBody():t==='stock'?stockHead()+myReqs(me)+vStock():t==='hist'?statsBlock(outItems(),'stU','الطلبات المُدخلة والمُصفّرة','عدد الطلبات التي أُدخلت في برنامج التوصيل وخرجت بالتصفير')+`<div class="hd" style="margin-top:16px"><h2>آخر دفعة</h2></div>`+lastBatchView('entry')
    :`<button class="btn pri block" style="margin-bottom:10px;min-height:48px" onclick="coForm()">+ إضافة طلب (كتب، ملازم، وصولات مدرسة)</button>`+resetBar+(LIB.ready&&!LIB.user?`<button class="libhint" onclick="UI.eTab='lib';render()">📚 طلبات المكتبة لا تظهر هنا — اضغط لربط حساب المكتبة</button>`:'')
