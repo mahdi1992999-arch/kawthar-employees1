@@ -674,6 +674,80 @@ html,body{overflow-x:hidden;max-width:100%}.sheet{max-width:100%;overflow-x:hidd
 :root[data-theme="dark"] .rqs.wait{background:#1A2640;color:#93A0B5}
 :root[data-theme="dark"] .bchk{color:var(--text)}
 </style>
+<style id="kwV2">
+/* ═══ الشكل الجديد (v2): هيدر كحلي مع قوس ذهبي، بطاقات بيضاء ناعمة، شريط سفلي عائم ═══ */
+:root{--navy:#0f1f4b;--navy2:#1b2f6b;--goldv:#d6a84a}
+body{background:linear-gradient(180deg,#eef1f7,#f6f7fb)}
+.top{background:radial-gradient(120% 140% at 100% 0,#22397a 0,#0f1f4b 55%,#0b1738 100%);padding-bottom:18px;border-radius:0 0 26px 26px;overflow:hidden;box-shadow:0 8px 24px rgba(11,23,56,.25)}
+.top::before{content:'';position:absolute;left:-30%;right:-10%;bottom:-78px;height:110px;border-top:2px solid rgba(214,168,74,.85);border-radius:50%;transform:rotate(-4deg);pointer-events:none}
+.top::after{content:'';position:absolute;left:-20%;right:10%;bottom:-78px;height:110px;border-top:1px solid rgba(214,168,74,.35);border-radius:50%;pointer-events:none}
+.top .mark{width:52px;height:52px;padding:8px;border-radius:50%;border:2px solid var(--goldv);background:rgba(255,255,255,.06);box-shadow:0 0 0 4px rgba(214,168,74,.15)}
+.top-t .hi{display:block;font-size:12.5px;color:#c9d3e8;line-height:1.2}
+.top-t b{font-size:20px!important;font-weight:800!important}
+.top-t .role{color:var(--goldv)!important;font-weight:600;flex-basis:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block!important}
+.top-t>span{flex-wrap:wrap}
+.top-t>span>span:not(.role){background:rgba(255,255,255,.08);border:1px solid rgba(214,168,74,.35);border-radius:999px;padding:1px 10px}
+.nav{background:transparent;border-top:0;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 8px)}
+.nav-in{background:var(--surface);border-radius:22px;box-shadow:0 8px 28px rgba(15,23,42,.14);padding:6px 4px;display:flex}
+.nav button{border-radius:16px;padding:6px 2px 5px;font-size:11.5px}
+.nav button.on::before{display:none}
+.nav button.on{background:linear-gradient(160deg,#1b2f6b,#0f1f4b);color:#fff!important;box-shadow:0 6px 14px rgba(15,31,75,.35)}
+.nav button.on .npic{opacity:1;transform:translateY(-1px)}
+.nav button.on span{color:#fff}
+/* المشرف: الرئيسية */
+.dhero{background:linear-gradient(135deg,#ffffff,#f4f6fb);color:var(--text);border:1px solid var(--line);box-shadow:0 4px 16px rgba(15,23,42,.06)}
+.dhero::after{display:none}
+.dhero h1{color:var(--text)}
+.dhero .mark{color:var(--goldv)}
+.qact{gap:10px}
+.qact button{border:0;border-radius:20px;padding:14px 4px 12px;box-shadow:0 4px 14px rgba(15,23,42,.07);font-size:14px;font-weight:800;background:var(--surface)}
+.qact button small{font-size:11px;color:var(--muted);font-weight:500;margin-top:-4px}
+.qact i{width:54px;height:54px;border-radius:16px;font-size:26px;color:#fff!important;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c))!important;box-shadow:0 6px 14px color-mix(in srgb,var(--c) 40%,transparent)}
+.pmode{position:relative;overflow:hidden;border:1.5px solid var(--goldv);background:radial-gradient(120% 160% at 0 0,#22397a,#0f1f4b 70%);color:#fff;border-radius:22px;padding:16px;min-height:108px;box-shadow:0 8px 22px rgba(15,31,75,.25)}
+.pmode b{font-size:19px;font-weight:800;color:#fff}
+.pmode b::first-letter{color:inherit}
+.pmode small{color:#c9d3e8!important;font-size:12.5px}
+.pm-img{width:92px;height:92px;object-fit:contain;flex:none;order:2;align-self:flex-start;margin-bottom:26px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.35))}.pmode em{z-index:2}
+.pmode span{order:1}
+.pmode em{order:3;position:absolute;left:14px;bottom:12px;font-style:normal;font-weight:800;font-size:13px;color:#1b2440;background:linear-gradient(180deg,#f1d18b,#d6a84a);border-radius:999px;padding:5px 14px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.kpis{grid-template-columns:1fr 1fr!important;gap:10px}
+.kpi{position:relative;border:1px solid var(--line);border-inline-start:0;border-inline-end:3px solid var(--c);border-radius:20px;padding:14px 14px 12px;box-shadow:0 4px 14px rgba(15,23,42,.06);min-height:118px}
+.kpi b{font-size:34px;font-weight:800;line-height:1.15;margin-top:4px}
+.kpi small{position:relative;padding-bottom:6px}
+.kpi small::after{content:'';position:absolute;right:0;bottom:0;width:44px;height:4px;border-radius:4px;background:var(--c)}
+.kico{position:absolute;left:12px;top:12px;width:40px;height:40px;object-fit:contain;border-radius:12px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.15))}
+.attn{gap:8px}
+.at{border-radius:16px;padding:12px 14px;box-shadow:0 2px 10px rgba(15,23,42,.05);border-inline-start:4px solid var(--c-print)}
+.at i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:15px}
+.at.danger{background:linear-gradient(90deg,#fff,color-mix(in srgb,var(--danger) 6%,#fff));border-color:color-mix(in srgb,var(--danger) 35%,#fff);border-inline-start:4px solid var(--danger)}
+.at.danger i{background:var(--danger)}
+.at.gold{border-inline-start:4px solid var(--gold)}.at.gold i{background:var(--gold)}
+.at.info i{background:var(--c-print)}
+/* بطاقات عامة */
+.panel,.tile{border-radius:18px;box-shadow:0 3px 12px rgba(15,23,42,.05)}
+.tile b{font-size:24px;font-weight:800}
+.seg-ctl{border-radius:16px;padding:4px;background:#e7ebf3;border:0}
+.seg-ctl button{border-radius:12px;font-weight:700}
+.seg-ctl button.on{background:linear-gradient(160deg,#1b2f6b,#0f1f4b);color:#fff;box-shadow:0 4px 10px rgba(15,31,75,.3)}
+.hd h1{font-weight:800}
+.btn.pri{background:linear-gradient(160deg,#1b2f6b,#0f1f4b);border-radius:14px;box-shadow:0 6px 14px rgba(15,31,75,.28)}
+/* الموظف: الرئيسية */
+.whero{background:radial-gradient(120% 160% at 100% 0,#22397a,#0f1f4b 65%);border-radius:24px;box-shadow:0 8px 22px rgba(15,31,75,.25)}
+.whero::after{background:linear-gradient(90deg,transparent,var(--goldv),transparent);height:2px}
+.whero-n>div{background:rgba(255,255,255,.08);border:1px solid rgba(214,168,74,.35);border-radius:14px;padding:6px 12px}
+.boxes{grid-template-columns:1fr 1fr;gap:12px}
+.box{display:grid;grid-template-columns:1fr auto;grid-auto-rows:min-content;align-content:center;column-gap:6px;border:1px solid color-mix(in srgb,var(--c) 22%,#fff);border-top:1px solid color-mix(in srgb,var(--c) 22%,#fff);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 16%,#fff),color-mix(in srgb,var(--c) 6%,#fff));border-radius:22px;padding:14px 12px;min-height:150px;box-shadow:0 4px 14px rgba(15,23,42,.06)}
+.box>.dot{grid-column:2;grid-row:1/span 3;align-self:center;margin:0!important}
+.box>.dot.pic{width:78px;height:78px}
+.box>:not(.dot){grid-column:1}
+.box-n{font-size:18px;font-weight:800;color:var(--text)}
+.box-big{font-size:26px;font-weight:800;margin-top:2px}
+.box-t{grid-column:1/-1!important;justify-self:start;margin-top:8px;background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 75%,#000);border-radius:999px;padding:3px 12px;font-weight:700}
+:root[data-theme="dark"] .box{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 22%,#141e31),#141e31);border-color:color-mix(in srgb,var(--c) 30%,#141e31)}
+:root[data-theme="dark"] .box-t{background:color-mix(in srgb,var(--c) 25%,#141e31);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .box{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 22%,#141e31),#141e31);border-color:color-mix(in srgb,var(--c) 30%,#141e31)}:root:not([data-theme="light"]) .box-t{background:color-mix(in srgb,var(--c) 25%,#141e31);color:#fff}:root:not([data-theme="light"]) body{background:var(--bg)}}
+:root[data-theme="dark"] body{background:var(--bg)}
+</style>
 </head>
 <body>
 
@@ -1167,7 +1241,7 @@ function draw(){_MC=null;
   if(!S.sess)return;
   const admin=S.sess.role==='admin';
   $('#top').innerHTML=`<svg class="mark"><use href="#regmark"/></svg>
-    <div class="top-t"><b>${admin?'مطبعة الكوثر':esc(S.me?.name||'')}</b><span><i class="live ${S.online?'on':''}" id="liveDot"></i><span id="liveTxt">${S.online?'متصل':'بانتظار الاتصال'}</span><span>${admin?'لوحة المشرف':esc((S.me?.stages||[]).map(k=>ST[k]?.n).join('، '))}</span></span></div>
+    <div class="top-t"><small class="hi">مرحباً،</small><b>${admin?'المشرف العام':esc(S.me?.name||'')}</b><span><i class="live ${S.online?'on':''}" id="liveDot"></i><span id="liveTxt">${S.online?'متصل':'بانتظار الاتصال'}</span><span class="role">${admin?'مطبعة الكوثر • لوحة التحكم':esc((S.me?.stages||[]).map(k=>ST[k]?.n).join('، '))}</span></span></div>
     ${admin?`<button class="ibtn" aria-label="الإعدادات" onclick="settingsSheet()">${navI('gear')}</button>`:''}
     <button class="ibtn" aria-label="مشاركة البرنامج" onclick="shareApp()">${navI('share')}</button>
     <button class="ibtn" aria-label="خروج" onclick="ask('تسجيل الخروج','هل تريد الخروج من الحساب؟','خروج',logout)">${navI('out')}</button>`;
@@ -1237,20 +1311,20 @@ function vDash(){
   return `<section class="dhero"><div><span>${hr<12?'صباح الخير':'مساء الخير'}</span><h1>${DAY_AR[today.getDay()]} ${dm(today)}/${today.getFullYear()}</h1><small>${act.length?act.length+' كتاب ومادة على الخط':'لا توجد طلبات على الخط'}</small></div>
     <svg class="mark"><use href="#regmark"/></svg></section>
   <div class="qact">
-    <button onclick="orderForm()"><i style="--c:var(--c-print)">+</i><span>طلب جديد</span></button>
-    <button onclick="bundleForm()"><i style="--c:var(--c-glue)">▤</i><span>حسب الصفوف</span></button>
-    <button onclick="coForm()"><i style="--c:var(--c-entry)">☎</i><span>طلب زبون</span></button>
-    <button onclick="UI.oFilter='stock';UI.stk=null;UI.stkG=null;go('orders')"><i style="--c:var(--c-cut)">▣</i><span>المخزون</span></button>
+    <button onclick="orderForm()"><i style="--c:#1e3a8a">+</i><span>طلب جديد</span><small>إنشاء طلب</small></button>
+    <button onclick="bundleForm()"><i style="--c:#d99a2b">☰</i><span>حسب الصفوف</span></button>
+    <button onclick="coForm()"><i style="--c:#0f8a6b">✆</i><span>طلب زبون</span></button>
+    <button onclick="UI.oFilter='stock';UI.stk=null;UI.stkG=null;go('orders')"><i style="--c:#6d3fd6">⬢</i><span>المخزون</span></button>
   </div>
-  <button class="pmode" onclick="UI.pTab='wait';go('printw')"><i>🖨</i><span><b>العمل كموظف طباعة</b><small>نفس شاشة موظف الطباعة: ابدأ الطباعة، الطابعات، جارٍ الطباعة${allJobs().length?` · ${allJobs().length} دفعة تطبع الآن`:''}</small></span><em>←</em></button>
+  <button class="pmode" onclick="UI.pTab='wait';go('printw')"><img class="pm-img" src="${PIC.print}" alt=""><span><b>العمل كموظف طباعة</b><small>نفس شاشة موظف الطباعة: ابدأ الطباعة، الطابعات، جارٍ الطباعة${allJobs().length?` · ${allJobs().length} دفعة تطبع الآن`:''}</small></span><em>ابدأ الآن ←</em></button>
   <div class="kpis">
-    <div class="kpi" style="--c:var(--c-print)"><span>طُبع اليوم</span><b>${fmt(t.st.print.qty)}</b><small>كتاب وملزمة</small></div>
-    <div class="kpi" style="--c:var(--c-cut)"><span>اكتمل اليوم</span><b>${fmt(t.st.cut.qty+t.st.spiral.qty)}</b><small>جاهز</small></div>
-    <button class="kpi" style="--c:var(--c-entry)" onclick="UI.coTab='cur';go('cust')"><span>طلبات الزبائن اليوم</span><b>${fmt(co.n)}</b><small>${money(co.amt)}</small></button>
-    <div class="kpi" style="--c:var(--gold)"><span>أجور اليوم</span><b>${fmt(t.amt)}</b><small>دينار</small></div>
+    <div class="kpi" style="--c:#2f5bd3"><img class="kico" src="${PIC.print}" alt=""><span>طُبع اليوم</span><b>${fmt(t.st.print.qty)}</b><small>كتاب وملزمة</small></div>
+    <div class="kpi" style="--c:#16a36a"><img class="kico" src="${PIC.tasks}" alt=""><span>اكتمل اليوم</span><b>${fmt(t.st.cut.qty+t.st.spiral.qty)}</b><small>جاهز</small></div>
+    <button class="kpi" style="--c:#0f8a8a" onclick="UI.coTab='cur';go('cust')"><img class="kico" src="${PIC.team}" alt=""><span>طلبات الزبائن اليوم</span><b>${fmt(co.n)}</b><small>${money(co.amt)}</small></button>
+    <div class="kpi" style="--c:#c9952e"><img class="kico" src="${PIC.today}" alt=""><span>أجور اليوم</span><b>${fmt(t.amt)}</b><small>دينار</small></div>
   </div>
   ${lowBanner()}
-  ${att.length?`<div class="sec"><div class="hd"><h2>يحتاج انتباهك</h2></div><div class="attn">${att.map(([c,txt,fn])=>`<button class="at ${c}" onclick="${fn}"><i></i><span>${txt}</span><b>←</b></button>`).join('')}</div></div>`:''}
+  ${att.length?`<div class="sec"><div class="hd"><h2>يحتاج انتباهك</h2></div><div class="attn">${att.map(([c,txt,fn])=>`<button class="at ${c}" onclick="${fn}"><i>!</i><span>${txt}</span><b>‹</b></button>`).join('')}</div></div>`:''}
   ${printers().length?`<div class="sec"><div class="hd"><h2>الطابعات الآن</h2><span class="sub">${Object.keys(busyMap()).length} تطبع · ${printers().filter(p=>!busyMap()[prKey(p)]&&!prOff(p)).length} متاحة${printers().some(prOff)?` · ${printers().filter(p=>prOff(p)&&!busyMap()[prKey(p)]).length} خارج الخدمة`:''}</span></div>${printerBoard()}</div>`:''}
   <section class="line sec" aria-label="خط الإنتاج">
     <div class="line-hd"><div><h2>خط الإنتاج الآن</h2><span class="sub">كتب بانتظار كل مرحلة</span></div><button class="btn sm danger" onclick="resetCounts()">مسح الأعداد</button></div>
