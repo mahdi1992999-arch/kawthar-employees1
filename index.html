@@ -608,6 +608,7 @@ html,body{overflow-x:hidden;max-width:100%}.sheet{max-width:100%;overflow-x:hidd
 .co.acc .co-by>span:first-child{background:var(--surface2);border-radius:999px;padding:3px 10px}
 .co.acc .co-ph{border-radius:12px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .co.acc :is(.co-p,.co-code b,.co-dv,.dlb,.cst.no){filter:brightness(1.45)}}:root[data-theme="dark"] .co.acc :is(.co-p,.co-code b,.co-dv,.dlb,.cst.no){filter:brightness(1.45)}
+.tile .tby{display:block;margin-top:3px;font-size:10.5px;color:var(--muted);line-height:1.4}
 .sttag{display:inline-block;margin-inline-start:6px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}.sttag.no{background:#fee2e2;color:#b91c1c}.sttag.on{background:#dcfce7;color:#15803d}
 .mdBox{position:relative}.mdOk{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#16a34a;font-weight:900;pointer-events:none}
 .mdList{display:none;position:absolute;z-index:60;left:0;right:0;top:100%;margin-top:4px;max-height:260px;overflow:auto;background:#fff;border:1px solid #d7dde8;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.18)}
@@ -1438,7 +1439,7 @@ function vAdminCo(){
   return `<div class="hd"><div><h1>طلبات الزبائن</h1><div class="sub">يضيفها التواصل الاجتماعي والمدير، ويُدخلها موظف الإدخال</div></div><button class="btn pri" onclick="coForm()">+ إضافة طلب</button></div>
   ${mdFailBar()}${dupBar()}${coSearchBox('admin')}<div id="coRest" ${arN(UI.coQ||'')?'hidden':''}>
   ${periodBar()}
-  <div class="tiles" style="margin-top:12px"><div class="tile"><span>طلبات ${u==='day'?'اليوم':'الفترة'}</span><b>${fmt(st.n)}</b><small>${money(st.amt)}</small></div><div class="tile"><span>خرجت للتوصيل</span><b style="color:var(--ok)">${fmt(st.out)}</b><small>${money(st.outAmt)}</small></div><div class="tile"><span>الدفعة الحالية</span><b>${fmt(st.cur)}</b><small><span class="neg">${fmt(st.unreg)} لم يُدخل</span></small></div></div>
+  <div class="tiles" style="margin-top:12px"><div class="tile"><span>طلبات ${u==='day'?'اليوم':'الفترة'}</span><b>${fmt(st.n)}</b><small>${money(st.amt)}</small>${statBy(st.coN,st.L.by)?`<small class="tby">${statBy(st.coN,st.L.by)}</small>`:''}</div><div class="tile"><span>خرجت للتوصيل</span><b style="color:var(--ok)">${fmt(st.out)}</b><small>${money(st.outAmt)}</small>${statBy(st.coOut,st.L.obY)?`<small class="tby">${statBy(st.coOut,st.L.obY)}</small>`:''}</div><div class="tile"><span>الدفعة الحالية</span><b>${fmt(st.cur)}</b><small><span class="neg">${fmt(st.unreg)} لم يُدخل</span></small></div></div>
   ${Object.keys(byS).length?`<div class="row-s" style="margin:8px 2px">${Object.entries(byS).map(([n,x])=>`<span class="bchip">${esc(n)} <b>${x.n}</b></span>`).join('')}</div>`:''}
   <div class="seg-ctl" style="grid-template-columns:repeat(3,1fr);margin:10px 0">${[['cur','الدفعة الحالية'],['lib',`المكتبة${ln?` <i class="nbdg">${ln}</i>`:''}`],['cx',`ملغية وراجعة${cxn?` <i class="nbdg">${cxn}</i>`:''}`],['act','✅ الطلبات الفعلية'],['hist','الدفعات'],['all','📦 كل الطلبات']].map(([k,lb])=>`<button class="${t===k?'on':''}" onclick="UI.coTab='${k}';render()">${lb}</button>`).join('')}</div>
   ${t==='lib'?vLib():t==='act'?vActual():t==='cx'?cxView('admin'):t==='hist'?statsBlock(outItems(),'stUA','الطلبات المُدخلة والمُصفّرة','زبائن + مكتبة، حسب وقت التصفير')+'<div class="hd" style="margin-top:16px"><h2>الدفعات</h2></div>'+coBatches('admin'):t==='cur'?`<div class="dvbar rst"><span>الدفعة الحالية — التوصيل <b>${delivLbl(curDeliv())}</b>${lastReset()?`<small>آخر تصفير ${DAY_AR[new Date(lastReset()).getDay()]} ${dm(lastReset())} ${hm(lastReset())}</small>`:''}</span><span class="rsbtns">${lastReset()&&canLate()?`<button class="btn sm2" onclick="undoReset()" title="الرجوع بالتصفير">↩️ رجوع</button>`:''}<button class="btn danger resetb sm2" onclick="resetBatch()">تصفير</button></span></div>`+coPD('admin',pendAll(),doneAll())
@@ -2668,8 +2669,18 @@ function coCard(c,mode){
       ${(mode==='social'||adm)&&!c.out&&!isRc(c)?`<button class="btn sm cxo" onclick="cxOrder('${c.id}')">❌ إلغاء الطلب</button>`:''}${canEdit?`<button class="btn sm" onclick="coForm('${c.id}')">✏️ طلب تعديل</button>${(!c.reg&&(mode!=='social'||c.by===S.me?.id))||adm||mode==='entry'?`<button class="btn sm danger" onclick="delCo('${c.id}')">مسح</button>`:''}`:''}
       ${c.out&&!c.reg&&isEntry?`<button class="btn sm danger" onclick="delCo('${c.id}')">مسح</button>`:''}${c.out&&adm?`<button class="btn sm" onclick="unshipCo('${c.id}')">إرجاعه للدفعة الحالية</button>`:''}${isEntry&&!c.reg?`<button class="btn regb" onclick="regCo('${c.id}')">تم الإدخال</button>`:''}${isEntry&&c.reg&&!c.out?`<button class="btn sm" onclick="regCo('${c.id}')">↩ إرجاع إلى الطلبات</button>`:''}${isEntry&&c.reg?`<button class="btn sm" onclick="mdSendCo('${c.id}')">${c.mdq?'📤 في قائمة مدن ✓':'📤 إرسال لمدن'}</button>`:''}</div></div>`;
 }
-function coStats(r){const l=coList().filter(c=>c.ts>=r.s&&c.ts<r.e),o=coList().filter(c=>c.out&&c.outTs>=r.s&&c.outTs<r.e),cur=curBatch();
-  return{n:l.length,out:o.length,wait:cur.length,cur:cur.length,reg:cur.filter(c=>c.reg).length,unreg:cur.filter(c=>!c.reg).length,curAmt:cur.reduce((s,c)=>s+(+c.price||0),0),amt:l.reduce((s,c)=>s+(+c.price||0),0),outAmt:o.reduce((s,c)=>s+(+c.price||0),0)}}
+/* طلبات المكتبة والمتاجر والمروجين التي وصلت لبرنامج الموظفين — تُحسب مع طلبات الزبائن */
+const libAmt=o=>+((o&&(o.customerPrice||o.totalPrice))||0);
+const libSrcK=o=>!o?'lib':o.source==='promoter'?'prom':(o.store||o.teacherName||(o.items||[]).some(i=>i&&i.teacherName))?'store':'lib';
+function libStats(r){const L={n:0,amt:0,out:0,outAmt:0,by:{lib:0,store:0,prom:0},obY:{lib:0,store:0,prom:0}},seen={};
+  Object.values(LIB.reg||{}).forEach(x=>{if(!x)return;seen[x.id]=1;const o=x.o||libFull(x)||{},ct=+o.createdAt||x.ts||0,a=libAmt(o)||+x.total||0,k=libSrcK(o);
+    if(ct>=r.s&&ct<r.e){L.n++;L.amt+=a;L.by[k]++}
+    if(x.out){const t=x.outTs||x.ts;if(t>=r.s&&t<r.e){L.out++;L.outAmt+=a;L.obY[k]++}}});
+  Object.entries(LIB.orders||{}).forEach(([id,o])=>{if(seen[id]||!o||o.status==='cancelled')return;const ct=+o.createdAt||0;if(ct>=r.s&&ct<r.e){L.n++;L.amt+=libAmt(o);L.by[libSrcK(o)]++}});
+  return L}
+function statBy(c,b){const p=[];if(c)p.push('زبائن '+c);if(b.lib)p.push('مكتبة '+b.lib);if(b.store)p.push('متاجر '+b.store);if(b.prom)p.push('مروجين '+b.prom);return p.length>1?p.join(' · '):''}
+function coStats(r){const l=coList().filter(c=>c.ts>=r.s&&c.ts<r.e),o=coList().filter(c=>c.out&&c.outTs>=r.s&&c.outTs<r.e),cur=curBatch(),L=libStats(r);
+  return{n:l.length+L.n,out:o.length+L.out,coN:l.length,coOut:o.length,L,wait:cur.length,cur:cur.length,reg:cur.filter(c=>c.reg).length,unreg:cur.filter(c=>!c.reg).length,curAmt:cur.reduce((s,c)=>s+(+c.price||0),0),amt:l.reduce((s,c)=>s+(+c.price||0),0)+L.amt,outAmt:o.reduce((s,c)=>s+(+c.price||0),0)+L.outAmt}}
 
 /* ═════════ المخزون: من طباعة البكجات (بكج ومفرد) ناقص ما خرج للزبائن ═════════ */
 /* حفظ مؤقت لحسابات المخزون الثقيلة — ينحسب مرة وحدة بكل رسم بدل مرة لكل طلب (كان سبب التعليق) */
@@ -3063,7 +3074,7 @@ async function libAssign(){if(!LIB.user||!S.sess)return;
       LIB.fs.collection('orders').doc(id).update({pressCode:code}).catch(()=>{});
     }catch(e){}finally{delete LIB.assigning[id]}}}
 const libSnap=o=>({studentName:o.studentName||'',phone:o.phone||o.studentPhone||'',altPhone:o.altPhone||'',province:o.province||'',district:o.district||'',landmark:o.landmark||'',
-  items:(o.items||[]).map(it=>({bookId:it.bookId||'',title:it.title||'',qty:+it.qty||0,price:+it.price||0})),deliveryFee:+o.deliveryFee||0,totalPrice:+o.totalPrice||0,createdAt:o.createdAt||0,deliveringThresholdAt:o.deliveringThresholdAt||0,externalPlatform:o.externalPlatform||'',source:o.source||'',promoterName:o.promoterName||'',notes:o.notes||''});
+  items:(o.items||[]).map(it=>({bookId:it.bookId||'',title:it.title||'',qty:+it.qty||0,price:+it.price||0})),deliveryFee:+o.deliveryFee||0,totalPrice:+o.totalPrice||0,createdAt:o.createdAt||0,deliveringThresholdAt:o.deliveringThresholdAt||0,externalPlatform:o.externalPlatform||'',source:o.source||'',promoterName:o.promoterName||'',notes:o.notes||'',customerPrice:+o.customerPrice||0,store:!!(o.teacherName||(o.items||[]).some(i=>i&&i.teacherName))});
 LIB.full={};
 function libFull(x){if(x.o)return x.o;if(LIB.full[x.id])return LIB.full[x.id];
   if(LIB.user&&LIB.full[x.id]!==0){LIB.full[x.id]=0;LIB.fs.collection('orders').doc(x.id).get().then(d=>{if(d.exists){LIB.full[x.id]=libSnap(d.data());render()}}).catch(()=>{})}return null}
