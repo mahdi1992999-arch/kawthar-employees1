@@ -2905,9 +2905,10 @@ function vStockOld(){
 }
 
 /* ── طلب طباعة النقص: يحسب ما ينقص المخزون لطلبات الزبائن المنتظرة، ويرسله لموظف الطباعة ── */
+/* النقص من الطلبات التي لم تخرج فقط — المخزون لا يُحسب تحت الصفر، فما خرج بالتصفير لا يبقى نقصاً */
 function shortNeeds(){const P=stockData(),need={};
-  Object.values(P).forEach(x=>{const incoming=x.press+x.glue+x.cut+x.spiral+x.run+x.wait,miss=x.res-x.avail-incoming;if(miss>0)(need[x.grade]=need[x.grade]||{})[prKey(x.title)]={n:x.title,qty:miss}});
-  Object.values(pkData()).forEach(x=>{const miss=x.res-x.avail-x.way;if(miss>0)(need[x.grade]=need[x.grade]||{})['__pk']={n:'بكج كامل',qty:miss,pk:true}});
+  Object.values(P).forEach(x=>{const incoming=x.press+x.glue+x.cut+x.spiral+x.run+x.wait,miss=x.res-Math.max(0,x.avail)-incoming;if(miss>0)(need[x.grade]=need[x.grade]||{})[prKey(x.title)]={n:x.title,qty:miss}});
+  Object.values(pkData()).forEach(x=>{const miss=x.res-Math.max(0,x.avail)-x.way;if(miss>0)(need[x.grade]=need[x.grade]||{})['__pk']={n:'بكج كامل',qty:miss,pk:true}});
   return need}
 function reqShort(){
   const need=shortNeeds(),gs=Object.keys(need);if(!gs.length)return toast('لا يوجد نقص — المخزون والإنتاج الجاري يكفيان كل الطلبات');
