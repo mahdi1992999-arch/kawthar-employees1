@@ -1205,7 +1205,7 @@ function subscribe(){
   on(R.child('bundles'),s=>{S.bundles=s.val()||{};render()});
   on(R.child('subjects'),s=>{S.subjects=s.val()||{};render()});
   on(R.child('subjMeta'),s=>{S.subjMeta=s.val()||{};render()});
-  syncColl('corders',{full:()=>R.child('corders'),emit:d=>{S.corders=d;render();backfillCodes();fsKick()}});
+  syncColl('corders',{full:()=>R.child('corders'),emit:d=>{S.corders=d;window.CORD_OK=1;render();backfillCodes();fsKick()}});
   on(R.child('cbatches'),s=>{S.cbatches=s.val()||{};render();rsAlert();fsKick()});
   on(R.child('stk'),s=>{S.stk=s.val()||{};render()});
   on(R.child('srcdone'),s=>{S.srcdone=s.val()||{};render()});
@@ -2364,7 +2364,7 @@ function coCheckContact(who){const phone=enPhone($('#coPhone').value),p2=enPhone
 /* ═════════ رابط تتبع الطلب للزبون — يُخزَّن الطلب في موقع المكتبة (Firestore: pressOrders/{fsId}) ═════════
    الزبون يفتح alkwther.github.io/Manast-Alkwther/#p=fsId ويرى: قيد التنفيذ ← قيد التجهيز (بعد "تم الإدخال") ← قيد التوصيل (9 صباح يوم التوصيل) ← تم التسليم
    المزامنة تلقائية من أي جهاز مربوط بحساب المكتبة: يكتب فقط ما تغيّر (ذاكرة محلية للبصمة) — ولا تُقرأ أي بيانات من المكتبة */
-const TRACK_URL='https://alkwther.github.io/Manast-Alkwther/#p=',FS_COLL='pressOrders',FSH_KEY='kwFsH';
+const TRACK_URL='https://alkwther.github.io/Manast-Alkwther/track.html#p=',FS_COLL='pressOrders',FSH_KEY='kwFsH';
 const fsLinked=()=>!!(LIB.fs&&LIB.user);
 const fsUrl=c=>c&&c.fsId?TRACK_URL+c.fsId:'';
 function fsNewId(){try{if(LIB.fs)return LIB.fs.collection(FS_COLL).doc().id}catch(e){}const a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';let s='';const r=crypto.getRandomValues(new Uint8Array(20));r.forEach(x=>s+=a[x%62]);return s}
@@ -2377,18 +2377,30 @@ const fsHSave=()=>{try{localStorage.setItem(FSH_KEY,JSON.stringify(FSH||{}))}cat
 async function fsPush(c){if(!fsLinked()||!c||!c.fsId)return false;const doc=fsDocOf(c),h=JSON.stringify(doc),H=fsH();if(H[c.id]&&H[c.id].h===h)return true;
   try{await LIB.fs.collection(FS_COLL).doc(c.fsId).set(doc,{merge:true});H[c.id]={f:c.fsId,h,t:Date.now()};fsHSave();return true}catch(e){console.warn('fsPush',e);return false}}
 let FSB=false;
-async function fsSweep(){if(FSB||!fsLinked()||!S.corders)return;FSB=true;
-  try{const since=Date.now()-6*864e5,H=fsH();
-    for(const c of Object.values(S.corders)){if(!c.fsId||!((c.ts||0)>=since||(c.outTs||0)>=since||(c.cx||0)>=since||(c.ret&&c.ret.ts>=since)))continue;await fsPush(c)}
+async function fsSweep(){if(FSB||!fsLinked()||!S.corders||!window.CORD_OK)return;FSB=true;
+  try{const since=Date.now()-6*864e5,old=Date.now()-45*864e5,H=fsH();
+    for(const c of Object.values(S.corders)){if(!c.fsId)continue;const rec=(c.ts||0)>=since||(c.outTs||0)>=since||(c.cx||0)>=since||(c.ret&&c.ret.ts>=since);
+      if(!rec&&!(!H[c.id]&&(c.ts||0)>=old))continue;await fsPush(c)}
+    /* حذف رابط التتبع فقط إذا تأكدنا من السيرفر أن الطلب انحذف فعلاً من البرنامج */
     const gone=Object.keys(H).filter(id=>!S.corders[id]);
-    if(gone.length&&gone.length<=50)for(const id of gone){try{await LIB.fs.collection(FS_COLL).doc(H[id].f).delete()}catch(e){}delete H[id]}
+    if(gone.length&&gone.length<=50)for(const id of gone){try{const ex=(await R.child('corders/'+id).once('value')).exists();if(ex)continue;await LIB.fs.collection(FS_COLL).doc(H[id].f).delete()}catch(e){continue}delete H[id]}
     Object.keys(H).forEach(id=>{if(H[id].t<Date.now()-30*864e5)delete H[id]});fsHSave()}
   finally{FSB=false}}
 let FST=null;function fsKick(){clearTimeout(FST);FST=setTimeout(fsSweep,1500)}
 setInterval(fsSweep,5*60e3);
 /* رسالة الزبون (زر "نسخ الطلب") — فيها رابط التتبع */
-function coCustText(c){return ['تم تثبيت حجز طلبكم ✅','يرجى التأكد من الطلب ورقم الهاتف والعنوان','',c.code?`رقم الطلب: ${c.code}`:'',`الاسم: ${c.name}`,`الطلب: ${coLines(c).join('، ')}`,c.price?`السعر الكلي: ${fmt(c.price)} د.ع`:'',
-  c.address?`العنوان: ${c.address}`:'',`الهاتف: ${c.phone}${c.phone2?' — '+c.phone2:''}`,c.fsId?'':null,c.fsId?'اضغط على الرابط لتتبع طلبك:':null,c.fsId?fsUrl(c):null].filter(x=>x!=null&&x!==false).join('\n').replace(/\n{3,}/g,'\n\n')}
+function kwTrackMsg(d){const cl=v=>String(v==null?'':v).replace(/[*_~]/g,'').trim();const it=(d.items||[]).map(cl).filter(Boolean);
+  const L=['🌟 *مطبعة الكوثر* 🌟','',`مرحباً *${cl(d.name)||'عزيزنا'}* 👋`,'تم تثبيت طلبك بنجاح ✅',''];
+  if(d.code)L.push(`🔢 *رقم الطلب:* ${cl(d.code)}`);
+  if(it.length===1)L.push(`📦 *الطلب:* ${it[0]}`);else if(it.length){L.push('📦 *الطلب:*');it.forEach(x=>L.push('  • '+x))}
+  if(+d.price)L.push(`💰 *السعر الكلي:* ${Number(d.price).toLocaleString('en-US')} د.ع`);
+  if(cl(d.addr))L.push(`📍 *العنوان:* ${cl(d.addr)}`);
+  if(cl(d.phone))L.push(`📞 *الهاتف:* ${cl(d.phone)}`);
+  if(cl(d.phone2))L.push(`📞 *هاتف آخر:* ${cl(d.phone2)}`);
+  if(d.url)L.push('','━━━━━━━━━━━━━━','👇 *اضغط على الرابط لمعرفة حالة طلبك*',d.url);
+  L.push('','شكراً لثقتكم بمطبعة الكوثر 💛');return L.join('\n')}
+function coCustText(c){const ad=[c.gov,c.city,c.addr2].filter(Boolean).join(' — ')||c.address||'';
+  return kwTrackMsg({name:c.name,code:c.code,items:coLines(c),price:c.price,addr:ad,phone:c.phone,phone2:c.phone2,url:c.fsId?fsUrl(c):''})}
 async function coCopyCust(id){const c=S.corders[id];if(!c)return;
   if(!c.fsId){const f=fsNewId();try{await R.child(`corders/${id}/fsId`).set(f);c.fsId=f}catch(e){}}
   const ok=await fsPush(c);copyTxt(coCustText(c),ok?'نُسخ الطلب مع رابط التتبع':'نُسخ الطلب');
